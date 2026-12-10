@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Delete,
+  Patch,
   Body,
   Param,
   Query,
@@ -25,6 +26,7 @@ import type { Response } from 'express';
 import { DocumentsService } from './documents.service';
 import { UploadDocumentDto } from './dto/upload-document.dto';
 import { QueryDocumentDto } from './dto/query-document.dto';
+import { UpdateDocumentDto } from './dto/update-document.dto';
 import { DocumentResponseDto } from './dto/document-response.dto';
 import { Roles } from '../common/decorators/roles.decorator';
 import { Role } from '../common/enums/role.enum';
@@ -95,7 +97,8 @@ export class DocumentsController {
   @Get()
   @Roles(Role.PRESIDENCE, Role.DECIDEUR)
   @ApiOperation({
-    summary: 'Lister les documents (filtrable par projet, convention, cotutelle ou partenariat)',
+    summary:
+      'Lister les documents (filtrable par projet, convention, cotutelle ou partenariat)',
   })
   findAll(@Query() query: QueryDocumentDto) {
     return this.documentsService.findAll(query);
@@ -130,6 +133,24 @@ export class DocumentsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<DocumentResponseDto[]> {
     return this.documentsService.findVersions(id);
+  }
+
+  @Patch(':id')
+  @Roles(Role.PRESIDENCE)
+  @ApiOperation({
+    summary: 'Modifier le nom ou le type d un document (Présidence uniquement)',
+  })
+  @ApiResponse({ status: 200, type: DocumentResponseDto })
+  modifier(
+    @CurrentUser() user: any,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateDocumentDto,
+  ): Promise<DocumentResponseDto> {
+    return this.documentsService.modifierMetadonnees(id, dto, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
   }
 
   @Delete(':id')

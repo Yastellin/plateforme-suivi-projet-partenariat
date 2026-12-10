@@ -1,4 +1,4 @@
-export type EntiteDocuments = 'projet' | 'convention' | 'partenariat';
+export type EntiteDocuments = 'projet' | 'convention' | 'partenariat' | 'partenaire';
 
 interface DefinitionEntiteDocuments {
   parametre: string;
@@ -27,6 +27,12 @@ const DEFINITIONS: Record<EntiteDocuments, DefinitionEntiteDocuments> = {
     libelle: 'partenariat',
     formulation: 'au partenariat',
     cheminDetail: 'partenaires-partenariats/partenariats',
+  },
+  partenaire: {
+    parametre: 'partenaire_id',
+    libelle: 'partenaire',
+    formulation: 'au partenaire',
+    cheminDetail: 'partenaires-partenariats/partenaires',
   },
 };
 

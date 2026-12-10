@@ -1,9 +1,4 @@
-import {
-  IsEnum,
-  IsOptional,
-  IsUUID,
-  IsString,
-} from 'class-validator';
+import { IsEnum, IsOptional, IsUUID, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TypeDocument } from '../../common/enums/type-document.enum';
 
@@ -36,4 +31,9 @@ export class UploadDocumentDto {
   @IsOptional()
   @IsUUID()
   partenariat_id?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  partenaire_id?: string;
 }

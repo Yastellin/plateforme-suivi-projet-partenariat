@@ -215,6 +215,7 @@ export interface DocumentFichier {
   convention_id?: string | null;
   cotutelle_id?: string | null;
   partenariat_id?: string | null;
+  partenaire_id?: string | null;
   created_at: string;
   updated_at: string;
 }

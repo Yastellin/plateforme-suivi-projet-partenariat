@@ -24,6 +24,7 @@ interface DocumentDropzoneProps {
   conventionId?: string;
   cotutelleId?: string;
   partenariatId?: string;
+  partenaireId?: string;
   modePreparation?: boolean;
   onDocumentPret?: (documents: DocumentEnAttente[]) => void;
 }
@@ -46,6 +47,7 @@ export function DocumentDropzone({
   conventionId,
   cotutelleId,
   partenariatId,
+  partenaireId,
   modePreparation = false,
   onDocumentPret,
 }: DocumentDropzoneProps) {
@@ -144,6 +146,7 @@ export function DocumentDropzone({
           convention_id: conventionId,
           cotutelle_id: cotutelleId,
           partenariat_id: partenariatId,
+          partenaire_id: partenaireId,
         });
       } catch {
         documentsEnErreur.push(document);

@@ -216,7 +216,7 @@ export function ProjetDetailPage() {
                 </p>
               ) : (
                 <>
-                  <ListeDocumentsEntite projetId={projet.id} />
+                  <ListeDocumentsEntite projetId={projet.id} peutModifier={permissions.peutTeleverser} />
                   {permissions.peutTeleverser ? (
                     <div className="mt-5 border-t border-[var(--color-border)] pt-5">
                       <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">

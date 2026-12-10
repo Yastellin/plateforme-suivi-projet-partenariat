@@ -11,6 +11,7 @@ import { PartenaireForm } from "../components/PartenaireForm";
 import { PartenaireInformations } from "../components/PartenaireInformations";
 import { PartenaireCoordonnees } from "../components/PartenaireCoordonnees";
 import { ContactsSection } from "../components/ContactsSection";
+import { SectionDocumentsEntite } from "@/features/documents/components/SectionDocumentsEntite";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
@@ -256,6 +257,15 @@ export function PartenaireDetailPage() {
           />
         </div>
       </div>
+
+      {permissions.estPresidence ? (
+        <Panel className="mt-6">
+          <PanelHeader titre="Documents" sousTitre="Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version." />
+          <PanelBody>
+            <SectionDocumentsEntite partenaireId={partenaire.id} peutModifier />
+          </PanelBody>
+        </Panel>
+      ) : null}
 
       {actionWorkflow ? (
         <ConfirmDialog

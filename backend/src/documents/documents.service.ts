@@ -1,14 +1,16 @@
 // backend/src/documents/documents.service.ts
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   BadRequestException,
   Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, ILike, IsNull, Repository } from 'typeorm';
+import { FindOptionsWhere, ILike, IsNull, Not, Repository } from 'typeorm';
 import { basename, extname } from 'path';
 import { UploadDocumentDto } from './dto/upload-document.dto';
+import { UpdateDocumentDto } from './dto/update-document.dto';
 import { QueryDocumentDto } from './dto/query-document.dto';
 import { DocumentResponseDto } from './dto/document-response.dto';
 import { STORAGE_PORT } from '../storage/storage.port';
@@ -18,12 +20,18 @@ import { Projet } from '../projets/entities/projet.entity';
 import { Convention } from '../conventions/entities/convention.entity';
 import { CotutelleThese } from '../cotutelles/entities/cotutelle-these.entity';
 import { Partenariat } from '../partenariats/entities/partenariat.entity';
+import { Partenaire } from '../partenaires/entities/partenaire.entity';
 import { HistoriqueService } from '../historique/historique.service';
 import type { ContexteUtilisateur } from '../historique/historique.service';
 import { ActionHistorique } from '../common/enums/action-historique.enum';
 
 type ParentDocument = {
-  cle: 'projet_id' | 'convention_id' | 'cotutelle_id' | 'partenariat_id';
+  cle:
+    | 'projet_id'
+    | 'convention_id'
+    | 'cotutelle_id'
+    | 'partenariat_id'
+    | 'partenaire_id';
   valeur: string;
 };
 
@@ -42,6 +50,9 @@ export class DocumentsService {
     private partenariatRepo: Repository<Partenariat>,
     @Inject(STORAGE_PORT) private storage: StoragePort,
     private historique: HistoriqueService,
+    // Dernier paramètre : les constructions existantes restent valides.
+    @InjectRepository(Partenaire)
+    private partenaireRepo: Repository<Partenaire>,
   ) {}
 
   async upload(
@@ -54,7 +65,7 @@ export class DocumentsService {
     const parent = this.extraireParent(dto);
     if (!parent) {
       throw new BadRequestException(
-        'Un document doit etre rattache a un projet, une convention, une cotutelle ou un partenariat',
+        'Un document doit etre rattache a un projet, une convention, une cotutelle, un partenariat ou un partenaire',
       );
     }
 
@@ -71,6 +82,7 @@ export class DocumentsService {
       cotutelle_id: parent.cle === 'cotutelle_id' ? parent.valeur : IsNull(),
       partenariat_id:
         parent.cle === 'partenariat_id' ? parent.valeur : IsNull(),
+      partenaire_id: parent.cle === 'partenaire_id' ? parent.valeur : IsNull(),
     };
 
     // Les documents d'un même type sont indépendants lorsque leur nom diffère.
@@ -113,6 +125,7 @@ export class DocumentsService {
       convention_id: parent.cle === 'convention_id' ? parent.valeur : null,
       cotutelle_id: parent.cle === 'cotutelle_id' ? parent.valeur : null,
       partenariat_id: parent.cle === 'partenariat_id' ? parent.valeur : null,
+      partenaire_id: parent.cle === 'partenaire_id' ? parent.valeur : null,
     });
 
     const enregistre = await this.documentRepo.save(document);
@@ -159,6 +172,7 @@ export class DocumentsService {
       convention_id,
       cotutelle_id,
       partenariat_id,
+      partenaire_id,
       type,
       nom,
     } = query;
@@ -170,6 +184,7 @@ export class DocumentsService {
     if (convention_id) where.convention_id = convention_id;
     if (cotutelle_id) where.cotutelle_id = cotutelle_id;
     if (partenariat_id) where.partenariat_id = partenariat_id;
+    if (partenaire_id) where.partenaire_id = partenaire_id;
     if (type) where.type = type;
     if (nom) where.nom_fichier = ILike(`%${nom}%`);
 
@@ -197,6 +212,7 @@ export class DocumentsService {
         convention_id: document.convention_id ?? IsNull(),
         cotutelle_id: document.cotutelle_id ?? IsNull(),
         partenariat_id: document.partenariat_id ?? IsNull(),
+        partenaire_id: document.partenaire_id ?? IsNull(),
       },
       order: { version: 'DESC' },
     });
@@ -226,12 +242,81 @@ export class DocumentsService {
     return { message: 'Document archive' };
   }
 
+  /**
+   * Modifie le nom et/ou le type d'un document actif.
+   * Le fichier n'est pas modifié : un nouvel upload crée une nouvelle version.
+   */
+  async modifierMetadonnees(
+    id: string,
+    dto: UpdateDocumentDto,
+    utilisateur?: ContexteUtilisateur | null,
+  ): Promise<DocumentResponseDto> {
+    const document = await this.documentRepo.findOne({
+      where: { id, est_archive: false },
+    });
+    if (!document) throw new NotFoundException('Document non trouve');
+
+    const nouveauNom =
+      dto.nom_fichier !== undefined
+        ? this.nettoyerNomFichier(dto.nom_fichier)
+        : document.nom_fichier;
+    const nouveauType = dto.type ?? document.type;
+
+    if (nouveauNom === document.nom_fichier && nouveauType === document.type) {
+      return this.mapToResponse(document);
+    }
+
+    // Même rattachement (parent unique) : on évite deux documents actifs homonymes.
+    const rattachement: FindOptionsWhere<Document> = {
+      projet_id: document.projet_id ?? IsNull(),
+      convention_id: document.convention_id ?? IsNull(),
+      cotutelle_id: document.cotutelle_id ?? IsNull(),
+      partenariat_id: document.partenariat_id ?? IsNull(),
+      partenaire_id: document.partenaire_id ?? IsNull(),
+    };
+    const doublon = await this.documentRepo.findOne({
+      where: {
+        ...rattachement,
+        type: nouveauType,
+        nom_fichier: nouveauNom,
+        est_archive: false,
+        id: Not(id),
+      },
+    });
+    if (doublon) {
+      throw new ConflictException(
+        'Un document actif portant ce nom et ce type existe déjà pour ce rattachement',
+      );
+    }
+
+    await this.documentRepo.update(id, {
+      nom_fichier: nouveauNom,
+      type: nouveauType,
+    });
+    const changements: string[] = [];
+    if (nouveauNom !== document.nom_fichier)
+      changements.push(`nom : ${document.nom_fichier} → ${nouveauNom}`);
+    if (nouveauType !== document.type)
+      changements.push(`type : ${document.type} → ${nouveauType}`);
+    await this.historique.enregistrer({
+      action: ActionHistorique.MODIFICATION,
+      entite_type: 'Document',
+      entite_id: id,
+      entite_nom: nouveauNom,
+      utilisateur: utilisateur ?? null,
+      details: changements.join(' ; '),
+    });
+
+    return this.findOne(id);
+  }
+
   private extraireParent(dto: UploadDocumentDto): ParentDocument | null {
     const candidats: ParentDocument[] = [
       { cle: 'projet_id' as const, valeur: dto.projet_id ?? '' },
       { cle: 'convention_id' as const, valeur: dto.convention_id ?? '' },
       { cle: 'cotutelle_id' as const, valeur: dto.cotutelle_id ?? '' },
       { cle: 'partenariat_id' as const, valeur: dto.partenariat_id ?? '' },
+      { cle: 'partenaire_id' as const, valeur: dto.partenaire_id ?? '' },
     ].filter((candidat) => Boolean(candidat.valeur));
 
     if (candidats.length === 0) return null;
@@ -272,6 +357,12 @@ export class DocumentsService {
         });
         intituleManquant = 'Partenariat non trouve';
         break;
+      case 'partenaire_id':
+        existant = await this.partenaireRepo.findOne({
+          where: { id: parent.valeur, archive: false },
+        });
+        intituleManquant = 'Partenaire non trouve';
+        break;
     }
 
     if (!existant) {
@@ -311,6 +402,7 @@ export class DocumentsService {
       convention_id: document.convention_id,
       cotutelle_id: document.cotutelle_id,
       partenariat_id: document.partenariat_id,
+      partenaire_id: document.partenaire_id,
       created_at: document.created_at,
       updated_at: document.updated_at,
     };
