@@ -8,6 +8,7 @@ import { BadgeCategorie } from "@/features/espace-public/components/BadgeCategor
 import { CarteLaterale } from "@/features/espace-public/components/CarteLaterale"
 import { CarteProjet, CartePublication } from "@/features/espace-public/components/CartesPubliques"
 import { DetailLayout } from "@/features/espace-public/components/DetailLayout"
+import { AppelCollaboration } from "@/features/espace-public/components/AppelCollaboration"
 import { FilAriane } from "@/features/espace-public/components/FilAriane"
 import { PartageSocial } from "@/features/espace-public/components/PartageSocial"
 import { PageIntrouvable } from "@/features/espace-public/components/PageIntrouvable"
@@ -97,6 +98,7 @@ export function PublicPartenaireDetailPage() {
           </section>
         )}
         {!partenaire.description && domaines.length === 0 && projets.length === 0 && actualites.length === 0 && <section className="vt-detail-section"><p className="vt-muted">Aucune information complémentaire n'est publiée pour ce partenaire.</p></section>}
+        <AppelCollaboration type="partenaire" titre={partenaire.nom} />
       </DetailLayout>
     </div>
   )

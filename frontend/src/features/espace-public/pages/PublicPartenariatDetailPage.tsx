@@ -6,6 +6,7 @@ import { usePublicPartenariatsPublies } from "@/features/espace-public/api/usePu
 import { BadgeCategorie } from "@/features/espace-public/components/BadgeCategorie"
 import { CarteLaterale } from "@/features/espace-public/components/CarteLaterale"
 import { DetailLayout } from "@/features/espace-public/components/DetailLayout"
+import { AppelCollaboration } from "@/features/espace-public/components/AppelCollaboration"
 import { FilAriane } from "@/features/espace-public/components/FilAriane"
 import { PartageSocial } from "@/features/espace-public/components/PartageSocial"
 import { PageIntrouvable } from "@/features/espace-public/components/PageIntrouvable"
@@ -82,6 +83,7 @@ export function PublicPartenariatDetailPage() {
             </ul>
           ) : <p className="vt-muted">Aucun établissement public n'est associé à cette fiche.</p>}
         </section>
+        <AppelCollaboration type="partenariat" titre={partenariat.intitule} />
       </DetailLayout>
     </div>
   )

@@ -5537,3 +5537,42 @@ select.vt-fld-input {
     box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
   }
 }
+
+/* Appel à collaborer en bas des fiches publiques (projet, partenariat, partenaire). */
+.vitrine .vt-appel-collaboration {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 40px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--brand-tint);
+}
+.vitrine .vt-appel-collaboration-texte {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 60ch;
+}
+.vitrine .vt-appel-collaboration-icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--brand);
+}
+.vitrine .vt-appel-collaboration h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--text);
+}
+.vitrine .vt-appel-collaboration p {
+  margin: 0;
+  color: var(--muted);
+}
