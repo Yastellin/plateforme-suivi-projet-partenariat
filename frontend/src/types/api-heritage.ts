@@ -139,6 +139,7 @@ export interface Convention {
   date_derniere_etape?: string;
   description?: string;
   archive: boolean;
+  nombre_renouvellements?: number;
   partenariat_id?: string;
   partenariat?: {
     id: string;

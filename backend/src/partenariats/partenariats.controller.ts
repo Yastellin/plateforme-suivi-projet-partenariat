@@ -158,6 +158,19 @@ export class PartenariatsController {
     });
   }
 
+  @Post(':id/renouveler')
+  @HttpCode(200)
+  @Roles(Role.PRESIDENCE)
+  @ApiOperation({ summary: 'Renouveler un partenariat pour un an (Présidence uniquement)' })
+  @ApiResponse({ status: 200, type: PartenariatResponseDto })
+  renouveler(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
+    return this.partenariatsService.renouveler(id, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
+  }
+
   @Post(':id/archiver')
   @HttpCode(200)
   @Roles(Role.PRESIDENCE)

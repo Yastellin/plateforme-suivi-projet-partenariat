@@ -69,6 +69,22 @@ export class ConventionsController {
     return this.conventionsService.update(id, dto);
   }
 
+  @Post(':id/renouveler')
+  @HttpCode(200)
+  @Roles(Role.PRESIDENCE)
+  @ApiOperation({ summary: 'Renouveler une convention pour un an (Presidence uniquement)' })
+  @ApiResponse({ status: 200, type: ConventionResponseDto })
+  renouveler(
+    @CurrentUser() user: any,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ConventionResponseDto> {
+    return this.conventionsService.renouveler(id, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
+  }
+
   @Post(':id/archiver')
   @HttpCode(200)
   @Roles(Role.PRESIDENCE)

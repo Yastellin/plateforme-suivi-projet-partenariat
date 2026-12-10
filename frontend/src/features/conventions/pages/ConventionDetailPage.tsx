@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { FileText, Archive, Pencil } from "lucide-react"
+import { FileText, Archive, Pencil, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 
 import { EmptyState } from "@/components/shared/EmptyState"
@@ -11,12 +11,14 @@ import { PageHeader } from "@/components/shared/PageHeader"
 import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel"
 import { LIBELLES_STATUT_CONVENTION } from "@/lib/status-mappings"
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
 import { useConvention } from "@/features/conventions/api/useConvention"
 import { useArchiverConvention } from "@/features/conventions/api/useArchiverConvention"
+import { useRenouvelerConvention, peutRenouvelerConvention } from "@/features/conventions/api/useRenouvelerConvention"
 import { usePermissions } from "@/hooks/usePermissions"
 import { formaterDate } from "@/lib/format"
 import { LogoEtablissement } from "@/components/shared/LogoEtablissement"
@@ -51,9 +53,11 @@ export function ConventionDetailPage() {
   const permissions = usePermissions()
   const navigate = useNavigate()
   const [archivageOuvert, setArchivageOuvert] = useState(false)
+  const [renouvellementOuvert, setRenouvellementOuvert] = useState(false)
   const { data: convention, isLoading } = useConvention(id)
   useTitreBreadcrumb(convention?.titre)
   const archiver = useArchiverConvention()
+  const renouveler = useRenouvelerConvention()
 
   if (isLoading) {
     return (
@@ -88,6 +92,16 @@ export function ConventionDetailPage() {
               >
                 <Pencil className="h-3.5 w-3.5" />
                 Modifier
+              </button>
+            ) : null}
+            {permissions.peutRenouveler && peutRenouvelerConvention(convention) ? (
+              <button
+                type="button"
+                onClick={() => setRenouvellementOuvert(true)}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Renouveler
               </button>
             ) : null}
             {permissions.peutArchiver ? (
@@ -213,6 +227,26 @@ export function ConventionDetailPage() {
         nomCible={convention.reference}
         libelleAction="Archiver"
       />
+
+      {permissions.peutRenouveler && peutRenouvelerConvention(convention) ? (
+        <ConfirmDialog
+          ouvert={renouvellementOuvert}
+          onFermer={() => setRenouvellementOuvert(false)}
+          onConfirmer={() =>
+            renouveler.mutate(convention.id, {
+              onSuccess: () => {
+                toast.success("Convention renouvelée pour un an")
+                setRenouvellementOuvert(false)
+              },
+              onError: (e: Error) => toast.error(e.message),
+            })
+          }
+          titre="Renouveler cette convention pour un an ?"
+          description="La date de fin de la convention est prolongée d'un an. Une convention expirée redevient active."
+          libelleAction="Renouveler"
+          enCours={renouveler.isPending}
+        />
+      ) : null}
     </div>
   )
 }

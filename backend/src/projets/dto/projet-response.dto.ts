@@ -32,6 +32,9 @@ export class ProjetResponseDto {
   @ApiProperty()
   archive: boolean;
 
+  @ApiProperty({ description: 'Nombre de renouvellements annuels accordés' })
+  nombre_renouvellements: number;
+
   @ApiProperty({ nullable: true })
   etablissement_id: string | null;
 

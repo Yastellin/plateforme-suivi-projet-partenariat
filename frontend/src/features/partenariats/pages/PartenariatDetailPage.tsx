@@ -3,10 +3,14 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Archive, Check, Globe } from "lucide-react";
+import { Archive, Check, Globe, RefreshCw } from "lucide-react";
 import { usePartenariat } from "../api/usePartenariat";
 import { useUpdatePartenariat } from "../api/useUpdatePartenariat";
 import { useArchiverPartenariat } from "../api/useArchiverPartenariat";
+import {
+  useRenouvelerPartenariat,
+  peutRenouvelerPartenariat,
+} from "../api/useRenouvelerPartenariat";
 import { PartenariatForm } from "../components/PartenariatForm";
 import { PartenariatInformations } from "../components/PartenariatInformations";
 import { BoutonSoumettre } from "../components/BoutonSoumettre";
@@ -32,6 +36,8 @@ export function PartenariatDetailPage() {
   const navigate = useNavigate();
   const { utilisateur } = useAuth();
   const [dialogueArchivageOuvert, setDialogueArchivageOuvert] = useState(false);
+  const [dialogueRenouvellementOuvert, setDialogueRenouvellementOuvert] =
+    useState(false);
   const [dialogueVitrineOuvert, setDialogueVitrineOuvert] = useState(false);
 
   const { data: partenariat, isLoading } = usePartenariat(id ?? "");
@@ -40,6 +46,8 @@ export function PartenariatDetailPage() {
     useUpdatePartenariat();
   const { mutate: archiver, isPending: enCoursArchivage } =
     useArchiverPartenariat();
+  const { mutate: renouveler, isPending: enCoursRenouvellement } =
+    useRenouvelerPartenariat();
   const miseEnVitrine = useActionWorkflow(
     "partenariats",
     id ?? "",
@@ -148,6 +156,16 @@ export function PartenariatDetailPage() {
                 <Check className="h-3.5 w-3.5" /> Présent sur la vitrine
               </span>
             ) : null}
+            {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
+              <button
+                type="button"
+                onClick={() => setDialogueRenouvellementOuvert(true)}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Renouveler
+              </button>
+            ) : null}
             {estPresidence ? (
               <button
                 type="button"
@@ -255,6 +273,26 @@ export function PartenariatDetailPage() {
           nomCible={partenariat.intitule}
           libelleAction="Archiver"
           enCours={enCoursArchivage}
+        />
+      ) : null}
+
+      {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
+        <ConfirmDialog
+          ouvert={dialogueRenouvellementOuvert}
+          onFermer={() => setDialogueRenouvellementOuvert(false)}
+          onConfirmer={() =>
+            renouveler(partenariat.id, {
+              onSuccess: () => {
+                toast.success("Partenariat renouvelé pour un an");
+                setDialogueRenouvellementOuvert(false);
+              },
+              onError: (e: Error) => toast.error(e.message),
+            })
+          }
+          titre="Renouveler ce partenariat pour un an ?"
+          description="La date de fin du partenariat est prolongée d'un an."
+          libelleAction="Renouveler"
+          enCours={enCoursRenouvellement}
         />
       ) : null}
     </div>

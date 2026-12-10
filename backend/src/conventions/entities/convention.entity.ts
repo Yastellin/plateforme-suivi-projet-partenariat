@@ -58,6 +58,10 @@ export class Convention {
   @Column({ default: false })
   archive: boolean;
 
+  // Nombre de renouvellements annuels accordés à cette convention.
+  @Column({ type: 'int', default: 0 })
+  nombre_renouvellements: number;
+
   @Column({ type: 'uuid', nullable: true })
   partenariat_id: string | null;
 

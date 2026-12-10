@@ -8,6 +8,8 @@ export interface Permissions {
   peutCreer: boolean
   peutModifier: boolean
   peutArchiver: boolean
+  /** Renouvellement annuel d'un projet, partenariat ou convention (Présidence uniquement). */
+  peutRenouveler: boolean
   peutSoumettre: boolean
   peutTeleverser: boolean
   peutExporter: boolean
@@ -30,6 +32,7 @@ export function permissionsPourRole(role: RoleUtilisateur | null): Permissions {
     peutCreer: peutEcrire,
     peutModifier: peutEcrire,
     peutArchiver: role === "PRESIDENCE",
+    peutRenouveler: role === "PRESIDENCE",
     // La soumission est une action d'établissement. La Présidence reçoit et
     // publie les données ; elle ne se les soumet jamais à elle-même.
     peutSoumettre: role === "ETABLISSEMENT",

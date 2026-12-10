@@ -40,6 +40,9 @@ export class ConventionResponseDto {
   @ApiProperty()
   archive: boolean;
 
+  @ApiProperty({ description: 'Nombre de renouvellements annuels accordés' })
+  nombre_renouvellements: number;
+
   @ApiProperty({ nullable: true })
   partenariat_id: string | null;
 
