@@ -1,6 +1,7 @@
 // src/features/espace-public/components/FormulaireContact.tsx
 import { useMemo, useState, type FormEvent, type ReactNode } from "react"
 import { useMutation } from "@tanstack/react-query"
+import { useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 import { AlertCircle, CheckCircle2, Copy, Loader2, Mail, MessageSquare, Phone, Send, Tag, User } from "lucide-react"
 import apiClient from "@/lib/api-client"
@@ -24,7 +25,12 @@ interface ConfirmationEnvoi {
 // - A l'envoi : une reference unique est attribuee au message et affichee
 //   a l'expediteur pour un suivi.
 export function FormulaireContact() {
-  const [valeurs, setValeurs] = useState<ValeursContact>(VALEURS_CONTACT_VIDES)
+  const [parametres] = useSearchParams()
+  // Sujet prérempli par l'appel à collaborer d'une fiche publique (?sujet=...).
+  const [valeurs, setValeurs] = useState<ValeursContact>(() => ({
+    ...VALEURS_CONTACT_VIDES,
+    sujet: filtrerSaisie("sujet", parametres.get("sujet") ?? "").slice(0, LIMITES_CONTACT.sujet.max),
+  }))
   const [touches, setTouches] = useState<Partial<Record<ChampContact, boolean>>>({})
   const [tentativeEnvoi, setTentativeEnvoi] = useState(false)
   const [confirmation, setConfirmation] = useState<ConfirmationEnvoi | null>(null)
