@@ -44,6 +44,7 @@ import { TypePorteur } from '../common/enums/type-porteur.enum';
 import { Role } from '../common/enums/role.enum';
 import type { PerimetreListeDonnees } from '../common/utils/perimetre-liste';
 import { nommerEtablissementSoumission } from '../common/utils/notification-soumission';
+import { calculerNouvelleDateFin } from '../common/utils/renouvellement';
 
 @Injectable()
 export class ProjetsService {
@@ -565,6 +566,59 @@ export class ProjetsService {
     return this.enrichir(projet);
   }
 
+  /**
+   * Renouvelle le projet pour une année supplémentaire.
+   * Seuls les projets en cours, suspendus ou expirés peuvent être renouvelés :
+   * un brouillon, un projet en attente ou un projet archivé ne l'est pas.
+   */
+  async renouveler(
+    id: string,
+    utilisateur?: ContexteUtilisateur | null,
+  ): Promise<ProjetResponseDto> {
+    const projet = await this.projetRepo.findOneBy({ id });
+    if (!projet) throw new NotFoundException('Projet non trouvé');
+    if (projet.archive) {
+      throw new ConflictException('Un projet archivé ne peut pas être renouvelé');
+    }
+
+    const statutsRenouvelables: StatutProjet[] = [
+      StatutProjet.EN_COURS,
+      StatutProjet.SUSPENDU,
+      StatutProjet.EXPIRE,
+    ];
+    if (!statutsRenouvelables.includes(projet.statut)) {
+      throw new ConflictException(
+        'Seul un projet en cours, suspendu ou expiré peut être renouvelé',
+      );
+    }
+
+    const maintenant = new Date();
+    const nouvelleDateFin = calculerNouvelleDateFin(
+      projet.date_fin_prevue,
+      maintenant,
+    );
+    // Un projet expiré repart en cours après renouvellement.
+    const nouveauStatut =
+      projet.statut === StatutProjet.EXPIRE ? StatutProjet.EN_COURS : projet.statut;
+
+    await this.projetRepo.update(id, {
+      date_fin_prevue: nouvelleDateFin,
+      statut: nouveauStatut,
+      nombre_renouvellements: () => '"nombre_renouvellements" + 1',
+    });
+
+    await this.historique.enregistrer({
+      action: ActionHistorique.RENOUVELLEMENT,
+      entite_type: 'Projet',
+      entite_id: id,
+      entite_nom: projet.nom,
+      details: `Renouvelé jusqu'au ${nouvelleDateFin.toISOString().slice(0, 10)}`,
+      utilisateur: utilisateur ?? null,
+    });
+
+    return this.findOne(id);
+  }
+
   private async resoudrePorteur(
     manager: EntityManager,
     dto: Pick<CreateProjetDto, 'porteur_id' | 'porteur'>,
@@ -719,6 +773,7 @@ export class ProjetsService {
       date_fin_prevue: projet.date_fin_prevue,
       statut: projet.statut,
       archive: projet.archive,
+      nombre_renouvellements: projet.nombre_renouvellements,
       soumis_le: projet.soumis_le,
       publie_le: projet.publie_le,
       cree_par_role: projet.cree_par_role,

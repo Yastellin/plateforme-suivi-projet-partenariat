@@ -24,6 +24,7 @@ import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { HistoriqueService } from '../historique/historique.service';
 import type { ContexteUtilisateur } from '../historique/historique.service';
 import { ActionHistorique } from '../common/enums/action-historique.enum';
+import { calculerNouvelleDateFin } from '../common/utils/renouvellement';
 import { Projet } from '../projets/entities/projet.entity';
 import { CotutelleThese } from '../cotutelles/entities/cotutelle-these.entity';
 import {
@@ -293,6 +294,67 @@ export class ConventionsService {
     return this.mapToResponse(archived);
   }
 
+  /**
+   * Renouvelle la convention pour une année supplémentaire, à partir de sa
+   * date de fin. Seules les conventions signées, actives, suspendues ou
+   * expirées se renouvellent. Une convention expirée redevient active.
+   */
+  async renouveler(
+    id: string,
+    utilisateur?: ContexteUtilisateur | null,
+  ): Promise<ConventionResponseDto> {
+    const convention = await this.conventionRepo.findOneBy({ id });
+    if (!convention) throw new NotFoundException('Convention non trouvée');
+    if (convention.archive) {
+      throw new ConflictException(
+        'Une convention archivée ne peut pas être renouvelée',
+      );
+    }
+
+    const statutsRenouvelables: StatutConvention[] = [
+      StatutConvention.SIGNEE,
+      StatutConvention.ACTIVE,
+      StatutConvention.SUSPENDUE,
+      StatutConvention.EXPIREE,
+    ];
+    if (!statutsRenouvelables.includes(convention.statut)) {
+      throw new ConflictException(
+        'Seule une convention signée, active, suspendue ou expirée peut être renouvelée',
+      );
+    }
+    if (!convention.date_fin) {
+      throw new BadRequestException(
+        'Renseignez une date de fin avant de renouveler la convention',
+      );
+    }
+
+    const nouvelleDateFin = calculerNouvelleDateFin(
+      convention.date_fin,
+      new Date(),
+    );
+    const nouveauStatut =
+      convention.statut === StatutConvention.EXPIREE
+        ? StatutConvention.ACTIVE
+        : convention.statut;
+
+    await this.conventionRepo.update(id, {
+      date_fin: nouvelleDateFin,
+      statut: nouveauStatut,
+      nombre_renouvellements: () => '"nombre_renouvellements" + 1',
+    });
+
+    await this.historique.enregistrer({
+      action: ActionHistorique.RENOUVELLEMENT,
+      entite_type: 'Convention',
+      entite_id: id,
+      entite_nom: convention.titre,
+      details: `Renouvelée jusqu'au ${nouvelleDateFin.toISOString().slice(0, 10)}`,
+      utilisateur: utilisateur ?? null,
+    });
+
+    return this.findOne(id);
+  }
+
   private mapToResponse(data: Convention): ConventionResponseDto {
     const etablissement = etablissementDeConvention(data);
     return {
@@ -307,6 +369,7 @@ export class ConventionsService {
       statut: data.statut,
       description: data.description,
       archive: data.archive,
+      nombre_renouvellements: data.nombre_renouvellements,
       partenariat_id: data.partenariat_id,
       projet_id: data.projet_id,
       partenariat: data.partenariat

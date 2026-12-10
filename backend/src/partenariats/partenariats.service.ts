@@ -8,6 +8,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { FindOptionsWhere, ILike, In, IsNull, Not, Repository } from 'typeorm';
+import { calculerNouvelleDateFin } from '../common/utils/renouvellement';
 import { CreatePartenariatDto } from './dto/create-partenariat.dto';
 import { UpdatePartenariatDto } from './dto/update-partenariat.dto';
 import { QueryPartenariatDto } from './dto/query-partenariat.dto';
@@ -552,6 +553,57 @@ export class PartenariatsService {
     return this.findOne(id, undefined, true);
   }
 
+  /**
+   * Renouvelle le partenariat pour une année supplémentaire, à partir de sa
+   * date de fin. Seuls les partenariats en cours ou suspendus se renouvellent,
+   * et un partenariat sans date de fin ne peut pas l'être.
+   */
+  async renouveler(id: string, utilisateur?: ContexteUtilisateur | null) {
+    const partenariat = await this.partenariatRepo.findOneBy({ id });
+    if (!partenariat) throw new NotFoundException('Partenariat non trouvé');
+    if (partenariat.archive) {
+      throw new ConflictException(
+        'Un partenariat archivé ne peut pas être renouvelé',
+      );
+    }
+
+    const statutsRenouvelables: StatutPartenariat[] = [
+      StatutPartenariat.EN_COURS,
+      StatutPartenariat.SUSPENDU,
+    ];
+    if (!statutsRenouvelables.includes(partenariat.statut)) {
+      throw new ConflictException(
+        'Seul un partenariat en cours ou suspendu peut être renouvelé',
+      );
+    }
+    if (!partenariat.date_fin) {
+      throw new BadRequestException(
+        'Renseignez une date de fin avant de renouveler le partenariat',
+      );
+    }
+
+    const nouvelleDateFin = calculerNouvelleDateFin(
+      partenariat.date_fin,
+      new Date(),
+    );
+
+    await this.partenariatRepo.update(id, {
+      date_fin: nouvelleDateFin,
+      nombre_renouvellements: () => '"nombre_renouvellements" + 1',
+    });
+
+    await this.historique.enregistrer({
+      action: ActionHistorique.RENOUVELLEMENT,
+      entite_type: 'Partenariat',
+      entite_id: id,
+      entite_nom: partenariat.intitule,
+      details: `Renouvelé jusqu'au ${nouvelleDateFin.toISOString().slice(0, 10)}`,
+      utilisateur: utilisateur ?? null,
+    });
+
+    return this.findOne(id, undefined, true);
+  }
+
   private mapToResponse(data: any): PartenariatResponseDto {
     return {
       id: data.id,
@@ -568,6 +620,7 @@ export class PartenariatsService {
       difficultes_contraintes: data.difficultes_contraintes,
       perspectives_recommandations: data.perspectives_recommandations,
       archive: data.archive,
+      nombre_renouvellements: data.nombre_renouvellements,
       soumis_le: data.soumis_le,
       publie_le: data.publie_le,
       cree_par_role: data.cree_par_role,

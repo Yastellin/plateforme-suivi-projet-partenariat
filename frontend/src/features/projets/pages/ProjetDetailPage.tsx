@@ -10,9 +10,11 @@ import {
   Newspaper,
   Globe,
   Check,
+  RefreshCw,
 } from "lucide-react"
 import { useProjet } from "../api/useProjet"
 import { useArchiverProjet } from "../api/useArchiverProjet"
+import { useRenouvelerProjet, peutRenouvelerProjet } from "../api/useRenouvelerProjet"
 import { BoutonSoumettre } from "../components/BoutonSoumettre"
 import { usePublierProjet } from "../api/usePublierProjet"
 import { ProjetInformations } from "../components/ProjetInformations"
@@ -37,11 +39,13 @@ export function ProjetDetailPage() {
   const { utilisateur } = useAuth()
   const permissions = usePermissions()
   const [dialogueArchivageOuvert, setDialogueArchivageOuvert] = useState(false)
+  const [dialogueRenouvellementOuvert, setDialogueRenouvellementOuvert] = useState(false)
   const [dialoguePublierOuvert, setDialoguePublierOuvert] = useState(false)
 
   const { data: projet, isLoading } = useProjet(id ?? "")
   useTitreBreadcrumb(projet?.nom)
   const { mutate: archiver, isPending: enCoursArchivage } = useArchiverProjet()
+  const renouveler = useRenouvelerProjet()
   const publier = usePublierProjet(id ?? "")
 
   const role = utilisateur?.role
@@ -156,6 +160,16 @@ export function ProjetDetailPage() {
               </span>
             ) : null}
 
+            {permissions.peutRenouveler && peutRenouvelerProjet(projet) ? (
+              <button
+                type="button"
+                onClick={() => setDialogueRenouvellementOuvert(true)}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Renouveler
+              </button>
+            ) : null}
             {permissions.peutArchiver ? (
               <button
                 type="button"
@@ -249,6 +263,26 @@ export function ProjetDetailPage() {
           description="Le projet sera rendu visible sur l'espace public une fois publié."
           libelleAction="Publier"
           enCours={publier.isPending}
+        />
+      ) : null}
+
+      {permissions.peutRenouveler && peutRenouvelerProjet(projet) ? (
+        <ConfirmDialog
+          ouvert={dialogueRenouvellementOuvert}
+          onFermer={() => setDialogueRenouvellementOuvert(false)}
+          onConfirmer={() =>
+            renouveler.mutate(projet.id, {
+              onSuccess: () => {
+                toast.success("Projet renouvelé pour un an");
+                setDialogueRenouvellementOuvert(false);
+              },
+              onError: (e: Error) => toast.error(e.message),
+            })
+          }
+          titre="Renouveler ce projet pour un an ?"
+          description="La date de fin prévue du projet est prolongée d'un an. Le projet reste consultable dans son historique."
+          libelleAction="Renouveler"
+          enCours={renouveler.isPending}
         />
       ) : null}
     </div>

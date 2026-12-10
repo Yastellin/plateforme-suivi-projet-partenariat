@@ -73,6 +73,10 @@ export class Partenariat {
   @Column({ default: false })
   archive: boolean;
 
+  // Nombre de renouvellements annuels accordés à ce partenariat.
+  @Column({ type: 'int', default: 0 })
+  nombre_renouvellements: number;
+
   @Column({ type: 'timestamp', precision: 3, nullable: true })
   soumis_le: Date | null;
 

@@ -245,6 +245,7 @@ export interface Projet {
   date_fin_prevue: string;
   statut: StatutProjet;
   archive: boolean;
+  nombre_renouvellements?: number;
   etablissement_id: string | null;
   partenariat_id: string | null;
   porteur_id: string | null;
@@ -280,6 +281,7 @@ export interface Partenariat {
   difficultes_contraintes: string | null;
   perspectives_recommandations: string | null;
   archive: boolean;
+  nombre_renouvellements?: number;
   soumis_le: string | null;
   publie_le: string | null;
   cree_par_role: RoleUtilisateur | null;

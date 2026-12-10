@@ -65,6 +65,9 @@ export class PartenariatResponseDto {
   @ApiProperty()
   archive: boolean;
 
+  @ApiProperty({ description: 'Nombre de renouvellements annuels accordés' })
+  nombre_renouvellements: number;
+
   @ApiProperty({ nullable: true })
   soumis_le: Date | null;
 
