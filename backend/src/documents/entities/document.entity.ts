@@ -18,19 +18,22 @@ import { Projet } from '../../projets/entities/projet.entity';
 import { Convention } from '../../conventions/entities/convention.entity';
 import { CotutelleThese } from '../../cotutelles/entities/cotutelle-these.entity';
 import { Partenariat } from '../../partenariats/entities/partenariat.entity';
+import { Partenaire } from '../../partenaires/entities/partenaire.entity';
 
 @Entity('Document')
 @Index(['projet_id'])
 @Index(['convention_id'])
 @Index(['cotutelle_id'])
 @Index(['partenariat_id'])
+@Index(['partenaire_id'])
 @Index(['est_archive'])
 @Check(
   'ck_document_un_parent',
   `(CASE WHEN "projet_id" IS NULL THEN 0 ELSE 1 END) +
    (CASE WHEN "convention_id" IS NULL THEN 0 ELSE 1 END) +
    (CASE WHEN "cotutelle_id" IS NULL THEN 0 ELSE 1 END) +
-   (CASE WHEN "partenariat_id" IS NULL THEN 0 ELSE 1 END) = 1`,
+   (CASE WHEN "partenariat_id" IS NULL THEN 0 ELSE 1 END) +
+   (CASE WHEN "partenaire_id" IS NULL THEN 0 ELSE 1 END) = 1`,
 )
 export class Document {
   @PrimaryColumn('uuid')
@@ -63,6 +66,9 @@ export class Document {
   @Column({ type: 'uuid', nullable: true })
   partenariat_id: string | null;
 
+  @Column({ type: 'uuid', nullable: true })
+  partenaire_id: string | null;
+
   @ManyToOne(() => Projet, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'projet_id' })
   projet: Projet | null;
@@ -78,6 +84,10 @@ export class Document {
   @ManyToOne(() => Partenariat, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'partenariat_id' })
   partenariat: Partenariat | null;
+
+  @ManyToOne(() => Partenaire, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'partenaire_id' })
+  partenaire: Partenaire | null;
 
   @CreateDateColumn({ type: 'timestamp', precision: 3 })
   created_at: Date;

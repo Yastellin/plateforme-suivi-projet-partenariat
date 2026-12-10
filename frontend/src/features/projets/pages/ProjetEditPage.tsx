@@ -4,7 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ProjetForm } from '../components/ProjetForm';
 import { useProjet } from '../api/useProjet';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { Panel, PanelBody } from '@/components/shared/Panel';
+import { Panel, PanelBody, PanelHeader } from '@/components/shared/Panel';
+import { SectionDocumentsEntite } from '@/features/documents/components/SectionDocumentsEntite';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { peutModifierProjet } from '@/features/projets/lib/permissions-projet';
@@ -68,6 +69,15 @@ export function ProjetEditPage() {
           <ProjetForm projet={projet} onSucces={onSucces} onAnnuler={() => navigate(`${cheminBase}/projets/${projet.id}`)} />
         </PanelBody>
       </Panel>
+
+      {utilisateur?.role === 'PRESIDENCE' ? (
+        <Panel className="mt-6">
+          <PanelHeader titre="Documents" sousTitre="Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version." />
+          <PanelBody>
+            <SectionDocumentsEntite projetId={projet.id} peutModifier />
+          </PanelBody>
+        </Panel>
+      ) : null}
     </div>
   );
 }

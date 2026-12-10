@@ -76,6 +76,7 @@ describe('DocumentsService', () => {
       {} as any,
       depot as any,
       historique as any,
+      {} as any,
     );
   });
 

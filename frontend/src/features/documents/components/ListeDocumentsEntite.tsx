@@ -1,11 +1,15 @@
 // src/features/documents/components/ListeDocumentsEntite.tsx
-import { Download, FileText } from "lucide-react";
+import { useRef, useState, type ChangeEvent } from "react";
+import { toast } from "sonner";
+import { Download, FileText, Pencil, Upload } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { DocumentModifierDialog } from "@/features/documents/components/DocumentModifierDialog";
 import { useDocumentsEntite } from "@/features/documents/api/useDocumentsEntite";
 import { useTelechargerDocument } from "@/features/documents/api/useTelechargerDocument";
+import { useUploadDocument } from "@/features/documents/api/useUploadDocument";
 import { formaterDate } from "@/lib/format";
 import type { DocumentFichier, TypeDocument } from "@/types/api";
 
@@ -21,6 +25,9 @@ interface Props {
   conventionId?: string;
   cotutelleId?: string;
   partenariatId?: string;
+  partenaireId?: string;
+  /** Modification des métadonnées et nouvelle version : réservées à la Présidence. */
+  peutModifier?: boolean;
 }
 
 /** Dernière version active des documents rattachés à une entité métier. */
@@ -29,18 +36,22 @@ export function ListeDocumentsEntite({
   conventionId,
   cotutelleId,
   partenariatId,
+  partenaireId,
+  peutModifier = false,
 }: Props) {
+  const cible = {
+    projet_id: projetId,
+    convention_id: conventionId,
+    cotutelle_id: cotutelleId,
+    partenariat_id: partenariatId,
+    partenaire_id: partenaireId,
+  };
   const {
     data: documents,
     isLoading,
     isError,
     error,
-  } = useDocumentsEntite({
-    projet_id: projetId,
-    convention_id: conventionId,
-    cotutelle_id: cotutelleId,
-    partenariat_id: partenariatId,
-  });
+  } = useDocumentsEntite(cible);
   const telechargement = useTelechargerDocument();
 
   if (isLoading) {
@@ -83,6 +94,8 @@ export function ListeDocumentsEntite({
               <LigneDocument
                 key={document.id}
                 document={document}
+                cible={cible}
+                peutModifier={peutModifier}
                 onTelecharger={() =>
                   telechargement.mutate({
                     id: document.id,
@@ -99,13 +112,44 @@ export function ListeDocumentsEntite({
 
 function LigneDocument({
   document,
+  cible,
+  peutModifier,
   onTelecharger,
 }: {
   document: DocumentFichier;
+  cible: Record<string, string | undefined>;
+  peutModifier: boolean;
   onTelecharger: () => void;
 }) {
+  const [modifierOuvert, setModifierOuvert] = useState(false);
+  const fichierRef = useRef<HTMLInputElement>(null);
+  const nouvelleVersion = useUploadDocument();
+  const peutAgir = peutModifier && !document.est_archive;
+
+  async function onFichierChoisi(evenement: ChangeEvent<HTMLInputElement>) {
+    const fichier = evenement.target.files?.[0];
+    evenement.target.value = "";
+    if (!fichier) return;
+    try {
+      // Même nom et même type : le serveur archive la version précédente.
+      await nouvelleVersion.mutateAsync({
+        fichier,
+        type: document.type,
+        nom_fichier: document.nom_fichier,
+        projet_id: cible.projet_id,
+        convention_id: cible.convention_id,
+        cotutelle_id: cible.cotutelle_id,
+        partenariat_id: cible.partenariat_id,
+        partenaire_id: cible.partenaire_id,
+      });
+      toast.success(`Nouvelle version de ${document.nom_fichier} téléversée.`);
+    } catch {
+      toast.error("La nouvelle version n’a pas pu être téléversée.");
+    }
+  }
+
   return (
-    <div className="flex items-center justify-between rounded-md border border-border p-3">
+    <div className="flex flex-col gap-2 rounded-md border border-border p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2">
         <FileText size={16} className="text-muted-foreground" />
         <div>
@@ -115,12 +159,43 @@ function LigneDocument({
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {document.est_archive ? (
           <Badge variant="outline">Archivée</Badge>
         ) : (
           <Badge variant="secondary">Courante</Badge>
         )}
+        {peutAgir ? (
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setModifierOuvert(true)}
+              aria-label={`Modifier ${document.nom_fichier}`}
+              title={`Modifier ${document.nom_fichier}`}
+            >
+              <Pencil size={16} aria-hidden="true" />
+            </Button>
+            <input
+              ref={fichierRef}
+              type="file"
+              className="sr-only"
+              accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={onFichierChoisi}
+              aria-label={`Fichier de la nouvelle version de ${document.nom_fichier}`}
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => fichierRef.current?.click()}
+              disabled={nouvelleVersion.isPending}
+              aria-label={`Nouvelle version de ${document.nom_fichier}`}
+            >
+              <Upload size={16} aria-hidden="true" />
+              {nouvelleVersion.isPending ? "Envoi…" : "Nouvelle version"}
+            </Button>
+          </>
+        ) : null}
         <Button
           variant="ghost"
           size="icon"
@@ -131,6 +206,9 @@ function LigneDocument({
           <Download size={16} aria-hidden="true" />
         </Button>
       </div>
+      {modifierOuvert ? (
+        <DocumentModifierDialog document={document} onFermer={() => setModifierOuvert(false)} />
+      ) : null}
     </div>
   );
 }

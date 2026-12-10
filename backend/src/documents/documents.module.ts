@@ -8,6 +8,7 @@ import { Projet } from '../projets/entities/projet.entity';
 import { Convention } from '../conventions/entities/convention.entity';
 import { CotutelleThese } from '../cotutelles/entities/cotutelle-these.entity';
 import { Partenariat } from '../partenariats/entities/partenariat.entity';
+import { Partenaire } from '../partenaires/entities/partenaire.entity';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { Partenariat } from '../partenariats/entities/partenariat.entity';
       Convention,
       CotutelleThese,
       Partenariat,
+      Partenaire,
     ]),
   ],
   controllers: [DocumentsController],

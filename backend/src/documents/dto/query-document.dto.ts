@@ -24,6 +24,11 @@ export class QueryDocumentDto extends PaginationQueryDto {
   @IsUUID()
   partenariat_id?: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  partenaire_id?: string;
+
   @ApiPropertyOptional({ enum: TypeDocument })
   @IsOptional()
   @IsEnum(TypeDocument)

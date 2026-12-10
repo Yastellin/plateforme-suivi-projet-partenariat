@@ -32,6 +32,9 @@ export class DocumentResponseDto {
   @ApiProperty({ nullable: true })
   partenariat_id: string | null;
 
+  @ApiProperty({ nullable: true })
+  partenaire_id: string | null;
+
   @ApiProperty()
   created_at: Date;
 

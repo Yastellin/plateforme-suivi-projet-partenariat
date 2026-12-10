@@ -8,6 +8,7 @@ interface CibleDocuments {
   convention_id?: string;
   cotutelle_id?: string;
   partenariat_id?: string;
+  partenaire_id?: string;
 }
 
 async function recupererDocuments(
@@ -22,6 +23,7 @@ async function recupererDocuments(
         convention_id: cible.convention_id,
         cotutelle_id: cible.cotutelle_id,
         partenariat_id: cible.partenariat_id,
+        partenaire_id: cible.partenaire_id,
       },
     },
   );
@@ -40,7 +42,8 @@ export function useDocumentsEntite(cible: CibleDocuments) {
       cible.projet_id ||
       cible.convention_id ||
       cible.cotutelle_id ||
-      cible.partenariat_id,
+      cible.partenariat_id ||
+      cible.partenaire_id,
     ),
   });
 }
