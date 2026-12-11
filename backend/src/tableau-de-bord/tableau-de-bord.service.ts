@@ -1,14 +1,8 @@
+import { conditionsRetardProjet } from '../projets/retard-projet';
 // src/tableau-de-bord/tableau-de-bord.service.ts
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  Between,
-  FindOptionsWhere,
-  In,
-  LessThan,
-  Not,
-  Repository,
-} from 'typeorm';
+import { Between, FindOptionsWhere, In, Repository } from 'typeorm';
 import { Partenaire } from '../partenaires/entities/partenaire.entity';
 import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { PartenariatEtablissement } from '../partenariats/entities/partenariat-etablissement.entity';
@@ -17,6 +11,7 @@ import { Projet } from '../projets/entities/projet.entity';
 import { Convention } from '../conventions/entities/convention.entity';
 import {
   CHARGEMENT_ETABLISSEMENT,
+  perimetreConventions,
   etablissementDeConvention,
 } from '../conventions/convention-etablissement';
 import { Publication } from '../publications/enitities/publication.entity';
@@ -62,6 +57,8 @@ export class TableauDeBordService {
   ): Promise<TableauDeBordResponseDto> {
     // La Presidence et le Decideur ont une vue globale
     // L'Etablissement a une vue filtree sur ses propres donnees
+    if (role === Role.ETABLISSEMENT && !etablissementId)
+      throw new ForbiddenException('Aucun établissement associé à ce compte.');
     const estGlobal = role === Role.PRESIDENCE || role === Role.DECIDEUR;
     const perimetre = estGlobal ? 'GLOBAL' : 'ETABLISSEMENT';
     const filtreEtab =
@@ -85,8 +82,11 @@ export class TableauDeBordService {
     role: Role,
     etablissementId?: string | null,
   ): Promise<ActiviteMensuellePointDto[]> {
+    if (role === Role.ETABLISSEMENT && !etablissementId)
+      throw new ForbiddenException('Aucun établissement associé à ce compte.');
     const estGlobal = role === Role.PRESIDENCE || role === Role.DECIDEUR;
-    const filtreEtab = !estGlobal && etablissementId ? etablissementId : undefined;
+    const filtreEtab =
+      !estGlobal && etablissementId ? etablissementId : undefined;
 
     const maintenant = new Date();
     const annee = maintenant.getUTCFullYear();
@@ -94,12 +94,17 @@ export class TableauDeBordService {
     const mois: string[] = [];
     for (let i = 5; i >= 0; i--) {
       const d = new Date(Date.UTC(annee, moisCourant - i, 1));
-      mois.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`);
+      mois.push(
+        `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`,
+      );
     }
     const debut = new Date(Date.UTC(annee, moisCourant - 5, 1));
 
     const points = new Map<string, ActiviteMensuellePointDto>(
-      mois.map((m) => [m, { mois: m, conventions_signees: 0, projets_soumis: 0 }]),
+      mois.map((m) => [
+        m,
+        { mois: m, conventions_signees: 0, projets_soumis: 0 },
+      ]),
     );
     const cleMois = (date: Date | string) => {
       const d = new Date(date);
@@ -113,8 +118,15 @@ export class TableauDeBordService {
       .andWhere('c.date_signature >= :debut', { debut });
     if (filtreEtab) {
       requeteConventions
-        .innerJoin('c.projet', 'p')
-        .andWhere('p.etablissement_id = :etablissementId', { etablissementId: filtreEtab });
+        .leftJoin('c.projet', 'projetEtab')
+        .leftJoin('c.partenariat', 'partenariatEtab')
+        .leftJoin('partenariatEtab.etablissements', 'liensEtab')
+        .andWhere(
+          '(projetEtab.etablissement_id = :etablissementId OR liensEtab.etablissement_id = :etablissementId)',
+          { etablissementId: filtreEtab },
+        )
+        .addSelect('c.id', 'id')
+        .distinct(true);
     }
 
     const requeteProjets = this.projetRepo
@@ -151,9 +163,6 @@ export class TableauDeBordService {
     const filtreEtab = etablissementId
       ? { etablissement_id: etablissementId }
       : {};
-    const filtreEtabProjet = etablissementId
-      ? { projet: { etablissement_id: etablissementId } }
-      : {};
 
     const [
       partenaires,
@@ -162,6 +171,7 @@ export class TableauDeBordService {
       cotutelles,
       projets,
       projets_en_cours,
+      projets_en_retard,
       conventions,
       conventions_signees,
       conventions_actives,
@@ -201,25 +211,37 @@ export class TableauDeBordService {
           ...filtreEtab,
         },
       }),
-      this.conventionRepo.count({
-        where: { archive: false, ...filtreEtabProjet },
+      this.projetRepo.count({
+        where: { archive: false, ...filtreEtab, ...conditionsRetardProjet() },
       }),
       this.conventionRepo.count({
-        where: {
-          archive: false,
-          statut: In([StatutConvention.SIGNEE, StatutConvention.ACTIVE]),
-          ...filtreEtabProjet,
-        },
+        where: perimetreConventions(
+          { archive: false },
+          etablissementId ?? undefined,
+        ),
       }),
       this.conventionRepo.count({
-        where: {
-          archive: false,
-          statut: StatutConvention.ACTIVE,
-          ...filtreEtabProjet,
-        },
+        where: perimetreConventions(
+          {
+            archive: false,
+            statut: In([StatutConvention.SIGNEE, StatutConvention.ACTIVE]),
+          },
+          etablissementId ?? undefined,
+        ),
+      }),
+      this.conventionRepo.count({
+        where: perimetreConventions(
+          {
+            archive: false,
+            statut: StatutConvention.ACTIVE,
+          },
+          etablissementId ?? undefined,
+        ),
       }),
       this.compterConventionsAEcheance(etablissementId),
-      this.publicationRepo.count(),
+      this.publicationRepo.count({
+        where: { projet: { archive: false, ...filtreEtab } },
+      }),
     ]);
 
     const repartition_conventions =
@@ -232,6 +254,7 @@ export class TableauDeBordService {
       cotutelles,
       projets,
       projets_en_cours,
+      projets_en_retard,
       conventions,
       conventions_signees,
       conventions_actives,
@@ -249,14 +272,14 @@ export class TableauDeBordService {
       maintenant.getTime() + 30 * 24 * 60 * 60 * 1000,
     );
     return this.conventionRepo.count({
-      where: {
-        archive: false,
-        statut: In([StatutConvention.SIGNEE, StatutConvention.ACTIVE]),
-        date_fin: Between(maintenant, dans30Jours),
-        ...(etablissementId
-          ? { projet: { etablissement_id: etablissementId } }
-          : {}),
-      },
+      where: perimetreConventions(
+        {
+          archive: false,
+          statut: In([StatutConvention.SIGNEE, StatutConvention.ACTIVE]),
+          date_fin: Between(maintenant, dans30Jours),
+        },
+        etablissementId ?? undefined,
+      ),
     });
   }
 
@@ -266,13 +289,17 @@ export class TableauDeBordService {
     const query = this.conventionRepo
       .createQueryBuilder('c')
       .select('c.statut', 'statut')
-      .addSelect('COUNT(*)', 'count')
+      .addSelect('COUNT(DISTINCT c.id)', 'count')
       .where('c.archive = false');
     if (etablissementId) {
-      query.andWhere(
-        'c.projet_id IN (SELECT id FROM "Projet" WHERE etablissement_id = :etab)',
-        { etab: etablissementId },
-      );
+      query
+        .leftJoin('c.projet', 'projetEtab')
+        .leftJoin('c.partenariat', 'partenariatEtab')
+        .leftJoin('partenariatEtab.etablissements', 'liensEtab')
+        .andWhere(
+          '(projetEtab.etablissement_id = :etab OR liensEtab.etablissement_id = :etab)',
+          { etab: etablissementId },
+        );
     }
     const counts = await query.groupBy('c.statut').getRawMany<{
       statut: StatutConvention;
@@ -346,16 +373,15 @@ export class TableauDeBordService {
         archive: false,
         statut: Array.isArray(statut) ? In(statut) : statut,
         ...(dateFin ? { date_fin: Between(dateFin[0], dateFin[1]) } : {}),
-        ...(etablissementId
-          ? { projet: { etablissement_id: etablissementId } }
-          : {}),
       };
-      return this.conventionRepo.count({ where });
+      return this.conventionRepo.count({
+        where: perimetreConventions(where, etablissementId),
+      });
     };
 
     const [actives, expirees, bientot_expirees, en_attente_signature] =
       await Promise.all([
-        compter([StatutConvention.ACTIVE, StatutConvention.SIGNEE]),
+        compter(StatutConvention.ACTIVE),
         compter(StatutConvention.EXPIREE),
         compter(
           [StatutConvention.SIGNEE, StatutConvention.ACTIVE],
@@ -376,14 +402,14 @@ export class TableauDeBordService {
     );
 
     const conventions = await this.conventionRepo.find({
-      where: {
-        archive: false,
-        statut: In([StatutConvention.SIGNEE, StatutConvention.ACTIVE]),
-        date_fin: Between(maintenant, dans30Jours),
-        ...(etablissementId
-          ? { projet: { etablissement_id: etablissementId } }
-          : {}),
-      },
+      where: perimetreConventions(
+        {
+          archive: false,
+          statut: In([StatutConvention.SIGNEE, StatutConvention.ACTIVE]),
+          date_fin: Between(maintenant, dans30Jours),
+        },
+        etablissementId ?? undefined,
+      ),
       relations: CHARGEMENT_ETABLISSEMENT,
       order: { date_fin: 'ASC' },
       take: 50,
@@ -410,14 +436,7 @@ export class TableauDeBordService {
     const projets = await this.projetRepo.find({
       where: {
         archive: false,
-        statut: Not(
-          In([
-            StatutProjet.BROUILLON,
-            StatutProjet.TERMINE,
-            StatutProjet.EXPIRE,
-          ]),
-        ),
-        date_fin_prevue: LessThan(maintenant),
+        ...conditionsRetardProjet(maintenant),
         ...(etablissementId ? { etablissement_id: etablissementId } : {}),
       },
       relations: { etablissement: true },

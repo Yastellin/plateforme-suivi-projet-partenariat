@@ -49,7 +49,7 @@ export function ProjetEditPage() {
             <p className="text-[13.5px] text-[var(--color-text-secondary)]">
               {utilisateur?.role === 'PRESIDENCE'
                 ? "La Présidence ne peut modifier que les projets qu'elle a créés. Les données transmises par un établissement restent protégées."
-                : "Un projet d'établissement n'est plus modifiable après sa soumission."}
+                : "Vous ne pouvez modifier que les projets de votre établissement."}
             </p>
           </PanelBody>
         </Panel>

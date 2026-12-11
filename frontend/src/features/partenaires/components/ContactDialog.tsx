@@ -56,10 +56,10 @@ export function ContactDialog({ ouvert, onFermer, onSoumettre, enCours, partenai
   });
 
   useEffect(() => {
-    if (ouvert) {
+    if (ouvert && !isDirty) {
       reset(valeursInitiales(contact));
     }
-  }, [ouvert, contact, reset]);
+  }, [ouvert, contact, reset, isDirty]);
 
   const email = watch('email') ?? '';
   const emailsSupplementaires = watch('emails') ?? [];
@@ -85,11 +85,13 @@ export function ContactDialog({ ouvert, onFermer, onSoumettre, enCours, partenai
       setConfirmationPerte(true);
       return;
     }
+    reset(valeursInitiales(contact));
     onFermer();
   }
 
   function confirmerAbandon() {
     setConfirmationPerte(false);
+    reset(valeursInitiales(contact));
     onFermer();
   }
 

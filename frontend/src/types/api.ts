@@ -51,6 +51,7 @@ export interface ConnexionReponse {
 export interface StatistiquesPubliques {
   partenaires_actifs: number;
   projets_en_cours: number;
+  projets_en_retard?: number;
   conventions_signees: number;
 }
 
@@ -113,6 +114,7 @@ export type DomainePartenariat =
 export interface CompteursTableauDeBord {
   partenaires_actifs: number;
   projets_en_cours: number;
+  projets_en_retard?: number;
   conventions_actives: number;
   conventions_a_echeance: number;
   repartition_conventions: Record<StatutConvention, number>;
@@ -129,6 +131,7 @@ export interface TableauDeBordReponse {
     cotutelles: number;
     projets: number;
     projets_en_cours?: number;
+    projets_en_retard?: number;
     conventions: number;
     conventions_signees?: number;
     conventions_actives?: number;
@@ -340,6 +343,8 @@ export interface SyntheseEtablissement {
 
 /** Synthèse globale : tous les établissements pour une année (GET /synthese). */
 export interface SyntheseGlobale {
+  /** Comptages globaux distincts : ne pas sommer les conventions partagées. */
+  compteurs?: SyntheseCompteurs;
   annee: number;
   etablissements: SyntheseEtablissement[];
 }

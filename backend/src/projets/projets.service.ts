@@ -1,5 +1,7 @@
+import { conditionsRetardProjet, STATUTS_HORS_RETARD } from './retard-projet';
 import {
   Injectable,
+  GoneException,
   NotFoundException,
   ConflictException,
   ForbiddenException,
@@ -43,7 +45,6 @@ import { Site } from '../referentiels/sites/entities/site.entity';
 import { TypePorteur } from '../common/enums/type-porteur.enum';
 import { Role } from '../common/enums/role.enum';
 import type { PerimetreListeDonnees } from '../common/utils/perimetre-liste';
-import { nommerEtablissementSoumission } from '../common/utils/notification-soumission';
 import { calculerNouvelleDateFin } from '../common/utils/renouvellement';
 
 @Injectable()
@@ -125,6 +126,7 @@ export class ProjetsService {
         porteur_id: porteurId,
         cree_par_utilisateur_id: utilisateur?.id ?? null,
         cree_par_role: utilisateur?.role ?? null,
+        soumis_le: utilisateur?.role === Role.ETABLISSEMENT ? new Date() : null,
       });
 
       const savedProjet = await projetRepo.save(projet);
@@ -185,6 +187,15 @@ export class ProjetsService {
       entite_nom: projetCree.nom,
       utilisateur: utilisateur ?? null,
     });
+    if (utilisateur?.role === Role.ETABLISSEMENT) {
+      await this.eventEmitter.emitAsync('projet.soumis', {
+        titre: `Projet transmis automatiquement : ${projetCree.nom}`,
+        message:
+          'Nouvelle donnée enregistrée par un établissement, disponible sans soumission manuelle.',
+        reference_type: 'Projet',
+        reference_id: projetCree.id,
+      });
+    }
     return projetCree;
   }
 
@@ -215,6 +226,11 @@ export class ProjetsService {
     if (nom) where.nom = ILike(`%${nom}%`);
     if (type) where.type = ILike(`%${type}%`);
     if (statut) where.statut = statut;
+    if (query.en_retard) {
+      Object.assign(where, conditionsRetardProjet());
+      if (statut)
+        where.statut = STATUTS_HORS_RETARD.includes(statut) ? In([]) : statut;
+    }
     if (partenariat_id) where.partenariat_id = partenariat_id;
     if (partenaire_id) {
       where.partenaires = { partenaire_id };
@@ -306,15 +322,6 @@ export class ProjetsService {
           'Un établissement ne peut modifier que les projets qu’il a créés.',
         );
       }
-      if (
-        projet.statut !== StatutProjet.BROUILLON ||
-        projet.soumis_le ||
-        projet.publie_le
-      ) {
-        throw new ForbiddenException(
-          "Un projet d'établissement n'est plus modifiable après sa soumission.",
-        );
-      }
     } else {
       throw new ForbiddenException('Ce rôle ne peut pas modifier un projet.');
     }
@@ -401,50 +408,15 @@ export class ProjetsService {
     id: string,
     etablissementId?: string,
     utilisateur?: ContexteUtilisateur | null,
-  ): Promise<ProjetResponseDto> {
-    const projet = await this.findOne(id, etablissementId);
-
-    if (projet.cree_par_role !== Role.ETABLISSEMENT) {
-      throw new ConflictException(
-        'Seuls les projets créés par un établissement peuvent être soumis',
-      );
-    }
-    if (projet.statut !== StatutProjet.BROUILLON) {
-      throw new ConflictException(
-        'Seul un projet en BROUILLON peut être soumis',
-      );
-    }
-
-    await this.projetRepo.update(id, {
-      statut: StatutProjet.EN_ATTENTE,
-      soumis_le: new Date(),
-    });
-
-    const etablissement = projet.etablissement as Pick<
-      Etablissement,
-      'nom'
-    > | null;
-    await this.eventEmitter.emitAsync('projet.soumis', {
-      type: TypeNotification.PROJET_SOUMIS,
-      priorite: PrioriteNotification.HAUTE,
-      titre: `Projet soumis : ${projet.nom}`,
-      message: `Le projet « ${projet.nom} » a été soumis par ${nommerEtablissementSoumission(etablissement?.nom)}.`,
-      reference_type: 'Projet',
-      reference_id: id,
-    });
-
-    await this.historique.enregistrer({
-      action: ActionHistorique.SOUMISSION,
-      entite_type: 'Projet',
-      entite_id: id,
-      entite_nom: projet.nom,
-      utilisateur: utilisateur ?? null,
-    });
-
-    return this.findOne(id, etablissementId);
+  ) {
+    void utilisateur;
+    await this.findOne(id, etablissementId);
+    throw new GoneException(
+      'La transmission est automatique. La soumission manuelle est supprimée.',
+    );
   }
 
-  /** Soumission en masse : chaque identifiant est traite individuellement. */
+  /** Ancien endpoint conservé pour répondre explicitement HTTP 410. */
   async soumettreEnMasse(
     ids: string[],
     etablissementId?: string,
@@ -454,34 +426,12 @@ export class ProjetsService {
     reussis: string[];
     echecs: { id: string; erreur: string }[];
   }> {
-    if (ids.length === 0) {
-      throw new BadRequestException('Aucun projet selectionne');
-    }
-
-    const reussis: string[] = [];
-    const echecs: { id: string; erreur: string }[] = [];
-
-    for (const id of ids) {
-      try {
-        await this.soumettre(id, etablissementId, utilisateur);
-        reussis.push(id);
-      } catch (erreur) {
-        echecs.push({
-          id,
-          erreur: erreur instanceof Error ? erreur.message : String(erreur),
-        });
-      }
-    }
-
-    if (reussis.length === 0 && echecs.length > 0) {
-      throw new BadRequestException(
-        `Aucun projet n'a pu etre soumis : ${echecs
-          .map((e) => e.erreur)
-          .join(' ; ')}`,
-      );
-    }
-
-    return { total: ids.length, reussis, echecs };
+    void ids;
+    void etablissementId;
+    void utilisateur;
+    throw new GoneException(
+      'La transmission est automatique. La soumission manuelle est supprimée.',
+    );
   }
 
   /** La presidence valide et publie un projet soumis. */
@@ -578,7 +528,9 @@ export class ProjetsService {
     const projet = await this.projetRepo.findOneBy({ id });
     if (!projet) throw new NotFoundException('Projet non trouvé');
     if (projet.archive) {
-      throw new ConflictException('Un projet archivé ne peut pas être renouvelé');
+      throw new ConflictException(
+        'Un projet archivé ne peut pas être renouvelé',
+      );
     }
 
     const statutsRenouvelables: StatutProjet[] = [
@@ -599,7 +551,9 @@ export class ProjetsService {
     );
     // Un projet expiré repart en cours après renouvellement.
     const nouveauStatut =
-      projet.statut === StatutProjet.EXPIRE ? StatutProjet.EN_COURS : projet.statut;
+      projet.statut === StatutProjet.EXPIRE
+        ? StatutProjet.EN_COURS
+        : projet.statut;
 
     await this.projetRepo.update(id, {
       date_fin_prevue: nouvelleDateFin,
@@ -753,13 +707,8 @@ export class ProjetsService {
   }
 
   private enrichir(projet: Projet): ProjetResponseDto {
-    const statutsExclusDuRetard = [
-      StatutProjet.BROUILLON,
-      StatutProjet.TERMINE,
-      StatutProjet.EXPIRE,
-    ];
     const enRetard =
-      !statutsExclusDuRetard.includes(projet.statut) &&
+      !STATUTS_HORS_RETARD.includes(projet.statut) &&
       projet.date_fin_prevue < new Date();
 
     return {

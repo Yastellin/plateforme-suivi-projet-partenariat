@@ -1,6 +1,7 @@
+import { StatutPartenaire } from '../common/enums/statut-partenaire.enum';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Not, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Etablissement } from '../etablissements/entities/etablissement.entity';
 import { Partenaire } from '../partenaires/entities/partenaire.entity';
 import { Partenariat } from '../partenariats/entities/partenariat.entity';
@@ -37,43 +38,52 @@ export class StatistiquesService {
     const resultats: StatistiquesEtablissementDto[] = [];
 
     for (const etab of etablissements) {
-      const [partenaires, partenariats, projets, projets_actifs, cotutelles] =
-        await Promise.all([
-          this.partenaireRepo.count({
-            where: {
-              archive: false,
-              etablissement_id: etab.id,
-              soumis_le: Not(IsNull()),
-            },
-          }),
-          this.peRepo
-            .createQueryBuilder('pe')
-            .innerJoin('pe.partenariat', 'partenariat')
-            .where('pe.etablissement_id = :etablissementId', {
-              etablissementId: etab.id,
-            })
-            .andWhere('partenariat.archive = false')
-            .andWhere('partenariat.soumis_le IS NOT NULL')
-            .getCount(),
-          this.projetRepo.count({
-            where: {
-              archive: false,
-              etablissement_id: etab.id,
-              soumis_le: Not(IsNull()),
-            },
-          }),
-          this.projetRepo.count({
-            where: {
-              archive: false,
-              etablissement_id: etab.id,
-              soumis_le: Not(IsNull()),
-              statut: StatutProjet.EN_COURS,
-            },
-          }),
-          this.cotutelleRepo.count({
-            where: { archive: false, etablissement_id: etab.id },
-          }),
-        ]);
+      const [
+        partenaires,
+        partenaires_actifs,
+        partenariats,
+        projets,
+        projets_actifs,
+        cotutelles,
+      ] = await Promise.all([
+        this.partenaireRepo.count({
+          where: {
+            archive: false,
+            etablissement_id: etab.id,
+          },
+        }),
+        this.partenaireRepo.count({
+          where: {
+            archive: false,
+            etablissement_id: etab.id,
+            statut: StatutPartenaire.ACTIF,
+          },
+        }),
+        this.peRepo
+          .createQueryBuilder('pe')
+          .innerJoin('pe.partenariat', 'partenariat')
+          .where('pe.etablissement_id = :etablissementId', {
+            etablissementId: etab.id,
+          })
+          .andWhere('partenariat.archive = false')
+          .getCount(),
+        this.projetRepo.count({
+          where: {
+            archive: false,
+            etablissement_id: etab.id,
+          },
+        }),
+        this.projetRepo.count({
+          where: {
+            archive: false,
+            etablissement_id: etab.id,
+            statut: StatutProjet.EN_COURS,
+          },
+        }),
+        this.cotutelleRepo.count({
+          where: { archive: false, etablissement_id: etab.id },
+        }),
+      ]);
 
       resultats.push({
         etablissement_id: etab.id,
@@ -81,9 +91,11 @@ export class StatistiquesService {
         etablissement_sigle: etab.sigle,
         etablissement_logo_url: etab.logo_url ?? null,
         partenaires,
+        partenaires_actifs,
         partenariats,
         projets,
         projets_actifs,
+        projets_en_cours: projets_actifs,
         cotutelles,
       });
     }

@@ -1,10 +1,10 @@
 // src/features/projets/pages/ProjetsListePage.tsx
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Archive, Check, FolderKanban, Pencil, Plus } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Archive, FolderKanban, Pencil, Plus } from "lucide-react";
 import { useProjets } from "../api/useProjets";
-import { useSoumettreEnMasseProjets } from "../api/useSoumettreEnMasseProjets";
+
 import { useArchiverProjet } from "../api/useArchiverProjet";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -21,10 +21,9 @@ import { formaterDate } from "@/lib/format";
 import { LIBELLES_STATUT_PROJET } from "@/lib/status-mappings";
 import type { Projet, StatutProjet } from "@/types/api";
 import { toast } from "sonner";
-import { ActionsSoumissionMasse } from "@/components/shared/ActionsSoumissionMasse";
+
 import { peutModifierProjet } from "@/features/projets/lib/permissions-projet";
-import { peutDemanderModificationProjet } from "@/features/projets/lib/demande-modification-projet";
-import { BoutonDemanderModificationProjet } from "@/features/projets/components/BoutonDemanderModificationProjet";
+
 import { filtrerListeGenerale } from "@/lib/perimetre-liste";
 
 const LIMITE_PAR_PAGE = 20;
@@ -51,19 +50,18 @@ const OPTIONS_FILTRE = [
 export function ProjetsListePage() {
   const { utilisateur } = useAuth();
   const permissions = usePermissions();
+  const [parametresUrl] = useSearchParams();
   const [page, setPage] = useState(1);
   const [recherche, setRecherche] = useState("");
-  const [filtre, setFiltre] = useState<FiltreProjet>("tous");
-  const [selection, setSelection] = useState<Set<string>>(new Set());
-  const [modeSelection, setModeSelection] = useState(false);
+  const [filtre, setFiltre] = useState<FiltreProjet>(() => OPTIONS_FILTRE.some((option) => option.cle === parametresUrl.get("statut")) ? parametresUrl.get("statut") as FiltreProjet : "tous");
 
   const { data, isLoading } = useProjets({
     page,
     limit: LIMITE_PAR_PAGE,
     recherche,
+    statut: filtre === "tous" ? undefined : filtre,
   });
 
-  const soumettreEnMasse = useSoumettreEnMasseProjets();
   const [aArchiver, setAArchiver] = useState<Projet | null>(null);
   const archiver = useArchiverProjet();
 
@@ -76,65 +74,7 @@ export function ProjetsListePage() {
         : "/decideur";
   const afficherActionsModification = permissions.peutModifier;
 
-  const projets = filtrerListeGenerale(data?.data ?? [], role).filter(
-    (projet) => {
-      if (filtre === "tous") return true;
-      return projet.statut === filtre;
-    },
-  );
-
-  const projetsSoumissibles = projets.filter(
-    (projet) =>
-      projet.cree_par_role === "ETABLISSEMENT" &&
-      projet.statut === "BROUILLON" &&
-      !projet.soumis_le &&
-      !projet.publie_le,
-  );
-  const tousSoumissiblesSelectionnes =
-    projetsSoumissibles.length > 0 &&
-    projetsSoumissibles.every((projet) => selection.has(projet.id));
-  const estSelectionne = (id: string) => selection.has(id);
-  const basculerSelection = (id: string) => {
-    setSelection((precedente) => {
-      const suivante = new Set(precedente);
-      if (suivante.has(id)) suivante.delete(id);
-      else suivante.add(id);
-      return suivante;
-    });
-  };
-  const basculerTout = () => {
-    setSelection((precedente) => {
-      const suivante = new Set(precedente);
-      if (projetsSoumissibles.every((projet) => suivante.has(projet.id))) {
-        projetsSoumissibles.forEach((projet) => suivante.delete(projet.id));
-      } else {
-        projetsSoumissibles.forEach((projet) => suivante.add(projet.id));
-      }
-      return suivante;
-    });
-  };
-
-  const handleSoumettreSelection = async () => {
-    try {
-      const resultat = await soumettreEnMasse.mutateAsync(
-        Array.from(selection),
-      );
-      setSelection(new Set());
-      setModeSelection(false);
-      toast.success(
-        `${resultat.reussis.length} projet${resultat.reussis.length > 1 ? "s" : ""} soumis`,
-      );
-      if (resultat.echecs.length > 0) {
-        toast.warning(
-          `${resultat.echecs.length} projet${resultat.echecs.length > 1 ? "s" : ""} non soumis`,
-        );
-      }
-    } catch (erreur) {
-      toast.error(
-        erreur instanceof Error ? erreur.message : "La soumission a échoué.",
-      );
-    }
-  };
+  const projets = filtrerListeGenerale(data?.data ?? [], role);
 
   if (isLoading) {
     return (
@@ -151,7 +91,7 @@ export function ProjetsListePage() {
         titre="Projets"
         description={
           role === "PRESIDENCE"
-            ? "Projets créés et gérés par la Présidence. Les projets des établissements restent dans leurs fiches dédiées."
+            ? "Tous les projets de la Présidence et des établissements."
             : "Projets accessibles dans votre périmètre."
         }
         actions={
@@ -166,20 +106,6 @@ export function ProjetsListePage() {
               </Link>
             ) : null}
 
-            {permissions.peutSoumettre &&
-            (projetsSoumissibles.length > 0 || selection.size > 0) ? (
-              <ActionsSoumissionMasse
-                actif={modeSelection}
-                nombreSelectionne={selection.size}
-                enCours={soumettreEnMasse.isPending}
-                onActiver={() => setModeSelection(true)}
-                onAnnuler={() => {
-                  setModeSelection(false);
-                  setSelection(new Set());
-                }}
-                onSoumettre={() => void handleSoumettreSelection()}
-              />
-            ) : null}
           </>
         }
       />
@@ -224,19 +150,7 @@ export function ProjetsListePage() {
               <table className="w-full border-collapse text-[13px]">
                 <thead>
                   <tr>
-                    {modeSelection ? (
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap border-b border-[var(--color-border)] bg-[var(--color-page-bg)] px-[18px] py-[11px]"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={tousSoumissiblesSelectionnes}
-                          onChange={basculerTout}
-                          aria-label="Selectionner tout"
-                        />
-                      </th>
-                    ) : null}
+
                     <th
                       scope="col"
                       className="whitespace-nowrap border-b border-[var(--color-border)] bg-[var(--color-page-bg)] px-[18px] py-[11px] text-left text-[11.5px] font-bold uppercase tracking-[.04em] text-[var(--color-text-secondary)]"
@@ -275,14 +189,7 @@ export function ProjetsListePage() {
                         Actions
                       </th>
                     ) : null}
-                    {modeSelection ? (
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap border-b border-[var(--color-border)] bg-[var(--color-page-bg)] px-[18px] py-[11px] text-left text-[11.5px] font-bold uppercase tracking-[.04em] text-[var(--color-text-secondary)]"
-                      >
-                        Soumettre
-                      </th>
-                    ) : null}
+
                   </tr>
                 </thead>
                 <tbody>
@@ -298,21 +205,7 @@ export function ProjetsListePage() {
                         key={projet.id}
                         className="hover:bg-[var(--color-page-bg)]"
                       >
-                        {modeSelection ? (
-                          <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
-                            {projet.cree_par_role === "ETABLISSEMENT" &&
-                            !dejaSoumis &&
-                            !dejaPublie &&
-                            projet.statut === "BROUILLON" ? (
-                              <input
-                                type="checkbox"
-                                checked={estSelectionne(projet.id)}
-                                onChange={() => basculerSelection(projet.id)}
-                                aria-label={`Selectionner ${projet.nom}`}
-                              />
-                            ) : null}
-                          </td>
-                        ) : null}
+
                         <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
                           <Link
                             to={`${cheminBase}/projets/${projet.id}`}
@@ -324,10 +217,10 @@ export function ProjetsListePage() {
                             {dejaPublie
                               ? "Publié"
                               : dejaSoumis
-                                ? "Soumis à la Présidence"
+                                ? "Transmis automatiquement à la Présidence"
                                 : projet.cree_par_role === "PRESIDENCE"
                                   ? "Donnée Présidence"
-                                  : "Non soumis"}
+                                  : "Consultable par la Présidence"}
                           </span>
                         </td>
                         <td className="border-b border-[var(--color-border)] px-[18px] py-[13px] text-[var(--color-text-secondary)]">
@@ -362,12 +255,6 @@ export function ProjetsListePage() {
                                 <Pencil className="h-3 w-3" aria-hidden="true" />
                                 Modifier
                               </Link>
-                            ) : peutDemanderModificationProjet(projet, role) ? (
-                              <BoutonDemanderModificationProjet
-                                projetId={projet.id}
-                                projetNom={projet.nom}
-                                compact
-                              />
                             ) : (
                               <span
                                 className="text-[var(--color-text-secondary)]"
@@ -390,31 +277,7 @@ export function ProjetsListePage() {
                             </div>
                           </td>
                         ) : null}
-                        {modeSelection ? (
-                          <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
-                            {projet.cree_par_role === "ETABLISSEMENT" &&
-                            !dejaSoumis &&
-                            !dejaPublie &&
-                            projet.statut === "BROUILLON" ? (
-                              <button
-                                type="button"
-                                onClick={() => basculerSelection(projet.id)}
-                                className="rounded-sm border border-[var(--color-border)] px-2 py-1 text-[11px] hover:bg-[var(--color-page-bg)]"
-                                title={
-                                  estSelectionne(projet.id)
-                                    ? "Déselectionner"
-                                    : "Sélectionner"
-                                }
-                              >
-                                <Check className="h-3 w-3" />
-                              </button>
-                            ) : (
-                              <span className="text-[10px] text-[var(--color-text-secondary)]">
-                                —
-                              </span>
-                            )}
-                          </td>
-                        ) : null}
+
                       </tr>
                     );
                   })}

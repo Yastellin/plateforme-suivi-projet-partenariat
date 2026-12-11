@@ -1,5 +1,4 @@
 import {
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -37,24 +36,17 @@ export class ContactsService {
       },
     });
     if (!partenaire) throw new NotFoundException('Partenaire non trouvé');
-    if (
-      etablissementId &&
-      partenaire.cree_par_role !== Role.ETABLISSEMENT
-    ) {
+    if (etablissementId && partenaire.cree_par_role !== Role.ETABLISSEMENT) {
       throw new ForbiddenException(
         'Un établissement ne peut modifier que les partenaires qu’il a créés.',
-      );
-    }
-    if (etablissementId && partenaire.soumis_le) {
-      throw new ConflictException(
-        "Les contacts d'un partenaire déjà soumis ne peuvent plus être modifiés par l'établissement.",
       );
     }
 
     const id = await this.dataSource.transaction(async (manager) => {
       const repo = manager.getRepository(Contact);
       const email = dto.email?.trim() || dto.emails?.[0]?.trim() || null;
-      const telephone = dto.telephone?.trim() || dto.telephones?.[0]?.trim() || null;
+      const telephone =
+        dto.telephone?.trim() || dto.telephones?.[0]?.trim() || null;
       const contact = await repo.save(
         repo.create({
           nom: dto.nom.trim(),
@@ -75,14 +67,19 @@ export class ContactsService {
     const contact = await this.trouverEntite(id, etablissementId);
     this.verifierModifiableParEtablissement(contact, etablissementId);
     const existantes = await this.coordonnees.valeursContact(id);
-    const emails = dto.emails ?? (dto.email !== undefined ? [] : existantes.emails);
-    const telephones = dto.telephones ?? (dto.telephone !== undefined ? [] : existantes.telephones);
-    const email = dto.email !== undefined
-      ? dto.email?.trim() || emails[0] || null
-      : emails[0] ?? contact.email;
-    const telephone = dto.telephone !== undefined
-      ? dto.telephone?.trim() || telephones[0] || null
-      : telephones[0] ?? contact.telephone;
+    const emails =
+      dto.emails ?? (dto.email !== undefined ? [] : existantes.emails);
+    const telephones =
+      dto.telephones ??
+      (dto.telephone !== undefined ? [] : existantes.telephones);
+    const email =
+      dto.email !== undefined
+        ? dto.email?.trim() || emails[0] || null
+        : (emails[0] ?? contact.email);
+    const telephone =
+      dto.telephone !== undefined
+        ? dto.telephone?.trim() || telephones[0] || null
+        : (telephones[0] ?? contact.telephone);
 
     await this.dataSource.transaction(async (manager) => {
       await this.coordonnees.synchroniserContact(
@@ -92,7 +89,8 @@ export class ContactsService {
       );
       await manager.getRepository(Contact).update(id, {
         nom: dto.nom?.trim(),
-        fonction: dto.fonction !== undefined ? dto.fonction?.trim() || null : undefined,
+        fonction:
+          dto.fonction !== undefined ? dto.fonction?.trim() || null : undefined,
         email,
         telephone,
       });
@@ -154,11 +152,6 @@ export class ContactsService {
     ) {
       throw new ForbiddenException(
         'Un établissement ne peut modifier que les partenaires qu’il a créés.',
-      );
-    }
-    if (etablissementId && contact.partenaire?.soumis_le) {
-      throw new ConflictException(
-        "Les contacts d'un partenaire déjà soumis ne peuvent plus être modifiés par l'établissement.",
       );
     }
   }

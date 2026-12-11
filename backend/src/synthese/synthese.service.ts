@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Etablissement } from '../etablissements/entities/etablissement.entity';
 import { Partenaire } from '../partenaires/entities/partenaire.entity';
 import { Convention } from '../conventions/entities/convention.entity';
@@ -48,8 +48,18 @@ export class SyntheseService {
     const etablissements = await this.etablissementRepo.find({
       order: { nom: 'ASC' },
     });
+    const [partenaires, conventions_actives, conventions_expirees, cotutelles, projets_actifs] = await Promise.all([
+      this.partenaireRepo.count({ where: { archive: false } }),
+      this.conventionRepo.count({ where: { archive: false, statut: StatutConvention.ACTIVE } }),
+      this.conventionRepo.count({ where: { archive: false, statut: StatutConvention.EXPIREE } }),
+      this.cotutelleRepo.count({ where: { archive: false } }),
+      this.projetRepo.count({ where: { archive: false, statut: StatutProjet.EN_COURS } }),
+    ]);
     return {
       annee,
+      // Comptages globaux distincts, incluant les données transversales.
+      // Additionner les établissements doublerait les conventions partagées.
+      compteurs: { partenaires, conventions_actives, conventions_expirees, cotutelles, projets_actifs },
       etablissements: await Promise.all(
         etablissements.map((etablissement) =>
           this.getSyntheseEtablissement(etablissement.id, annee),
@@ -100,7 +110,7 @@ export class SyntheseService {
       this.partenaireRepo.count({
         where: { etablissement_id: etablissementId, archive: false },
       }),
-      compterConventions([StatutConvention.ACTIVE, StatutConvention.SIGNEE]),
+      compterConventions(StatutConvention.ACTIVE),
       compterConventions(StatutConvention.EXPIREE),
       this.cotutelleRepo.count({
         where: { etablissement_id: etablissementId, archive: false },
@@ -109,7 +119,7 @@ export class SyntheseService {
         where: {
           etablissement_id: etablissementId,
           archive: false,
-          statut: In([StatutProjet.EN_COURS, StatutProjet.EN_ATTENTE]),
+          statut: StatutProjet.EN_COURS,
         },
       }),
       this.itemRepo.find({

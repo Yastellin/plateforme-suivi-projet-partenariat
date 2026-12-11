@@ -2,14 +2,11 @@ import { Role } from '../enums/role.enum';
 import { determinerPerimetreListe } from './perimetre-liste';
 
 describe('determinerPerimetreListe', () => {
-  it('limite la liste générale de la Présidence à ses propres données', () => {
-    expect(determinerPerimetreListe({ role: Role.PRESIDENCE })).toEqual({
-      origine: Role.PRESIDENCE,
-      etatSoumission: 'NON_SOUMISES',
-    });
+  it('expose la vue globale à la Présidence', () => {
+    expect(determinerPerimetreListe({ role: Role.PRESIDENCE })).toEqual({});
   });
 
-  it("réserve la section d'un établissement à ses données soumises", () => {
+  it('expose toutes les données dans la section d’un établissement', () => {
     expect(
       determinerPerimetreListe(
         { role: Role.PRESIDENCE },
@@ -17,7 +14,6 @@ describe('determinerPerimetreListe', () => {
       ),
     ).toEqual({
       etablissementId: 'etablissement-fianarantsoa',
-      etatSoumission: 'SOUMISES',
     });
   });
 

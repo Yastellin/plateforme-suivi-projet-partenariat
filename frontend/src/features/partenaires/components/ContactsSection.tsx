@@ -181,7 +181,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
             onSoumettre={onSoumettre}
             enCours={creationEnCours || modificationEnCours}
             partenaireId={partenaireId}
-            contact={contactEdite}
+            contact={contacts.find((contact) => contact.id === contactEdite?.id) ?? contactEdite}
           />
 
           <ConfirmDialog

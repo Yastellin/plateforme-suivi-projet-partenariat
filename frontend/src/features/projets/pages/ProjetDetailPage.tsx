@@ -15,7 +15,7 @@ import {
 import { useProjet } from "../api/useProjet"
 import { useArchiverProjet } from "../api/useArchiverProjet"
 import { useRenouvelerProjet, peutRenouvelerProjet } from "../api/useRenouvelerProjet"
-import { BoutonSoumettre } from "../components/BoutonSoumettre"
+
 import { usePublierProjet } from "../api/usePublierProjet"
 import { ProjetInformations } from "../components/ProjetInformations"
 import { StatusBadge } from "@/components/shared/StatusBadge"
@@ -29,8 +29,7 @@ import { usePermissions } from "@/hooks/usePermissions"
 import { LIBELLES_STATUT_PROJET } from "@/lib/status-mappings"
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext"
 import { peutModifierProjet } from "@/features/projets/lib/permissions-projet"
-import { peutDemanderModificationProjet } from "@/features/projets/lib/demande-modification-projet"
-import { BoutonDemanderModificationProjet } from "@/features/projets/components/BoutonDemanderModificationProjet"
+
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
 
@@ -105,10 +104,6 @@ export function ProjetDetailPage() {
   const info =
     LIBELLES_STATUT_PROJET[projet.statut] ?? LIBELLES_STATUT_PROJET.BROUILLON
   const modificationAutorisee = peutModifierProjet(projet, utilisateur?.role)
-  const demandeModificationAutorisee = peutDemanderModificationProjet(
-    projet,
-    utilisateur?.role,
-  )
 
   return (
     <div>
@@ -126,21 +121,6 @@ export function ProjetDetailPage() {
                 <Pencil className="h-3.5 w-3.5" />
                 Modifier
               </Link>
-            ) : null}
-
-            {demandeModificationAutorisee ? (
-              <BoutonDemanderModificationProjet
-                projetId={projet.id}
-                projetNom={projet.nom}
-              />
-            ) : null}
-
-            {!estSoumis &&
-            !projet.publie_le &&
-            projet.cree_par_role === "ETABLISSEMENT" &&
-            permissions.peutSoumettre &&
-            projet.statut === "BROUILLON" ? (
-              <BoutonSoumettre projetId={projet.id} />
             ) : null}
 
             {peutPublier && !estPublie && permissions.estPresidence ? (
@@ -189,7 +169,7 @@ export function ProjetDetailPage() {
         <div className="mt-3 flex items-center gap-2 text-xs text-[var(--color-text-secondary)]">
           <Send className="h-3 w-3" />
           <span>
-            Soumis à la Présidence le{" "}
+            Transmis automatiquement à la Présidence le{" "}
             {new Date(projet.soumis_le ?? "").toLocaleDateString("fr-FR")}
           </span>
         </div>

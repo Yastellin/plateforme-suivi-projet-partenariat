@@ -91,9 +91,10 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
       premierRendu.current = false;
       return;
     }
+    if (isDirty) return;
     reset(valeursInitiales(partenariat, estPresidence));
     setLibelles(libellesInitiaux(partenariat));
-  }, [partenariat, estPresidence, reset]);
+  }, [partenariat, estPresidence, reset, isDirty]);
 
   const valeurs = watch();
   useEffect(() => {
@@ -186,7 +187,8 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
           type="button"
           onClick={() => {
             navigationAutorisee.current = true;
-            reset(valeursInitiales(partenariat, estPresidence));
+            if (isDirty) return;
+    reset(valeursInitiales(partenariat, estPresidence));
             onAnnuler();
           }}
           disabled={enCours}

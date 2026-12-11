@@ -5,8 +5,8 @@ import { peutDemanderModificationProjet } from "@/features/projets/lib/demande-m
 import type { Projet } from "@/types/api"
 
 describe("matrice des permissions", () => {
-  it("réserve l'action de soumission aux établissements", () => {
-    expect(permissionsPourRole("ETABLISSEMENT").peutSoumettre).toBe(true)
+  it("retire la soumission manuelle pour tous les rôles", () => {
+    expect(permissionsPourRole("ETABLISSEMENT").peutSoumettre).toBe(false)
     expect(permissionsPourRole("PRESIDENCE").peutSoumettre).toBe(false)
     expect(permissionsPourRole("DECIDEUR").peutSoumettre).toBe(false)
   })
@@ -72,37 +72,37 @@ describe("modification d'un projet", () => {
     ).toBe(false)
   })
 
-  it("verrouille le projet d'un établissement après sa soumission", () => {
+  it("autorise l’établissement à modifier ses projets après transmission", () => {
     expect(peutModifierProjet(projet(), "ETABLISSEMENT")).toBe(true)
     expect(
       peutModifierProjet(
         projet({ soumis_le: "2026-10-23T08:00:00.000Z" }),
         "ETABLISSEMENT",
       ),
-    ).toBe(false)
+    ).toBe(true)
   })
 })
 
 describe("demande contrôlée de modification", () => {
-  it("est proposée à l'établissement pour un projet soumis ou publié", () => {
+  it("n’est plus nécessaire pour les projets transmis ou publiés", () => {
     expect(
       peutDemanderModificationProjet(
         projet({ statut: "EN_ATTENTE" }),
         "ETABLISSEMENT",
       ),
-    ).toBe(true)
+    ).toBe(false)
     expect(
       peutDemanderModificationProjet(
         projet({ statut: "EN_COURS" }),
         "ETABLISSEMENT",
       ),
-    ).toBe(true)
+    ).toBe(false)
     expect(
       peutDemanderModificationProjet(
         projet({ publie_le: "2026-10-23T08:00:00.000Z" }),
         "ETABLISSEMENT",
       ),
-    ).toBe(true)
+    ).toBe(false)
   })
 
   it("reste absente sur un brouillon et pour la Présidence", () => {

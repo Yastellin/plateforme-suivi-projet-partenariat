@@ -1,3 +1,7 @@
+import { AddLogoUtilisateur1794000000000 } from '../../src/database/migrations/1794000000000-AddLogoUtilisateur';
+import { CreateExportHistorique1793900000000 } from '../../src/database/migrations/1793900000000-CreateExportHistorique';
+import { EnforceUniqueEtablissementName1793800000000 } from '../../src/database/migrations/1793800000000-EnforceUniqueEtablissementName';
+import { AutoTransmissionEtablissements1794300000000 } from '../../src/database/migrations/1794300000000-AutoTransmissionEtablissements';
 /**
  * Application NestJS complete, branchee sur une base PostgreSQL ephemere.
  *
@@ -85,8 +89,12 @@ export async function creerApplicationTest(): Promise<ApplicationTest> {
       RepairLegacySubmissionActivity1793500000000,
       AddImageCouverturePublication1793600000000,
       PartenaireEtablissementFacultatif1793700000000,
+      EnforceUniqueEtablissementName1793800000000,
+      CreateExportHistorique1793900000000,
+      AddLogoUtilisateur1794000000000,
       AddRenouvellementAnnuel1794100000000,
       AddDocumentPartenaire1794200000000,
+      AutoTransmissionEtablissements1794300000000,
     ],
     migrationsTableName: 'migrations_typeorm',
     synchronize: false,

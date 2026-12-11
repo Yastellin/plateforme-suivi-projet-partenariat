@@ -1,3 +1,4 @@
+import { useSynchronisation } from '@/hooks/useSynchronisation';
 // src/router.tsx
 
 import { lazy, Suspense, useState, useEffect } from "react"
@@ -196,6 +197,7 @@ function LayoutPublic() {
 }
 
 function LayoutInterne() {
+  useSynchronisation();
   const [drawerNotifs, setDrawerNotifs] = useState(false)
   const [paletteOuverte, setPaletteOuverte] = useState(false)
   const [menuMobileOuvert, setMenuMobileOuvert] = useState(false)

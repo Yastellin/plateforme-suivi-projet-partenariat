@@ -20,3 +20,19 @@ export function etablissementDeConvention(
     null
   );
 }
+
+/** Même rattachement dans les cartes, répartitions et échéances. Le OR évite
+ * d'oublier les conventions rattachées seulement à un partenariat. */
+export function perimetreConventions(
+  where: import('typeorm').FindOptionsWhere<Convention>,
+  etablissementId?: string,
+): import('typeorm').FindOptionsWhere<Convention>[] {
+  if (!etablissementId) return [where];
+  return [
+    { ...where, projet: { etablissement_id: etablissementId } },
+    {
+      ...where,
+      partenariat: { etablissements: { etablissement_id: etablissementId } },
+    },
+  ];
+}

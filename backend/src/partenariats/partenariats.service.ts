@@ -1,5 +1,6 @@
 import {
   Injectable,
+  GoneException,
   NotFoundException,
   ConflictException,
   ForbiddenException,
@@ -26,7 +27,6 @@ import { HistoriqueService } from '../historique/historique.service';
 import type { ContexteUtilisateur } from '../historique/historique.service';
 import { ActionHistorique } from '../common/enums/action-historique.enum';
 import type { PerimetreListeDonnees } from '../common/utils/perimetre-liste';
-import { nommerEtablissementSoumission } from '../common/utils/notification-soumission';
 
 @Injectable()
 export class PartenariatsService {
@@ -109,6 +109,8 @@ export class PartenariatsService {
           archive: false,
           cree_par_utilisateur_id: utilisateur?.id ?? null,
           cree_par_role: utilisateur?.role ?? null,
+          soumis_le:
+            utilisateur?.role === Role.ETABLISSEMENT ? new Date() : null,
         });
         await partenariatRepo.save(partenariat);
 
@@ -142,6 +144,15 @@ export class PartenariatsService {
       entite_nom: partenariatCree.intitule,
       utilisateur: utilisateur ?? null,
     });
+    if (utilisateur?.role === Role.ETABLISSEMENT) {
+      await this.eventEmitter.emitAsync('partenariat.soumis', {
+        titre: `Partenariat transmis automatiquement : ${partenariatCree.intitule}`,
+        message:
+          'Nouvelle donnée enregistrée par un établissement, disponible sans soumission manuelle.',
+        reference_type: 'Partenariat',
+        reference_id: partenariatCree.id,
+      });
+    }
     return partenariatCree;
   }
 
@@ -230,16 +241,6 @@ export class PartenariatsService {
     ) {
       throw new ForbiddenException(
         'Un établissement ne peut modifier que les partenariats qu’il a créés.',
-      );
-    }
-
-    if (
-      userRole !== Role.PRESIDENCE &&
-      (existing.statut !== StatutPartenariat.BROUILLON ||
-        Boolean(existing.soumis_le))
-    ) {
-      throw new ForbiddenException(
-        "Ce partenariat n'est plus modifiable après sa soumission.",
       );
     }
 
@@ -383,50 +384,14 @@ export class PartenariatsService {
     etablissementId?: string,
     utilisateur?: ContexteUtilisateur | null,
   ) {
-    const partenariat = await this.findOne(id, etablissementId);
-
-    if (partenariat.cree_par_role !== Role.ETABLISSEMENT) {
-      throw new ConflictException(
-        'Seuls les partenariats créés par un établissement peuvent être soumis',
-      );
-    }
-    if (partenariat.statut !== StatutPartenariat.BROUILLON) {
-      throw new ConflictException(
-        'Seul un partenariat en BROUILLON peut être soumis',
-      );
-    }
-
-    await this.partenariatRepo.update(id, {
-      statut: StatutPartenariat.EN_ATTENTE,
-      soumis_le: new Date(),
-    });
-
-    const etablissementSoumissionnaire =
-      partenariat.etablissements.find(
-        (etablissement) => etablissement.id === etablissementId,
-      ) ?? partenariat.etablissements[0];
-    await this.eventEmitter.emitAsync('partenariat.soumis', {
-      type: TypeNotification.PARTENARIAT_SOUMIS,
-      priorite: PrioriteNotification.HAUTE,
-      titre: `Partenariat soumis : ${partenariat.intitule}`,
-      message: `Le partenariat « ${partenariat.intitule} » a été soumis par ${nommerEtablissementSoumission(etablissementSoumissionnaire?.nom)}.`,
-      utilisateur_id: null,
-      reference_type: 'Partenariat',
-      reference_id: id,
-    });
-
-    await this.historique.enregistrer({
-      action: ActionHistorique.SOUMISSION,
-      entite_type: 'Partenariat',
-      entite_id: id,
-      entite_nom: partenariat.intitule,
-      utilisateur: utilisateur ?? null,
-    });
-
-    return this.findOne(id, etablissementId);
+    void utilisateur;
+    await this.findOne(id, etablissementId);
+    throw new GoneException(
+      'La transmission est automatique. La soumission manuelle est supprimée.',
+    );
   }
 
-  /** Soumission en masse : chaque identifiant est traite individuellement. */
+  /** Ancien endpoint conservé pour répondre explicitement HTTP 410. */
   async soumettreEnMasse(
     ids: string[],
     etablissementId?: string,
@@ -436,34 +401,12 @@ export class PartenariatsService {
     reussis: string[];
     echecs: { id: string; erreur: string }[];
   }> {
-    if (ids.length === 0) {
-      throw new BadRequestException('Aucun partenariat selectionne');
-    }
-
-    const reussis: string[] = [];
-    const echecs: { id: string; erreur: string }[] = [];
-
-    for (const id of ids) {
-      try {
-        await this.soumettre(id, etablissementId, utilisateur);
-        reussis.push(id);
-      } catch (erreur) {
-        echecs.push({
-          id,
-          erreur: erreur instanceof Error ? erreur.message : String(erreur),
-        });
-      }
-    }
-
-    if (reussis.length === 0 && echecs.length > 0) {
-      throw new BadRequestException(
-        `Aucun partenariat n'a pu etre soumis : ${echecs
-          .map((e) => e.erreur)
-          .join(' ; ')}`,
-      );
-    }
-
-    return { total: ids.length, reussis, echecs };
+    void ids;
+    void etablissementId;
+    void utilisateur;
+    throw new GoneException(
+      'La transmission est automatique. La soumission manuelle est supprimée.',
+    );
   }
 
   /** La Présidence rend un partenariat soumis visible sur la vitrine. */

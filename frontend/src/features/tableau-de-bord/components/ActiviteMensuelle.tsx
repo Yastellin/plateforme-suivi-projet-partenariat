@@ -63,7 +63,7 @@ export function ActiviteMensuelle() {
           />
           <Legend wrapperStyle={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }} />
           <Bar dataKey="conventions_signees" name="Conventions signées" fill={COULEUR_CONVENTIONS} radius={[3, 3, 0, 0]} />
-          <Bar dataKey="projets_soumis" name="Projets soumis" fill={COULEUR_PROJETS} radius={[3, 3, 0, 0]} />
+          <Bar dataKey="projets_soumis" name="Projets transmis" fill={COULEUR_PROJETS} radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -41,6 +41,9 @@ export class CompteursGlobauxDto {
   projets_en_cours: number;
 
   @ApiProperty()
+  projets_en_retard: number;
+
+  @ApiProperty()
   conventions: number;
 
   @ApiProperty()

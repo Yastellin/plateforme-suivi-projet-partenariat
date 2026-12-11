@@ -14,6 +14,12 @@ import { StatutProjet } from '../../common/enums/statut-projet.enum';
 export class QueryProjetDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
+  @IsBoolean()
+  @Transform(({ value }) => value === 'true' || value === true)
+  en_retard?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
   nom?: string;
 

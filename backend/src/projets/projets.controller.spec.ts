@@ -1,7 +1,6 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ProjetsController } from './projets.controller';
 import { ProjetsService } from './projets.service';
-import { DemandesModificationProjetService } from './demandes-modification-projet.service';
 import { DecisionDemandeModificationProjet } from './demandes-modification-projet.constants';
 import { Role } from '../common/enums/role.enum';
 
@@ -42,7 +41,7 @@ describe('ProjetsController', () => {
     };
     controller = new ProjetsController(
       service as unknown as ProjetsService,
-      demandesModification as unknown as DemandesModificationProjetService,
+      demandesModification,
     );
   });
 
@@ -114,16 +113,10 @@ describe('ProjetsController', () => {
       );
     });
 
-    it('restreint la liste générale aux données de la Présidence', async () => {
+    it('expose toutes les données dans la liste générale Présidence', async () => {
       await controller.findAll({ role: Role.PRESIDENCE }, {});
 
-      expect(service.findAll).toHaveBeenCalledWith(
-        {},
-        {
-          origine: Role.PRESIDENCE,
-          etatSoumission: 'NON_SOUMISES',
-        },
-      );
+      expect(service.findAll).toHaveBeenCalledWith({}, {});
     });
 
     it("expose les données soumises dans la section d'un établissement", async () => {
@@ -133,7 +126,6 @@ describe('ProjetsController', () => {
 
       expect(service.findAll).toHaveBeenCalledWith(query, {
         etablissementId: 'etab-1',
-        etatSoumission: 'SOUMISES',
       });
     });
 

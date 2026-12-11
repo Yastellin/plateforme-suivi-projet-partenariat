@@ -2,6 +2,7 @@
 
 import { createContext, useEffect, useState, type ReactNode } from 'react';
 import apiClient, { definirAccessToken } from '@/lib/api-client';
+import { queryClient } from '@/lib/query-client';
 import { tokenStorage } from '@/lib/token-storage';
 import type { Utilisateur } from '@/types/api';
 import { useTheme } from '@/hooks/useTheme';
@@ -111,12 +112,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshToken: string,
     seSouvenir = false,
   ) {
+    queryClient.clear();
     definirAccessToken(accessToken);
     tokenStorage.setRefreshToken(refreshToken, seSouvenir);
     setUtilisateur(utilisateurConnecte);
   }
 
   function deconnecter() {
+    queryClient.clear();
     definirAccessToken(null);
     tokenStorage.clearRefreshToken();
     setUtilisateur(null);

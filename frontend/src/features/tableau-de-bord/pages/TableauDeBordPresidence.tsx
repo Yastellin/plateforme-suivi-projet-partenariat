@@ -69,7 +69,7 @@ export function TableauDeBordPresidence() {
         </Panel>
 
         <Panel>
-          <PanelHeader titre="Activité mensuelle" sousTitre="Conventions signées vs projets soumis" />
+          <PanelHeader titre="Activité mensuelle" sousTitre="Conventions signées vs projets transmis automatiquement" />
           <PanelBody>
             <ActiviteMensuelle />
           </PanelBody>

@@ -1,21 +1,22 @@
 // src/features/partenaires/pages/PartenairesListePage.tsx
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Archive, Handshake, Pencil } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Archive, Handshake, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { usePartenaires } from "../api/usePartenaires";
-import { useSoumettreEnMassePartenaires } from "../api/useSoumettreEnMassePartenaires";
+
 import { useArchiverPartenaire } from "../api/useArchiverPartenaire";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
 import type { Partenaire } from "@/types/api";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelBody } from "@/components/shared/Panel";
+import { FilterChips } from "@/components/shared/FilterChips";
 import { TableToolbar } from "@/components/shared/TableToolbar";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { ActionsSoumissionMasse } from "@/components/shared/ActionsSoumissionMasse";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -27,17 +28,19 @@ const LIMITE_PAR_PAGE = 20;
 export function PartenairesListePage() {
   const { utilisateur } = useAuth();
   const permissions = usePermissions();
+  const [parametresUrl, setParametresUrl] = useSearchParams();
+  const statut = parametresUrl.get("statut");
   const [page, setPage] = useState(1);
   const [recherche, setRecherche] = useState("");
-  const [modeSelection, setModeSelection] = useState(false);
-  const [selection, setSelection] = useState<Set<string>>(new Set());
+
   const [aArchiver, setAArchiver] = useState<Partenaire | null>(null);
   const archiver = useArchiverPartenaire();
-  const soumission = useSoumettreEnMassePartenaires();
+
   const { data, isLoading } = usePartenaires({
     page,
     limit: LIMITE_PAR_PAGE,
     recherche,
+    statut: statut === "ACTIF" || statut === "SUSPENDU" ? statut : undefined,
   });
 
   const role = utilisateur?.role;
@@ -48,59 +51,11 @@ export function PartenairesListePage() {
         ? "/etablissement"
         : "/decideur";
   const partenaires = filtrerListeGenerale(data?.data ?? [], role);
-  // Même règle que la fiche détail : Présidence, ou partenaire non soumis créé par l'établissement
+  // Modification directe : Présidence, ou établissement propriétaire.
   const peutModifierLigne = (partenaire: Partenaire) =>
     permissions.estPresidence ||
     (permissions.estEtablissement &&
-      partenaire.cree_par_role === "ETABLISSEMENT" &&
-      !partenaire.soumis_le);
-  const soumissibles = partenaires.filter(
-    (partenaire) =>
-      partenaire.cree_par_role === "ETABLISSEMENT" &&
-      !partenaire.soumis_le &&
-      partenaire.visibilite !== "PUBLIC",
-  );
-  const tousSoumissiblesSelectionnes =
-    soumissibles.length > 0 &&
-    soumissibles.every((partenaire) => selection.has(partenaire.id));
-
-  function basculer(id: string) {
-    setSelection((courante) => {
-      const suivante = new Set(courante);
-      if (suivante.has(id)) suivante.delete(id);
-      else suivante.add(id);
-      return suivante;
-    });
-  }
-
-  function basculerTout() {
-    setSelection((courante) => {
-      const suivante = new Set(courante);
-      if (soumissibles.every((partenaire) => suivante.has(partenaire.id))) {
-        soumissibles.forEach((partenaire) => suivante.delete(partenaire.id));
-      } else {
-        soumissibles.forEach((partenaire) => suivante.add(partenaire.id));
-      }
-      return suivante;
-    });
-  }
-
-  async function soumettreSelection() {
-    try {
-      const resultat = await soumission.mutateAsync([...selection]);
-      setSelection(new Set());
-      setModeSelection(false);
-      toast.success(
-        `${resultat.reussis.length} partenaire${resultat.reussis.length > 1 ? "s" : ""} soumis`,
-      );
-      if (resultat.echecs.length)
-        toast.warning(`${resultat.echecs.length} partenaire(s) non soumis`);
-    } catch (erreur) {
-      toast.error(
-        erreur instanceof Error ? erreur.message : "La soumission a échoué.",
-      );
-    }
-  }
+      partenaire.cree_par_role === "ETABLISSEMENT");
 
   return (
     <div>
@@ -108,27 +63,17 @@ export function PartenairesListePage() {
         titre="Partenaires"
         description={
           role === "PRESIDENCE"
-            ? "Partenaires créés et gérés par la Présidence. Les partenaires des établissements restent dans leurs fiches dédiées."
+            ? "Tous les partenaires de la Présidence et des établissements."
             : "Partenaires accessibles dans votre périmètre."
         }
-        actions={
-          <>
-            {permissions.peutSoumettre &&
-            (soumissibles.length > 0 || selection.size > 0) ? (
-              <ActionsSoumissionMasse
-                actif={modeSelection}
-                nombreSelectionne={selection.size}
-                enCours={soumission.isPending}
-                onActiver={() => setModeSelection(true)}
-                onAnnuler={() => {
-                  setModeSelection(false);
-                  setSelection(new Set());
-                }}
-                onSoumettre={() => void soumettreSelection()}
-              />
-            ) : null}
-          </>
-        }
+        actions={permissions.peutCreer ? (
+          <Link
+            to={`${cheminBase}/partenaires-partenariats/partenaires/nouveau`}
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-deep)]"
+          >
+            <Plus className="h-3.5 w-3.5" /> Nouveau partenaire
+          </Link>
+        ) : null}
       />
 
       <Panel>
@@ -139,6 +84,17 @@ export function PartenairesListePage() {
             setPage(1);
           }}
           placeholderRecherche="Rechercher un partenaire…"
+          enfants={<FilterChips
+            options={[{ cle: 'tous', libelle: 'Tous' }, { cle: 'ACTIF', libelle: 'Actifs' }, { cle: 'SUSPENDU', libelle: 'Suspendus' }]}
+            valeur={statut === 'ACTIF' || statut === 'SUSPENDU' ? statut : 'tous'}
+            onChange={(valeur) => {
+              const suivants = new URLSearchParams(parametresUrl);
+              if (valeur === 'tous') suivants.delete('statut');
+              else suivants.set('statut', valeur);
+              setPage(1);
+              setParametresUrl(suivants);
+            }}
+          />}
         />
 
         {isLoading ? (
@@ -167,16 +123,7 @@ export function PartenairesListePage() {
               <table className="w-full border-collapse text-[13px]">
                 <thead>
                   <tr>
-                    {modeSelection ? (
-                      <th className="border-b border-[var(--color-border)] bg-[var(--color-page-bg)] px-[18px] py-[11px]">
-                        <input
-                          type="checkbox"
-                          checked={tousSoumissiblesSelectionnes}
-                          onChange={basculerTout}
-                          aria-label="Sélectionner tous les partenaires non soumis"
-                        />
-                      </th>
-                    ) : null}
+
                     {[
                       "Partenaire",
                       "Type",
@@ -206,20 +153,7 @@ export function PartenairesListePage() {
                       key={partenaire.id}
                       className="hover:bg-[var(--color-page-bg)]"
                     >
-                      {modeSelection ? (
-                        <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
-                          {partenaire.cree_par_role === "ETABLISSEMENT" &&
-                          !partenaire.soumis_le &&
-                          partenaire.visibilite !== "PUBLIC" ? (
-                            <input
-                              type="checkbox"
-                              checked={selection.has(partenaire.id)}
-                              onChange={() => basculer(partenaire.id)}
-                              aria-label={`Sélectionner ${partenaire.nom}`}
-                            />
-                          ) : null}
-                        </td>
-                      ) : null}
+
                       <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
                         <Link
                           to={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
@@ -247,10 +181,10 @@ export function PartenairesListePage() {
                               ? "Visible sur la vitrine"
                               : "Visibilité suspendue"
                             : partenaire.soumis_le
-                              ? "Soumis à la Présidence"
+                              ? "Transmis automatiquement à la Présidence"
                               : partenaire.cree_par_role === "PRESIDENCE"
                                 ? "Donnée Présidence — visibilité privée"
-                                : "Non soumis"}
+                                : "Consultable par la Présidence"}
                         </span>
                       </td>
                       <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">

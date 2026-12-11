@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PartenaireForm } from '@/features/partenaires/components/PartenaireForm';
+import type { Partenaire } from '@/types/api';
 import type { PartenaireFormValues } from '@/lib/validators/partenaire.schema';
 
 vi.mock('@/features/partenaires/api/useRechercheDoublon', () => ({
@@ -112,4 +113,22 @@ describe('formulaire de partenaire', () => {
       ),
     ).toBe(false);
   });
+  it('actualise un formulaire ouvert sans écraser une saisie locale', async () => {
+    const partenaire = { id: 'p1', nom: 'Nom initial', type: 'Université', pays: 'Madagascar' } as Partenaire;
+    const afficher = (donnee: Partenaire) => racine.render(createElement(PartenaireForm, {
+      partenaire: donnee, onSoumettre: vi.fn(), enCours: false,
+    }));
+    await act(async () => afficher(partenaire));
+    const nom = () => conteneur.querySelector<HTMLInputElement>('input[name="nom"]')!;
+    expect(nom().value).toBe('Nom initial');
+    await act(async () => afficher({ ...partenaire, nom: 'Nom distant' }));
+    expect(nom().value).toBe('Nom distant');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(nom(), 'Saisie locale');
+      nom().dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => afficher({ ...partenaire, nom: 'Autre mise à jour distante' }));
+    expect(nom().value).toBe('Saisie locale');
+  });
+
 });
