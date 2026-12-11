@@ -349,14 +349,15 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
             </div>
           </section>
 
-          {!convention ? (
-            <div className="flex flex-col gap-2 rounded-md border border-border p-4">
-              <Label>Documents facultatifs</Label>
-              <DocumentDropzone modePreparation onDocumentPret={setDocumentsEnAttente} />
-            </div>
-          ) : null}
         </div>
       </div>
+
+      {!convention ? (
+        <section aria-labelledby="convention-documents" className="flex w-full min-w-0 flex-col gap-2 rounded-md border border-border p-4">
+          <h2 id="convention-documents" className="text-base font-semibold">Documents facultatifs</h2>
+          <DocumentDropzone modePreparation onDocumentPret={setDocumentsEnAttente} />
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-border)] pt-5">
         <Button type="submit" disabled={enCours}>

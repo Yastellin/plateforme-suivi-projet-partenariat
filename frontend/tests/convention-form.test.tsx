@@ -104,7 +104,12 @@ describe("formulaire de convention", () => {
     expect(grille.classList.contains("lg:grid-cols-2")).toBe(true)
     expect(grille.querySelector('[aria-labelledby="convention-informations"] #titre')).not.toBeNull()
     expect(grille.querySelector('[aria-labelledby="convention-rattachements"]')).not.toBeNull()
-    expect(grille.textContent).toContain("Documents facultatifs")
+    expect(grille.textContent).not.toContain("Documents facultatifs")
+    const documents = formulaire.querySelector('[aria-labelledby="convention-documents"]')!
+    expect(documents.parentElement).toBe(formulaire)
+    expect(documents.classList.contains("w-full")).toBe(true)
+    expect(documents.previousElementSibling).toBe(grille)
+    expect(documents.nextElementSibling).toBe(formulaire.lastElementChild)
     expect(grille.querySelector('button[type="submit"]')).toBeNull()
     expect(formulaire.lastElementChild?.querySelector('button[type="submit"]')).not.toBeNull()
   })
