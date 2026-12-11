@@ -115,7 +115,7 @@ export function PartenaireDetailPage() {
   }
 
   const peutModifierPartenaire =
-    permissions.estPresidence ||
+    (permissions.estPresidence && partenaire.cree_par_role === "PRESIDENCE") ||
     (permissions.estEtablissement &&
       partenaire.cree_par_role === "ETABLISSEMENT");
   const presenceVitrine = partenaire.visibilite === "PUBLIC";
@@ -164,7 +164,7 @@ export function PartenaireDetailPage() {
                   : "Visibilité suspendue"}
               </span>
             ) : null}
-            {permissions.peutArchiver ? (
+            {permissions.peutArchiver && peutModifierPartenaire ? (
               <button
                 type="button"
                 onClick={() => setDialogueArchivageOuvert(true)}
@@ -262,7 +262,7 @@ export function PartenaireDetailPage() {
         />
       ) : null}
 
-      {permissions.peutArchiver ? (
+      {permissions.peutArchiver && peutModifierPartenaire ? (
         <DestructiveConfirmDialog
           ouvert={dialogueArchivageOuvert}
           onFermer={() => setDialogueArchivageOuvert(false)}

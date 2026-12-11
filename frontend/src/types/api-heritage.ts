@@ -244,6 +244,7 @@ export interface Publication {
 }
 // à ajouter dans src/types/api.ts
 export type TypeNotification =
+  | "DONNEE_ETABLISSEMENT_AJOUTEE"
   | "PROJET_SOUMIS"
   | "PARTENARIAT_SOUMIS"
   | "EXPIRATION_CONVENTION"

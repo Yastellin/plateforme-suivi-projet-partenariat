@@ -10,12 +10,14 @@ interface ParametresPartenaires {
   recherche?: string;
   statut?: StatutPartenaire;
   etablissement_id?: string;
+  vue?: 'ETABLISSEMENT';
 }
 
 async function recupererPartenaires(parametres: ParametresPartenaires): Promise<PageServeur<Partenaire>> {
   const reponse = await apiClient.get<PageServeur<Partenaire>>('/partenaires', {
     params: {
       page: parametres.page,
+      vue: parametres.vue,
       limit: parametres.limit,
       nom: parametres.recherche || undefined,
       statut: parametres.statut,

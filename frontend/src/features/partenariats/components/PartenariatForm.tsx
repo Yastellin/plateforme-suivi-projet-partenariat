@@ -135,6 +135,7 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
             libelles={libelles}
             onChange={(ids, ajoutes) => mettreAJourSelection('partenaires_ids', ids, ajoutes)}
             erreur={errors.partenaires_ids?.message}
+            autoriserCreation
           />
         </Bloc>
 
@@ -187,8 +188,7 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
           type="button"
           onClick={() => {
             navigationAutorisee.current = true;
-            if (isDirty) return;
-    reset(valeursInitiales(partenariat, estPresidence));
+            reset(valeursInitiales(partenariat, estPresidence));
             onAnnuler();
           }}
           disabled={enCours}

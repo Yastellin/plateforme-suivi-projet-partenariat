@@ -1,3 +1,4 @@
+import { Role } from '../common/enums/role.enum';
 import {
   ConflictException,
   Injectable,
@@ -48,18 +49,36 @@ export class SyntheseService {
     const etablissements = await this.etablissementRepo.find({
       order: { nom: 'ASC' },
     });
-    const [partenaires, conventions_actives, conventions_expirees, cotutelles, projets_actifs] = await Promise.all([
+    const [
+      partenaires,
+      conventions_actives,
+      conventions_expirees,
+      cotutelles,
+      projets_actifs,
+    ] = await Promise.all([
       this.partenaireRepo.count({ where: { archive: false } }),
-      this.conventionRepo.count({ where: { archive: false, statut: StatutConvention.ACTIVE } }),
-      this.conventionRepo.count({ where: { archive: false, statut: StatutConvention.EXPIREE } }),
+      this.conventionRepo.count({
+        where: { archive: false, statut: StatutConvention.ACTIVE },
+      }),
+      this.conventionRepo.count({
+        where: { archive: false, statut: StatutConvention.EXPIREE },
+      }),
       this.cotutelleRepo.count({ where: { archive: false } }),
-      this.projetRepo.count({ where: { archive: false, statut: StatutProjet.EN_COURS } }),
+      this.projetRepo.count({
+        where: { archive: false, statut: StatutProjet.EN_COURS },
+      }),
     ]);
     return {
       annee,
       // Comptages globaux distincts, incluant les données transversales.
       // Additionner les établissements doublerait les conventions partagées.
-      compteurs: { partenaires, conventions_actives, conventions_expirees, cotutelles, projets_actifs },
+      compteurs: {
+        partenaires,
+        conventions_actives,
+        conventions_expirees,
+        cotutelles,
+        projets_actifs,
+      },
       etablissements: await Promise.all(
         etablissements.map((etablissement) =>
           this.getSyntheseEtablissement(etablissement.id, annee),
@@ -108,7 +127,11 @@ export class SyntheseService {
       partenairesStrategiques,
     ] = await Promise.all([
       this.partenaireRepo.count({
-        where: { etablissement_id: etablissementId, archive: false },
+        where: {
+          etablissement_id: etablissementId,
+          archive: false,
+          cree_par_role: Role.ETABLISSEMENT,
+        },
       }),
       compterConventions(StatutConvention.ACTIVE),
       compterConventions(StatutConvention.EXPIREE),
@@ -118,6 +141,7 @@ export class SyntheseService {
       this.projetRepo.count({
         where: {
           etablissement_id: etablissementId,
+          cree_par_role: Role.ETABLISSEMENT,
           archive: false,
           statut: StatutProjet.EN_COURS,
         },

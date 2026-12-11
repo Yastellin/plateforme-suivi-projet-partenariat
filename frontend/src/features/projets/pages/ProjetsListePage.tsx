@@ -91,7 +91,7 @@ export function ProjetsListePage() {
         titre="Projets"
         description={
           role === "PRESIDENCE"
-            ? "Tous les projets de la Présidence et des établissements."
+            ? "Projets créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées."
             : "Projets accessibles dans votre périmètre."
         }
         actions={

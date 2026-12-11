@@ -145,10 +145,10 @@ export class PartenariatsService {
       utilisateur: utilisateur ?? null,
     });
     if (utilisateur?.role === Role.ETABLISSEMENT) {
-      await this.eventEmitter.emitAsync('partenariat.soumis', {
-        titre: `Partenariat transmis automatiquement : ${partenariatCree.intitule}`,
+      await this.eventEmitter.emitAsync('partenariat.etablissement.ajoute', {
+        titre: `Partenariat ajouté par un établissement : ${partenariatCree.intitule}`,
         message:
-          'Nouvelle donnée enregistrée par un établissement, disponible sans soumission manuelle.',
+          'Nouvelle donnée enregistrée par un établissement. Consultez sa fiche dans les vues dédiées aux établissements.',
         reference_type: 'Partenariat',
         reference_id: partenariatCree.id,
       });
@@ -244,6 +244,14 @@ export class PartenariatsService {
       );
     }
 
+    if (
+      userRole === Role.PRESIDENCE &&
+      existing.cree_par_role !== Role.PRESIDENCE
+    ) {
+      throw new ForbiddenException(
+        'La Présidence ne peut modifier que ses propres partenariats.',
+      );
+    }
     const etablissementsIds =
       dto.etablissements_ids === undefined
         ? undefined

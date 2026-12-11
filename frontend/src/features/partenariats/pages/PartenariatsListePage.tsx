@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Archive, ArrowUpDown, Handshake, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Archive, Handshake, Pencil, Plus, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { usePartenariats } from "../api/usePartenariats";
 import { useArchiverPartenariat } from "../api/useArchiverPartenariat";
@@ -102,7 +102,7 @@ export function PartenariatsListePage() {
   const cheminCreation = `${cheminBase}/partenaires-partenariats/partenariats/nouveau`;
   // Même règle que la fiche détail : Présidence, ou brouillon créé par l'établissement
   const peutModifierLigne = (partenariat: Partenariat) =>
-    permissions.estPresidence ||
+    (permissions.estPresidence && partenariat.cree_par_role === "PRESIDENCE") ||
     (role === "ETABLISSEMENT" &&
       partenariat.cree_par_role === "ETABLISSEMENT");
   const partenariats = filtrerListeGenerale(data?.data ?? [], role);
@@ -123,7 +123,7 @@ export function PartenariatsListePage() {
         titre="Partenariats"
         description={
           role === "PRESIDENCE"
-            ? "Tous les partenariats de la Présidence et des établissements."
+            ? "Partenariats créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées."
             : "Partenariats accessibles dans votre périmètre."
         }
         actions={
@@ -387,7 +387,6 @@ function Th({ children }: { children: ReactNode }) {
     <th scope="col" className="whitespace-nowrap px-5 py-3 font-semibold">
       <span className="inline-flex items-center gap-1.5">
         {children}
-        <ArrowUpDown className="h-3 w-3 opacity-60" aria-hidden="true" />
       </span>
     </th>
   );

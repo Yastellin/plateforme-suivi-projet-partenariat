@@ -1,3 +1,4 @@
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import request from 'supertest';
 import {
   ApplicationTest,
@@ -45,7 +46,10 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
     await ctx?.fermer();
   });
 
-  it('transmet les trois types dès la création sans valider ni publier', async () => {
+  it('transmet les trois types dans les vues dédiées sans affecter le dashboard Présidence', async () => {
+    const compteursAvant = await api('tableau-de-bord');
+    const activiteAvant = await api('tableau-de-bord/activite-mensuelle');
+    const echeancierAvant = await api('tableau-de-bord/echeancier');
     partenaire = donnees<any>(
       (
         await request(serveur())
@@ -111,11 +115,25 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
       ['partenariats', partenariat],
     ] as const) {
       const liste = await api(`${module}?limit=100`);
-      expect(liste.data.some((d: any) => d.id === donnee.id)).toBe(true);
+      expect(liste.data.some((d: any) => d.id === donnee.id)).toBe(false);
+      expect(
+        liste.data.every((d: any) => d.cree_par_role === 'PRESIDENCE'),
+      ).toBe(true);
       const section = await api(
-        `${module}?etablissement_id=${etablissement.etablissement_id}&limit=100`,
+        `${module}?vue=ETABLISSEMENT&etablissement_id=${etablissement.etablissement_id}&limit=100`,
       );
       expect(section.data.some((d: any) => d.id === donnee.id)).toBe(true);
+      const filtrePrincipal = await api(
+        `${module}?etablissement_id=${etablissement.etablissement_id}&limit=100`,
+      );
+      expect(filtrePrincipal.data.some((d: any) => d.id === donnee.id)).toBe(
+        false,
+      );
+      expect(
+        filtrePrincipal.data.every(
+          (d: any) => d.cree_par_role === 'PRESIDENCE',
+        ),
+      ).toBe(true);
       await request(serveur())
         .get(`/api/${module}/${donnee.id}`)
         .set(...enteteBearer(autre))
@@ -125,10 +143,44 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
       'SELECT * FROM "Notification" WHERE reference_id = ANY($1)',
       [[projet.id, partenaire.id, partenariat.id]],
     );
-    expect(notifications.length).toBeGreaterThanOrEqual(3);
+    const destinataires = await ctx.dataSource.query(
+      `SELECT id FROM "Utilisateur" WHERE role = 'PRESIDENCE' AND actif = true`,
+    );
+    expect(notifications).toHaveLength(destinataires.length * 3);
+    for (const donnee of [projet, partenaire, partenariat]) {
+      const ajoutees = notifications.filter(
+        (n: any) => n.reference_id === donnee.id,
+      );
+      expect(ajoutees.map((n: any) => n.utilisateur_id).sort()).toEqual(
+        destinataires.map((u: any) => u.id).sort(),
+      );
+      expect(
+        ajoutees.every((n: any) => n.type === 'DONNEE_ETABLISSEMENT_AJOUTEE'),
+      ).toBe(true);
+    }
+    expect(await api('tableau-de-bord')).toEqual(compteursAvant);
+    expect(await api('tableau-de-bord/activite-mensuelle')).toEqual(
+      activiteAvant,
+    );
+    expect(await api('tableau-de-bord/echeancier')).toEqual(echeancierAvant);
+    const historique = await api('historique?limit=100');
+    expect(
+      historique.data.some((h: any) =>
+        [projet.id, partenaire.id, partenariat.id].includes(h.entite_id),
+      ),
+    ).toBe(false);
+    const auditEtablissement = await api('historique?limit=100', etablissement);
+    expect(
+      auditEtablissement.data.filter((h: any) =>
+        [projet.id, partenaire.id, partenariat.id].includes(h.entite_id),
+      ),
+    ).toHaveLength(3);
   });
 
-  it('autorise la modification directe après transmission, sans changer le statut ni la publication', async () => {
+  it('autorise la modification directe sans notification supplémentaire et refuse l’édition par la Présidence', async () => {
+    const notificationsAvant = await ctx.dataSource.query(
+      'SELECT id FROM "Notification" ORDER BY id',
+    );
     for (const [module, donnee, payload] of [
       ['projets', projet, { nom: 'Projet corrigé directement' }],
       [
@@ -146,6 +198,15 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
       expect(donnees<any>(reponse.body).soumis_le).toBeTruthy();
       await request(serveur())
         .patch(`/api/${module}/${donnee.id}`)
+        .set(...enteteBearer(presidence))
+        .send(payload)
+        .expect(403);
+      await request(serveur())
+        .post(`/api/${module}/${donnee.id}/archiver`)
+        .set(...enteteBearer(presidence))
+        .expect(403);
+      await request(serveur())
+        .patch(`/api/${module}/${donnee.id}`)
         .set(...enteteBearer(autre))
         .send(payload)
         .expect(module === 'partenaires' ? 404 : 403);
@@ -159,6 +220,19 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
         .send({ ids: [donnee.id] })
         .expect(410);
     }
+    // Les anciens événements manuels n'ont plus aucun listener actif.
+    for (const nom of [
+      'projet.soumis',
+      'partenaire.soumis',
+      'partenariat.soumis',
+    ]) {
+      await ctx.app
+        .get(EventEmitter2)
+        .emitAsync(nom, { reference_id: projet.id });
+    }
+    expect(
+      await ctx.dataSource.query('SELECT id FROM "Notification" ORDER BY id'),
+    ).toEqual(notificationsAvant);
     expect((await api(`projets/${projet.id}`)).statut).toBe('BROUILLON');
     expect((await api(`partenaires/${partenaire.id}`)).visibilite).toBe(
       'PRIVE',
@@ -196,6 +270,9 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
   });
 
   it('autorise les contacts et le logo du partenaire après transmission', async () => {
+    const notificationsAvant = await ctx.dataSource.query(
+      'SELECT id FROM "Notification" ORDER BY id',
+    );
     const contact = donnees<any>(
       (
         await request(serveur())
@@ -206,6 +283,33 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
       ).body,
     );
     expect(contact.nom).toBe('Contact partenaire');
+    await request(serveur())
+      .post(`/api/partenaires/${partenaire.id}/contacts`)
+      .set(...enteteBearer(presidence))
+      .send({ nom: 'Interdit' })
+      .expect(403);
+    await request(serveur())
+      .patch(`/api/contacts/${contact.id}`)
+      .set(...enteteBearer(presidence))
+      .send({ nom: 'Interdit' })
+      .expect(403);
+    await request(serveur())
+      .delete(`/api/contacts/${contact.id}`)
+      .set(...enteteBearer(presidence))
+      .expect(403);
+    await request(serveur())
+      .delete(`/api/partenaires/${partenaire.id}/logo`)
+      .set(...enteteBearer(presidence))
+      .expect(403);
+    await request(serveur())
+      .post(`/api/partenaires/${partenaire.id}/logo`)
+      .set(...enteteBearer(presidence))
+      .expect(403);
+    await request(serveur())
+      .patch(`/api/partenaires/${partenaire.id}/contacts/${contact.id}`)
+      .set(...enteteBearer(presidence))
+      .send({ nom: 'Interdit via URL imbriquée' })
+      .expect(403);
     await request(serveur())
       .post(`/api/partenaires/${partenaire.id}/logo`)
       .set(...enteteBearer(etablissement))
@@ -218,6 +322,9 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
         { filename: 'logo.png', contentType: 'image/png' },
       )
       .expect(200);
+    expect(
+      await ctx.dataSource.query('SELECT id FROM "Notification" ORDER BY id'),
+    ).toEqual(notificationsAvant);
   });
 
   it('inclut les anciennes données sans changer leurs statuts/publication (migration idempotente)', async () => {
@@ -226,9 +333,11 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
       [partenaire.id],
     );
     expect(
-      (await api('partenaires?limit=100')).data.some(
-        (p: any) => p.id === partenaire.id,
-      ),
+      (
+        await api(
+          `partenaires?vue=ETABLISSEMENT&etablissement_id=${etablissement.etablissement_id}&limit=100`,
+        )
+      ).data.some((p: any) => p.id === partenaire.id),
     ).toBe(true);
     const runner = ctx.dataSource.createQueryRunner();
     await runner.connect();
@@ -307,7 +416,10 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
     expect(ligne.projets_en_cours).toBe(locaux.projets_en_cours);
     expect(ligne.partenaires_actifs).toBe(locaux.partenaires_actifs);
     const globale = (await api('synthese')).compteurs;
-    const tableauGlobal = (await api('tableau-de-bord')).compteurs;
+    const [tableauGlobal] = await ctx.dataSource.query(`SELECT
+      (SELECT COUNT(*)::int FROM "Projet" WHERE archive = false AND statut = 'EN_COURS') AS projets_en_cours,
+      (SELECT COUNT(*)::int FROM "Convention" WHERE archive = false AND statut = 'ACTIVE') AS conventions_actives,
+      (SELECT COUNT(*)::int FROM "Partenaire" WHERE archive = false) AS partenaires`);
     expect(globale.projets_actifs).toBe(tableauGlobal.projets_en_cours);
     expect(globale.conventions_actives).toBe(tableauGlobal.conventions_actives);
     expect(globale.partenaires).toBe(tableauGlobal.partenaires);
@@ -321,6 +433,67 @@ describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
     );
     expect(synthese.compteurs.partenaires).toBe(locaux.partenaires);
   });
+
+  it('exclut aussi les conventions, publications et retards rattachés aux données établissement du dashboard propre', async () => {
+    const avant = await api('tableau-de-bord');
+    const activiteAvant = await api('tableau-de-bord/activite-mensuelle');
+    const echeancierAvant = await api('tableau-de-bord/echeancier');
+    const ids: string[] = [];
+    for (const lien of [
+      { projet_id: projet.id },
+      { partenariat_id: partenariat.id },
+      { projet_id: projet.id, partenariat_id: partenariat.id },
+    ]) {
+      const reponse = await request(serveur())
+        .post('/api/conventions')
+        .set(...enteteBearer(presidence))
+        .send({
+          titre: 'Convention de contrôle du périmètre',
+          statut: 'ACTIVE',
+          date_signature: dateDans(-1),
+          date_debut: dateDans(1),
+          date_fin: dateDans(10),
+          ...lien,
+        })
+        .expect(201);
+      ids.push(donnees<any>(reponse.body).id);
+    }
+    await request(serveur())
+      .post('/api/publications')
+      .set(...enteteBearer(presidence))
+      .send({
+        titre: 'Publication du projet établissement',
+        projet_id: projet.id,
+      })
+      .expect(201);
+    await ctx.dataSource.query(
+      'UPDATE "Projet" SET date_fin_prevue = $1 WHERE id = $2',
+      [dateDans(-2), projet.id],
+    );
+    expect(await api('tableau-de-bord')).toEqual(avant);
+    expect(await api('tableau-de-bord/activite-mensuelle')).toEqual(
+      activiteAvant,
+    );
+    expect(await api('tableau-de-bord/echeancier')).toEqual(echeancierAvant);
+    const conventions = await api('conventions?limit=100');
+    expect(conventions.data.some((c: any) => ids.includes(c.id))).toBe(false);
+    const local = await api('tableau-de-bord', etablissement);
+    expect(local.compteurs.projets_en_retard).toBeGreaterThan(0);
+    expect(
+      local.compteurs.repartition_conventions.ACTIVE,
+    ).toBeGreaterThanOrEqual(3);
+    // Le décideur garde une vue globale séparée, pas la vue propre Présidence.
+    const utilisateurs = await ctx.dataSource.query(
+      `SELECT * FROM "Utilisateur" WHERE role = 'DECIDEUR' LIMIT 1`,
+    );
+    const global = await api('conventions?limit=100', utilisateurs[0]);
+    expect(global.data.filter((c: any) => ids.includes(c.id))).toHaveLength(3);
+    await ctx.dataSource.query(
+      'UPDATE "Projet" SET date_fin_prevue = $1 WHERE id = $2',
+      [dateDans(100), projet.id],
+    );
+  });
+
   it('diffuse les écritures aux autres écrans via un flux SSE authentifié', async () => {
     await request(serveur()).get('/api/synchronisation/flux').expect(401);
     await ctx.app.listen(0, '127.0.0.1');

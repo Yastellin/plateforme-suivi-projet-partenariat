@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpDown, Building2, Eye, FolderKanban, Handshake, Network } from "lucide-react";
+import { Building2, Eye, FolderKanban, Handshake, Network } from "lucide-react";
 
 import { EmptyState } from "@/components/shared/EmptyState";
 import { LogoMedia } from "@/components/shared/ImageMedia";
@@ -175,7 +175,6 @@ function Th({ children }: { children: ReactNode }) {
     <th className="px-6 py-4 font-medium">
       <span className="inline-flex items-center gap-1.5">
         {children}
-        <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
       </span>
     </th>
   );

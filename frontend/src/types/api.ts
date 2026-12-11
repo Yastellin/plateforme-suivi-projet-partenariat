@@ -146,7 +146,7 @@ export interface TableauDeBordReponse {
     bientot_expirees: number;
     en_attente_signature: number;
   };
-  perimetre: 'GLOBAL' | 'ETABLISSEMENT';
+  perimetre: 'GLOBAL' | 'ETABLISSEMENT' | 'PRESIDENCE';
 }
 
 export interface EcheanceProchaine {

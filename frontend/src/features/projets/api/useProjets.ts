@@ -11,12 +11,14 @@ interface ParametresProjets {
   statut?: StatutProjet;
   en_retard?: boolean;
   etablissement_id?: string;
+  vue?: 'ETABLISSEMENT';
 }
 
 async function recupererProjets(parametres: ParametresProjets): Promise<PageServeur<Projet>> {
   const reponse = await apiClient.get<PageServeur<Projet>>('/projets', {
     params: {
       page: parametres.page,
+      vue: parametres.vue,
       limit: parametres.limit,
       nom: parametres.recherche || undefined,
       statut: parametres.statut,

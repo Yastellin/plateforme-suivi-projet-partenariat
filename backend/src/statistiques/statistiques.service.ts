@@ -1,3 +1,4 @@
+import { Role } from '../common/enums/role.enum';
 import { StatutPartenaire } from '../common/enums/statut-partenaire.enum';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -50,12 +51,14 @@ export class StatistiquesService {
           where: {
             archive: false,
             etablissement_id: etab.id,
+            cree_par_role: Role.ETABLISSEMENT,
           },
         }),
         this.partenaireRepo.count({
           where: {
             archive: false,
             etablissement_id: etab.id,
+            cree_par_role: Role.ETABLISSEMENT,
             statut: StatutPartenaire.ACTIF,
           },
         }),
@@ -66,17 +69,22 @@ export class StatistiquesService {
             etablissementId: etab.id,
           })
           .andWhere('partenariat.archive = false')
+          .andWhere('partenariat.cree_par_role = :origine', {
+            origine: Role.ETABLISSEMENT,
+          })
           .getCount(),
         this.projetRepo.count({
           where: {
             archive: false,
             etablissement_id: etab.id,
+            cree_par_role: Role.ETABLISSEMENT,
           },
         }),
         this.projetRepo.count({
           where: {
             archive: false,
             etablissement_id: etab.id,
+            cree_par_role: Role.ETABLISSEMENT,
             statut: StatutProjet.EN_COURS,
           },
         }),

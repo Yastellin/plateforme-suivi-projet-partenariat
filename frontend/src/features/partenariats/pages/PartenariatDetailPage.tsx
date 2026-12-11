@@ -110,7 +110,7 @@ export function PartenariatDetailPage() {
 
   const info = LIBELLES_STATUT_PARTENARIAT[partenariat.statut];
   const peutModifier =
-    estPresidence ||
+    (estPresidence && partenariat.cree_par_role === "PRESIDENCE") ||
     (role === "ETABLISSEMENT" &&
       partenariat.cree_par_role === "ETABLISSEMENT");
 
@@ -139,7 +139,7 @@ export function PartenariatDetailPage() {
                 <Check className="h-3.5 w-3.5" /> Présent sur la vitrine
               </span>
             ) : null}
-            {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
+            {estPresidence && peutModifier && peutRenouvelerPartenariat(partenariat) ? (
               <button
                 type="button"
                 onClick={() => setDialogueRenouvellementOuvert(true)}
@@ -149,7 +149,7 @@ export function PartenariatDetailPage() {
                 Renouveler
               </button>
             ) : null}
-            {estPresidence ? (
+            {estPresidence && peutModifier ? (
               <button
                 type="button"
                 onClick={() => setDialogueArchivageOuvert(true)}
@@ -253,7 +253,7 @@ export function PartenariatDetailPage() {
         />
       ) : null}
 
-      {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
+      {estPresidence && peutModifier && peutRenouvelerPartenariat(partenariat) ? (
         <ConfirmDialog
           ouvert={dialogueRenouvellementOuvert}
           onFermer={() => setDialogueRenouvellementOuvert(false)}

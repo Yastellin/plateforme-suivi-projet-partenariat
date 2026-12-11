@@ -60,10 +60,7 @@ export class ContactsController {
   @Delete(':id')
   @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT)
   @ApiOperation({ summary: 'Supprimer un contact' })
-  remove(
-    @CurrentUser() user: any,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  remove(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
     return this.contactsService.remove(id, etablissementDuCompte(user));
   }
 }
@@ -71,17 +68,22 @@ export class ContactsController {
 @ApiTags('Contacts')
 @ApiBearerAuth()
 @Controller('contacts')
+@UseGuards(OwnEtablissementGuard)
 export class ContactsDirectController {
   constructor(private contactsService: ContactsService) {}
 
   @Get('recherche-doublon')
-  @ApiOperation({ summary: "Vérifier l'attribution globale d'un e-mail ou téléphone" })
+  @ApiOperation({
+    summary: "Vérifier l'attribution globale d'un e-mail ou téléphone",
+  })
   rechercherDoublon(
     @Query('email') email?: string,
     @Query('telephone') telephone?: string,
   ) {
     if (!email?.trim() && !telephone?.trim()) {
-      throw new BadRequestException('Indiquez un e-mail ou un numéro de téléphone.');
+      throw new BadRequestException(
+        'Indiquez un e-mail ou un numéro de téléphone.',
+      );
     }
     return this.contactsService.rechercherDoublon(email, telephone);
   }
@@ -100,10 +102,7 @@ export class ContactsDirectController {
   @Delete(':id')
   @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT)
   @ApiOperation({ summary: 'Supprimer un contact' })
-  remove(
-    @CurrentUser() user: any,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  remove(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
     return this.contactsService.remove(id, etablissementDuCompte(user));
   }
 }

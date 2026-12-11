@@ -1,3 +1,4 @@
+import { OwnEtablissementGuard } from '../common/guards/own-etablissement.guard';
 import {
   Controller,
   Get,
@@ -7,6 +8,7 @@ import {
   BadRequestException,
   HttpCode,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -39,6 +41,7 @@ const TYPE_HISTORIQUE: Record<TypeArchive, string> = {
 @ApiTags('Archives')
 @ApiBearerAuth()
 @Controller('archives')
+@UseGuards(OwnEtablissementGuard)
 export class ArchivesController {
   constructor(
     private archivesService: ArchivesService,

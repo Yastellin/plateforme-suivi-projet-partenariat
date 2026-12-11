@@ -9,6 +9,7 @@ interface ParametresPartenariats {
   limit: number;
   recherche?: string;
   etablissement_id?: string;
+  vue?: 'ETABLISSEMENT';
   statut?: string;
   domaine?: string;
 }
@@ -17,6 +18,7 @@ async function recupererPartenariats(parametres: ParametresPartenariats): Promis
   const reponse = await apiClient.get<PageServeur<Partenariat>>('/partenariats', {
     params: {
       page: parametres.page,
+      vue: parametres.vue,
       limit: parametres.limit,
       intitule: parametres.recherche || undefined,
       etablissement_id: parametres.etablissement_id || undefined,

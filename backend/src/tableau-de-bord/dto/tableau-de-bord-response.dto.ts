@@ -107,5 +107,5 @@ export class TableauDeBordResponseDto {
   conventions_par_statut: ConventionsParStatutDto;
 
   @ApiProperty({ example: 'GLOBAL' })
-  perimetre: 'GLOBAL' | 'ETABLISSEMENT';
+  perimetre: 'GLOBAL' | 'ETABLISSEMENT' | 'PRESIDENCE';
 }

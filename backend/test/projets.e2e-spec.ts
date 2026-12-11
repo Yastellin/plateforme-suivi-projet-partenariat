@@ -141,7 +141,7 @@ describe('Projets (e2e)', () => {
       const tableau = donnees<any>(reponse.body);
       const [{ total }] = await ctx.dataSource.query(
         `SELECT COUNT(*)::int AS total FROM "Projet"
-         WHERE archive = false AND etablissement_id = $1 AND statut = 'EN_COURS'`,
+         WHERE archive = false AND etablissement_id = $1 AND cree_par_role = 'ETABLISSEMENT' AND statut = 'EN_COURS'`,
         [etablissementFdsId],
       );
 
@@ -194,7 +194,7 @@ describe('Projets (e2e)', () => {
     it('archive un projet sans activite non terminee (PRESIDENCE) et refuse sinon (409)', async () => {
       const creation = await request(ctx.app.getHttpServer())
         .post('/api/projets')
-        .set(...enteteBearer(etablissementFds))
+        .set(...enteteBearer(presidence))
         .send(chargeProjet('Projet archivable'))
         .expect(201);
 

@@ -1,5 +1,5 @@
 import { ActiviteMensuellePointDto } from './dto/activite-mensuelle-response.dto';
-import { Controller, Get } from '@nestjs/common';
+import { Controller, ForbiddenException, Get } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -34,10 +34,18 @@ export class TableauDeBordController {
 
   @Get('activite-mensuelle')
   @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT, Role.DECIDEUR)
-  @ApiOperation({ summary: 'Activite mensuelle des 6 derniers mois (conventions signees, projets soumis)' })
+  @ApiOperation({
+    summary:
+      'Activite mensuelle des 6 derniers mois (conventions signées, projets créés ou transmis selon le rôle)',
+  })
   @ApiResponse({ status: 200, type: [ActiviteMensuellePointDto] })
-  getActiviteMensuelle(@CurrentUser() user: any): Promise<ActiviteMensuellePointDto[]> {
-    return this.tableauDeBordService.getActiviteMensuelle(user.role, user.etablissement_id);
+  getActiviteMensuelle(
+    @CurrentUser() user: any,
+  ): Promise<ActiviteMensuellePointDto[]> {
+    return this.tableauDeBordService.getActiviteMensuelle(
+      user.role,
+      user.etablissement_id,
+    );
   }
 
   @Get('echeancier')
@@ -47,8 +55,13 @@ export class TableauDeBordController {
   })
   @ApiResponse({ status: 200, type: EcheancierResponseDto })
   getEcheancier(@CurrentUser() user: any): Promise<EcheancierResponseDto> {
+    if (user.role === Role.ETABLISSEMENT && !user.etablissement_id)
+      throw new ForbiddenException('Aucun établissement associé à ce compte.');
     const etablissementId =
       user.role === Role.ETABLISSEMENT ? user.etablissement_id : null;
-    return this.tableauDeBordService.getEcheancier(etablissementId);
+    return this.tableauDeBordService.getEcheancier(
+      etablissementId,
+      user.role === Role.PRESIDENCE,
+    );
   }
 }

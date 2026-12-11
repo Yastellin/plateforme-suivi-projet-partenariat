@@ -141,7 +141,7 @@ export function ProjetDetailPage() {
               </span>
             ) : null}
 
-            {permissions.peutRenouveler && peutRenouvelerProjet(projet) ? (
+            {permissions.peutRenouveler && estDonneePresidence && peutRenouvelerProjet(projet) ? (
               <button
                 type="button"
                 onClick={() => setDialogueRenouvellementOuvert(true)}
@@ -151,7 +151,7 @@ export function ProjetDetailPage() {
                 Renouveler
               </button>
             ) : null}
-            {permissions.peutArchiver ? (
+            {permissions.peutArchiver && estDonneePresidence ? (
               <button
                 type="button"
                 onClick={() => setDialogueArchivageOuvert(true)}
@@ -232,7 +232,7 @@ export function ProjetDetailPage() {
         </div>
       </div>
 
-      {permissions.peutArchiver ? (
+      {permissions.peutArchiver && estDonneePresidence ? (
         <DestructiveConfirmDialog
           ouvert={dialogueArchivageOuvert}
           onFermer={() => setDialogueArchivageOuvert(false)}
@@ -257,7 +257,7 @@ export function ProjetDetailPage() {
         />
       ) : null}
 
-      {permissions.peutRenouveler && peutRenouvelerProjet(projet) ? (
+      {permissions.peutRenouveler && estDonneePresidence && peutRenouvelerProjet(projet) ? (
         <ConfirmDialog
           ouvert={dialogueRenouvellementOuvert}
           onFermer={() => setDialogueRenouvellementOuvert(false)}

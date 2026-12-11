@@ -188,10 +188,10 @@ export class ProjetsService {
       utilisateur: utilisateur ?? null,
     });
     if (utilisateur?.role === Role.ETABLISSEMENT) {
-      await this.eventEmitter.emitAsync('projet.soumis', {
-        titre: `Projet transmis automatiquement : ${projetCree.nom}`,
+      await this.eventEmitter.emitAsync('projet.etablissement.ajoute', {
+        titre: `Projet ajouté par un établissement : ${projetCree.nom}`,
         message:
-          'Nouvelle donnée enregistrée par un établissement, disponible sans soumission manuelle.',
+          'Nouvelle donnée enregistrée par un établissement. Consultez sa fiche dans les vues dédiées aux établissements.',
         reference_type: 'Projet',
         reference_id: projetCree.id,
       });

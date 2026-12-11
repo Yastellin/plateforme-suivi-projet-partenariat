@@ -53,7 +53,7 @@ export function PartenairesListePage() {
   const partenaires = filtrerListeGenerale(data?.data ?? [], role);
   // Modification directe : Présidence, ou établissement propriétaire.
   const peutModifierLigne = (partenaire: Partenaire) =>
-    permissions.estPresidence ||
+    (permissions.estPresidence && partenaire.cree_par_role === "PRESIDENCE") ||
     (permissions.estEtablissement &&
       partenaire.cree_par_role === "ETABLISSEMENT");
 
@@ -63,7 +63,7 @@ export function PartenairesListePage() {
         titre="Partenaires"
         description={
           role === "PRESIDENCE"
-            ? "Tous les partenaires de la Présidence et des établissements."
+            ? "Partenaires créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées."
             : "Partenaires accessibles dans votre périmètre."
         }
         actions={permissions.peutCreer ? (

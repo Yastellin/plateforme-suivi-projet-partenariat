@@ -173,13 +173,13 @@ describe('Partenaires (e2e)', () => {
 
       const corps = donnees<any>(reponse.body);
       expect(corps.meta.page).toBe(1);
-      expect(corps.meta.total).toBeGreaterThanOrEqual(1);
+      expect(corps.meta.total).toBe(0); // le seed ne contient ici que des créations Présidence
       for (const partenaire of corps.data) {
         expect(partenaire.etablissement_id).toBe(etablissementFdsId);
       }
     });
 
-    it('renvoie tous les partenaires visibles à la PRESIDENCE', async () => {
+    it('renvoie uniquement les partenaires créés par la PRESIDENCE', async () => {
       const reponse = await request(ctx.app.getHttpServer())
         .get('/api/partenaires?pays=Madagascar')
         .set(...enteteBearer(presidence))
@@ -194,6 +194,9 @@ describe('Partenaires (e2e)', () => {
         corps.data.some(
           (partenaire: any) => partenaire.nom === 'Université de Toamasina',
         ),
+      ).toBe(false);
+      expect(
+        corps.data.every((p: any) => p.cree_par_role === 'PRESIDENCE'),
       ).toBe(true);
     });
 
@@ -303,9 +306,7 @@ describe('Partenaires (e2e)', () => {
             nom: 'Université de Toliara',
           }),
         ],
-        similaires: expect.arrayContaining([
-          expect.objectContaining({ nom: 'Université de Toamasina' }),
-        ]),
+        similaires: [],
       });
     });
 
@@ -327,7 +328,7 @@ describe('Partenaires (e2e)', () => {
     it('est reserve a la PRESIDENCE (403 sinon)', async () => {
       const creation = await request(ctx.app.getHttpServer())
         .post('/api/partenaires')
-        .set(...enteteBearer(etablissementFds))
+        .set(...enteteBearer(presidence))
         .send({ nom: 'Partenaire a archiver', type: 'ONG', pays: 'Madagascar' })
         .expect(201);
 

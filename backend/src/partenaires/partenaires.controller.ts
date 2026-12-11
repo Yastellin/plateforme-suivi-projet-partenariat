@@ -75,7 +75,11 @@ export class PartenairesController {
   @ApiOperation({ summary: 'Lister tous les partenaires' })
   @ApiResponse({ status: 200 })
   findAll(@CurrentUser() user: any, @Query() query: QueryPartenaireDto) {
-    const perimetre = determinerPerimetreListe(user, query.etablissement_id);
+    const perimetre = determinerPerimetreListe(
+      user,
+      query.etablissement_id,
+      query.vue,
+    );
     return this.partenairesService.findAll(query, perimetre);
   }
 
@@ -90,9 +94,7 @@ export class PartenairesController {
       );
     }
     if (user.role === Role.ETABLISSEMENT && !user.etablissement_id) {
-      throw new BadRequestException(
-        'Aucun établissement associé à ce compte.',
-      );
+      throw new BadRequestException('Aucun établissement associé à ce compte.');
     }
     return this.partenairesService.verifierNom(
       nom,
@@ -255,13 +257,16 @@ export class PartenairesController {
   @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT)
   @ApiOperation({ summary: 'Retirer le logo d’un partenaire' })
   @ApiResponse({ status: 200, type: PartenaireResponseDto })
-  retirerLogo(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
+  retirerLogo(
+    @CurrentUser() user: any,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     const etablissementId =
       user.role === Role.ETABLISSEMENT ? user.etablissement_id : undefined;
-    return this.partenairesService.retirerLogo(
-      id,
-      etablissementId,
-      { id: user.id, email: user.email, role: user.role },
-    );
+    return this.partenairesService.retirerLogo(id, etablissementId, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
   }
 }
