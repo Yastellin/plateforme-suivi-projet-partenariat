@@ -72,7 +72,7 @@ describe('PartenairesService — doublons de nom', () => {
           adresse: 'Maninday',
           etablissement_id: 'etab-1',
           archive: false,
-        } as Partenaire,
+        },
       ],
     });
 

@@ -73,7 +73,11 @@ export class ProjetsController {
   @Get()
   @ApiOperation({ summary: 'Lister les projets' })
   findAll(@CurrentUser() user: any, @Query() query: QueryProjetDto) {
-    const perimetre = determinerPerimetreListe(user, query.etablissement_id);
+    const perimetre = determinerPerimetreListe(
+      user,
+      query.etablissement_id,
+      query.vue,
+    );
     return this.projetsService.findAll(query, perimetre);
   }
 
@@ -210,7 +214,9 @@ export class ProjetsController {
   @Post(':id/renouveler')
   @HttpCode(200)
   @Roles(Role.PRESIDENCE)
-  @ApiOperation({ summary: 'Renouveler un projet pour un an (Présidence uniquement)' })
+  @ApiOperation({
+    summary: 'Renouveler un projet pour un an (Présidence uniquement)',
+  })
   @ApiResponse({ status: 200, type: ProjetResponseDto })
   renouveler(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
     return this.projetsService.renouveler(id, {

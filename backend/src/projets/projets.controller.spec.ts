@@ -1,7 +1,6 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ProjetsController } from './projets.controller';
 import { ProjetsService } from './projets.service';
-import { DemandesModificationProjetService } from './demandes-modification-projet.service';
 import { DecisionDemandeModificationProjet } from './demandes-modification-projet.constants';
 import { Role } from '../common/enums/role.enum';
 
@@ -42,7 +41,7 @@ describe('ProjetsController', () => {
     };
     controller = new ProjetsController(
       service as unknown as ProjetsService,
-      demandesModification as unknown as DemandesModificationProjetService,
+      demandesModification,
     );
   });
 
@@ -110,30 +109,31 @@ describe('ProjetsController', () => {
         {},
         {
           etablissementId: 'etab-1',
+          origine: Role.ETABLISSEMENT,
         },
       );
     });
 
-    it('restreint la liste générale aux données de la Présidence', async () => {
+    it('expose seulement les créations Présidence dans sa liste principale', async () => {
       await controller.findAll({ role: Role.PRESIDENCE }, {});
 
       expect(service.findAll).toHaveBeenCalledWith(
         {},
-        {
-          origine: Role.PRESIDENCE,
-          etatSoumission: 'NON_SOUMISES',
-        },
+        { origine: Role.PRESIDENCE },
       );
     });
 
     it("expose les données soumises dans la section d'un établissement", async () => {
-      const query = { etablissement_id: 'etab-1' };
+      const query = {
+        etablissement_id: 'etab-1',
+        vue: 'ETABLISSEMENT' as const,
+      };
 
       await controller.findAll({ role: Role.PRESIDENCE }, query);
 
       expect(service.findAll).toHaveBeenCalledWith(query, {
         etablissementId: 'etab-1',
-        etatSoumission: 'SOUMISES',
+        origine: Role.ETABLISSEMENT,
       });
     });
 

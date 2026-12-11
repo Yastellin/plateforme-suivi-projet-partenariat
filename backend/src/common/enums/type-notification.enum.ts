@@ -1,4 +1,6 @@
 export enum TypeNotification {
+  DONNEE_ETABLISSEMENT_AJOUTEE = 'DONNEE_ETABLISSEMENT_AJOUTEE',
+  // Types historiques conservés pour la lecture des anciennes notifications.
   MESSAGE_CONTACT = 'MESSAGE_CONTACT',
   PROJET_SOUMIS = 'PROJET_SOUMIS',
   PARTENARIAT_SOUMIS = 'PARTENARIAT_SOUMIS',

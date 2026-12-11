@@ -14,13 +14,22 @@ export interface FiltresConventions {
   archive?: boolean
 }
 
-export function useConventions(filtres: FiltresConventions) {
+/** Le tableau de bord trie toutes les pages, pas seulement les 100 dernières. */
+export async function recupererConventions(filtres: FiltresConventions, toutesPages = false, signal?: AbortSignal): Promise<PageServeur<Convention>> {
+  const premiere = await apiClient.get<PageServeur<Convention>>("/conventions", { params: filtres, signal })
+  if (!toutesPages) return premiere.data
+  const lignes = [...premiere.data.data]
+  for (let page = (filtres.page ?? 1) + 1; page <= premiere.data.meta.totalPages; page += 1) {
+    const suivante = await apiClient.get<PageServeur<Convention>>("/conventions", { params: { ...filtres, page }, signal })
+    lignes.push(...suivante.data.data)
+  }
+  return { ...premiere.data, data: lignes }
+}
+
+export function useConventions(filtres: FiltresConventions, toutesPages = false) {
   return useQuery({
-    queryKey: ["conventions", filtres],
-    queryFn: async () => {
-      const reponse = await apiClient.get<PageServeur<Convention>>("/conventions", { params: filtres })
-      return reponse.data
-    },
+    queryKey: ["conventions", filtres, { toutesPages }],
+    queryFn: ({ signal }) => recupererConventions(filtres, toutesPages, signal),
     placeholderData: keepPreviousData,
   })
 }

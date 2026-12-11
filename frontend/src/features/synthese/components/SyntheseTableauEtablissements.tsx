@@ -35,7 +35,7 @@ const ENTETES = [
   'Conventions actives',
   'Conventions expirées',
   'Cotutelles',
-  'Projets actifs',
+  'Projets en cours',
   'Synthèse narrative',
   'Partenaires stratégiques',
   '',

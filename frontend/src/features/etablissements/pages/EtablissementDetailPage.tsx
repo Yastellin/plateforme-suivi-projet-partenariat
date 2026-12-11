@@ -12,6 +12,8 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { TablePagination } from "@/components/shared/TablePagination";
+import type { PageServeur } from "@/types/api";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,9 +58,12 @@ export function EtablissementDetailPage() {
   const [onglet, setOnglet] = useState<Onglet>("all");
   const { data: etablissement, isLoading } = useEtablissement(id);
   const { data: comparatif } = useComparatifEtablissements();
-  const projets = useProjets({ page: 1, limit: 10, etablissement_id: id });
-  const partenaires = usePartenaires({ page: 1, limit: 10, etablissement_id: id });
-  const partenariats = usePartenariats({ page: 1, limit: 10, etablissement_id: id });
+  const [pageProjets, setPageProjets] = useState(1);
+  const [pagePartenaires, setPagePartenaires] = useState(1);
+  const [pagePartenariats, setPagePartenariats] = useState(1);
+  const projets = useProjets({ page: pageProjets, limit: 10, etablissement_id: id, vue: 'ETABLISSEMENT' });
+  const partenaires = usePartenaires({ page: pagePartenaires, limit: 10, etablissement_id: id, vue: 'ETABLISSEMENT' });
+  const partenariats = usePartenariats({ page: pagePartenariats, limit: 10, etablissement_id: id, vue: 'ETABLISSEMENT' });
   useTitreBreadcrumb(etablissement?.sigle || etablissement?.nom);
 
   if (isLoading) {
@@ -103,7 +108,7 @@ export function EtablissementDetailPage() {
   const afficher = (section: Exclude<Onglet, "all">) => onglet === "all" || onglet === section;
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div className="w-full min-w-0">
       {/* En-tête : logo et identité, posé directement sur la page */}
       <header className="mt-6 flex flex-wrap items-center gap-5">
         <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-black/5 bg-white shadow-sm sm:h-20 sm:w-20 dark:border-white/10 dark:bg-white/10">
@@ -210,6 +215,8 @@ export function EtablissementDetailPage() {
             description="Projets de cet établissement"
             icone={Briefcase}
             teinte="sky"
+            meta={projets.data?.meta}
+            onChangerPage={setPageProjets}
             total={projets.data?.meta.total ?? 0}
             colonnes={["Intitulé", "Statut", "Début", "Fin"]}
             messageVide="Aucun projet pour le moment."
@@ -247,6 +254,8 @@ export function EtablissementDetailPage() {
             description="Partenariats impliquant cet établissement"
             icone={Link2}
             teinte="amber"
+            meta={partenariats.data?.meta}
+            onChangerPage={setPagePartenariats}
             total={partenariats.data?.meta.total ?? 0}
             colonnes={["Partenaire", "Type", "Statut", "Période"]}
             messageVide="Aucun partenariat pour le moment."
@@ -287,6 +296,8 @@ export function EtablissementDetailPage() {
             description="Organisations partenaires de cet établissement"
             icone={Users}
             teinte="violet"
+            meta={partenaires.data?.meta}
+            onChangerPage={setPagePartenaires}
             total={partenaires.data?.meta.total ?? 0}
             colonnes={["Nom", "Type", "Pays"]}
             messageVide="Aucun partenaire pour le moment."
@@ -317,13 +328,15 @@ interface SectionProps {
   icone: LucideIcon;
   teinte: Teinte;
   total: number;
+  meta?: PageServeur<unknown>["meta"];
+  onChangerPage?: (page: number) => void;
   colonnes: string[];
   messageVide: string;
   lignes: ReactNode[];
 }
 
 // Carte à en-tête + tableau. Si aucune ligne : une seule ligne d'état vide, sans action.
-function Section({ titre, description, icone: Icone, teinte, total, colonnes, messageVide, lignes }: SectionProps) {
+function Section({ titre, description, icone: Icone, teinte, total, colonnes, messageVide, lignes, meta, onChangerPage }: SectionProps) {
   return (
     <section className="overflow-hidden rounded-2xl border border-black/5 bg-white dark:border-white/10 dark:bg-white/[.04]">
       <div className="flex items-center gap-3 px-5 py-4">
@@ -372,6 +385,7 @@ function Section({ titre, description, icone: Icone, teinte, total, colonnes, me
         </table>
       </div>
 
+      {meta && onChangerPage ? <TablePagination meta={meta} onChangerPage={onChangerPage} /> : null}
       <div className="border-t border-black/5 px-5 py-2.5 text-xs text-slate-500 dark:border-white/10">
         {total} résultat{total > 1 ? "s" : ""}
       </div>

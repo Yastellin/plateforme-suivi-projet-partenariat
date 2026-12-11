@@ -32,7 +32,7 @@ export function ConventionEditPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="w-full min-w-0">
       <PageHeader
         titre="Modifier la convention"
         description={convention.reference}

@@ -64,7 +64,7 @@ async function rafraichirToken(
 apiClient.interceptors.response.use(
   (reponse) => {
     // Les fichiers (téléchargements en blob) ne sont pas enveloppés dans { status, data }
-    if (reponse.config.responseType === "blob") {
+    if (reponse.config.responseType === "blob" || reponse.config.responseType === "stream") {
       return reponse
     }
     const enveloppe = reponse.data as ReponseApi<unknown>

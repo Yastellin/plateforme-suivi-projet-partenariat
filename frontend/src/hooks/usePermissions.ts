@@ -33,9 +33,8 @@ export function permissionsPourRole(role: RoleUtilisateur | null): Permissions {
     peutModifier: peutEcrire,
     peutArchiver: role === "PRESIDENCE",
     peutRenouveler: role === "PRESIDENCE",
-    // La soumission est une action d'établissement. La Présidence reçoit et
-    // publie les données ; elle ne se les soumet jamais à elle-même.
-    peutSoumettre: role === "ETABLISSEMENT",
+    // Les données sont transmises automatiquement, sans soumission manuelle.
+    peutSoumettre: false,
     peutTeleverser: role === "PRESIDENCE",
     peutExporter: role === "PRESIDENCE",
     peutGererSynthese: role === "PRESIDENCE",

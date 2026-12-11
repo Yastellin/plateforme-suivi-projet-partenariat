@@ -44,7 +44,7 @@ export function SyntheseCompteurs({ compteurs, enChargement = false, className }
       <KpiCard icone={<GraduationCap className="h-4 w-4" />} libelle="Cotutelles" valeur={valeurs.cotutelles} />
       <KpiCard
         icone={<FolderKanban className="h-4 w-4" />}
-        libelle="Projets actifs"
+        libelle="Projets en cours"
         valeur={valeurs.projets_actifs}
       />
     </KpiGrid>

@@ -13,7 +13,6 @@ import {
 } from "../api/useRenouvelerPartenariat";
 import { PartenariatForm } from "../components/PartenariatForm";
 import { PartenariatInformations } from "../components/PartenariatInformations";
-import { BoutonSoumettre } from "../components/BoutonSoumettre";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
@@ -110,20 +109,10 @@ export function PartenariatDetailPage() {
   }
 
   const info = LIBELLES_STATUT_PARTENARIAT[partenariat.statut];
-  const estBrouillon = partenariat.statut === "BROUILLON";
   const peutModifier =
-    estPresidence ||
+    (estPresidence && partenariat.cree_par_role === "PRESIDENCE") ||
     (role === "ETABLISSEMENT" &&
-      partenariat.cree_par_role === "ETABLISSEMENT" &&
-      estBrouillon);
-  const peutSoumettre =
-    role === "ETABLISSEMENT" &&
-    partenariat.cree_par_role === "ETABLISSEMENT" &&
-    estBrouillon &&
-    !partenariat.soumis_le &&
-    !partenariat.publie_le;
-  const soumisParEtablissement =
-    role === "ETABLISSEMENT" && Boolean(partenariat.soumis_le);
+      partenariat.cree_par_role === "ETABLISSEMENT");
 
   return (
     <div>
@@ -133,12 +122,6 @@ export function PartenariatDetailPage() {
         badge={<StatusBadge libelle={info.libelle} tonalite={info.tonalite} />}
         actions={
           <div className="flex gap-2">
-            {peutSoumettre ? (
-              <BoutonSoumettre
-                partenariatId={partenariat.id}
-                intitule={partenariat.intitule}
-              />
-            ) : null}
             {estPresidence &&
             (partenariat.soumis_le ||
               partenariat.cree_par_role === "PRESIDENCE") &&
@@ -156,7 +139,7 @@ export function PartenariatDetailPage() {
                 <Check className="h-3.5 w-3.5" /> Présent sur la vitrine
               </span>
             ) : null}
-            {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
+            {estPresidence && peutModifier && peutRenouvelerPartenariat(partenariat) ? (
               <button
                 type="button"
                 onClick={() => setDialogueRenouvellementOuvert(true)}
@@ -166,7 +149,7 @@ export function PartenariatDetailPage() {
                 Renouveler
               </button>
             ) : null}
-            {estPresidence ? (
+            {estPresidence && peutModifier ? (
               <button
                 type="button"
                 onClick={() => setDialogueArchivageOuvert(true)}
@@ -183,20 +166,14 @@ export function PartenariatDetailPage() {
       <p className="mb-3 text-xs font-medium text-[var(--color-text-secondary)]">
         Transmission :{" "}
         {partenariat.soumis_le
-          ? "soumis à la Présidence"
+          ? "transmis automatiquement à la Présidence"
           : partenariat.cree_par_role === "PRESIDENCE"
             ? "donnée de la Présidence"
-            : "non soumis"}
+            : "consultable par la Présidence"}
         {" · "}
         Présence sur la vitrine :{" "}
         {partenariat.publie_le ? "visible" : "non visible"}
       </p>
-
-      {soumisParEtablissement ? (
-        <p className="mb-[22px] rounded-[var(--radius-sm)] bg-[var(--status-attente-bg)] px-4 py-3 text-[13px] font-medium text-[var(--status-attente-fg)]">
-          Ce partenariat a été soumis. Il n'est plus modifiable.
-        </p>
-      ) : null}
 
       {peutModifier ? (
         <Panel>
@@ -276,7 +253,7 @@ export function PartenariatDetailPage() {
         />
       ) : null}
 
-      {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
+      {estPresidence && peutModifier && peutRenouvelerPartenariat(partenariat) ? (
         <ConfirmDialog
           ouvert={dialogueRenouvellementOuvert}
           onFermer={() => setDialogueRenouvellementOuvert(false)}

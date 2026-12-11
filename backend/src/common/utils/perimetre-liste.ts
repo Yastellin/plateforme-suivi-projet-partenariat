@@ -1,3 +1,4 @@
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Role } from '../enums/role.enum';
 
 export type EtatSoumissionListe = 'SOUMISES' | 'NON_SOUMISES';
@@ -8,18 +9,11 @@ export interface PerimetreListeDonnees {
   etatSoumission?: EtatSoumissionListe;
 }
 
-/**
- * Sépare les données propres à la Présidence de celles produites par les
- * établissements. Un établissement conserve son périmètre historique, tandis
- * que sa section côté Présidence n'expose que ses données déjà soumises.
- *
- * L'état de soumission complète la provenance afin de prendre en charge les
- * données historiques dont l'origine avait été attribuée à la Présidence lors
- * de l'introduction du suivi de provenance.
- */
+/** Présidence : ses créations uniquement, ou une vue dédiée établissement ; établissement : son propre périmètre uniquement. */
 export function determinerPerimetreListe(
   utilisateur: unknown,
   etablissementDemande?: string,
+  vue?: 'ETABLISSEMENT',
 ): PerimetreListeDonnees {
   if (!utilisateur || typeof utilisateur !== 'object') {
     return {};
@@ -31,7 +25,14 @@ export function determinerPerimetreListe(
   };
 
   if (donnees.role === Role.ETABLISSEMENT) {
+    if (
+      typeof donnees.etablissement_id !== 'string' ||
+      !donnees.etablissement_id
+    ) {
+      throw new ForbiddenException('Aucun établissement associé à ce compte.');
+    }
     return {
+      origine: Role.ETABLISSEMENT,
       etablissementId:
         typeof donnees.etablissement_id === 'string'
           ? donnees.etablissement_id
@@ -40,18 +41,28 @@ export function determinerPerimetreListe(
   }
 
   if (donnees.role === Role.PRESIDENCE) {
-    if (etablissementDemande) {
+    if (vue === 'ETABLISSEMENT') {
+      if (!etablissementDemande)
+        throw new BadRequestException(
+          'Choisissez un établissement pour cette vue dédiée.',
+        );
       return {
         etablissementId: etablissementDemande,
-        etatSoumission: 'SOUMISES',
+        origine: Role.ETABLISSEMENT,
       };
     }
-
     return {
       origine: Role.PRESIDENCE,
-      etatSoumission: 'NON_SOUMISES',
+      ...(etablissementDemande
+        ? { etablissementId: etablissementDemande }
+        : {}),
     };
   }
-
+  if (donnees.role === Role.DECIDEUR && etablissementDemande) {
+    return {
+      etablissementId: etablissementDemande,
+      origine: Role.ETABLISSEMENT,
+    };
+  }
   return {};
 }

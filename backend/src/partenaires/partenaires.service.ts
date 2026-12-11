@@ -1,5 +1,6 @@
 import {
   Injectable,
+  GoneException,
   NotFoundException,
   ConflictException,
   ForbiddenException,
@@ -32,7 +33,6 @@ import type { StoragePort } from '../storage/storage.port';
 import { CoordonneesService } from '../coordonnees/coordonnees.service';
 import { Role } from '../common/enums/role.enum';
 import type { PerimetreListeDonnees } from '../common/utils/perimetre-liste';
-import { nommerEtablissementSoumission } from '../common/utils/notification-soumission';
 import {
   calculerSimilariteNoms,
   normaliserNomPartenaire,
@@ -81,6 +81,8 @@ export class PartenairesService {
           etablissement_id: etablissementId,
           cree_par_utilisateur_id: utilisateur?.id ?? null,
           cree_par_role: utilisateur?.role ?? null,
+          soumis_le:
+            utilisateur?.role === Role.ETABLISSEMENT ? new Date() : null,
         }),
       );
       await this.coordonnees.synchroniserPartenaire(
@@ -99,6 +101,15 @@ export class PartenairesService {
       entite_nom: partenaireCree.nom,
       utilisateur: utilisateur ?? null,
     });
+    if (utilisateur?.role === Role.ETABLISSEMENT) {
+      await this.eventEmitter.emitAsync('partenaire.etablissement.ajoute', {
+        titre: `Partenaire ajouté par un établissement : ${partenaireCree.nom}`,
+        message:
+          'Nouvelle donnée enregistrée par un établissement. Consultez sa fiche dans les vues dédiées aux établissements.',
+        reference_type: 'Partenaire',
+        reference_id: partenaireCree.id,
+      });
+    }
     return partenaireCree;
   }
 
@@ -175,9 +186,12 @@ export class PartenairesService {
         'Un établissement ne peut modifier que les partenaires qu’il a créés.',
       );
     }
-    if (etablissementId && partenaire.soumis_le) {
-      throw new ConflictException(
-        'Un partenaire déjà soumis ne peut plus être modifié par l’établissement.',
+    if (
+      utilisateur?.role === Role.PRESIDENCE &&
+      partenaire.cree_par_role !== Role.PRESIDENCE
+    ) {
+      throw new ForbiddenException(
+        'La Présidence ne peut modifier que ses propres partenaires.',
       );
     }
     const nom = dto.nom?.trim() ?? partenaire.nom;
@@ -286,11 +300,6 @@ export class PartenairesService {
         'Un établissement ne peut modifier que les partenaires qu’il a créés.',
       );
     }
-    if (etablissementId && partenaire.soumis_le) {
-      throw new ConflictException(
-        "Le logo d'un partenaire déjà soumis ne peut plus être modifié par l'établissement.",
-      );
-    }
     const ancienLogo = partenaire.logo_url;
 
     const urlFichier = await this.storage.enregistrer(
@@ -327,11 +336,6 @@ export class PartenairesService {
         'Un établissement ne peut modifier que les partenaires qu’il a créés.',
       );
     }
-    if (etablissementId && partenaire.soumis_le) {
-      throw new ConflictException(
-        "Le logo d'un partenaire déjà soumis ne peut plus être modifié par l'établissement.",
-      );
-    }
     if (!partenaire.logo_url) return partenaire;
 
     await this.partenaireRepo.update(id, { logo_url: null });
@@ -353,47 +357,14 @@ export class PartenairesService {
     etablissementId?: string,
     utilisateur?: ContexteUtilisateur | null,
   ) {
-    const partenaire = await this.findOne(id, etablissementId);
-
-    if (partenaire.cree_par_role !== Role.ETABLISSEMENT) {
-      throw new ConflictException(
-        'Seuls les partenaires créés par un établissement peuvent être soumis',
-      );
-    }
-    if (partenaire.visibilite === Visibilite.PUBLIC) {
-      throw new ConflictException(
-        'Ce partenaire est déjà visible sur la vitrine',
-      );
-    }
-    if (partenaire.soumis_le) {
-      throw new ConflictException(
-        'Ce partenaire est deja soumis a la presidence',
-      );
-    }
-
-    await this.partenaireRepo.update(id, { soumis_le: new Date() });
-
-    await this.eventEmitter.emitAsync('partenaire.soumis', {
-      type: TypeNotification.PARTENAIRE_SOUMIS,
-      priorite: PrioriteNotification.HAUTE,
-      titre: `Partenaire soumis : ${partenaire.nom}`,
-      message: `Le partenaire « ${partenaire.nom} » a été soumis par ${nommerEtablissementSoumission(partenaire.etablissement?.nom)}.`,
-      reference_type: 'Partenaire',
-      reference_id: id,
-    });
-
-    await this.historique.enregistrer({
-      action: ActionHistorique.SOUMISSION,
-      entite_type: 'Partenaire',
-      entite_id: id,
-      entite_nom: partenaire.nom,
-      utilisateur: utilisateur ?? null,
-    });
-
-    return this.findOne(id, etablissementId);
+    void utilisateur;
+    await this.findOne(id, etablissementId);
+    throw new GoneException(
+      'La transmission est automatique. La soumission manuelle est supprimée.',
+    );
   }
 
-  /** Soumission en masse : chaque identifiant est traite individuellement. */
+  /** Ancien endpoint conservé pour répondre explicitement HTTP 410. */
   async soumettreEnMasse(
     ids: string[],
     etablissementId?: string,
@@ -403,34 +374,12 @@ export class PartenairesService {
     reussis: string[];
     echecs: { id: string; erreur: string }[];
   }> {
-    if (ids.length === 0) {
-      throw new BadRequestException('Aucun partenaire selectionne');
-    }
-
-    const reussis: string[] = [];
-    const echecs: { id: string; erreur: string }[] = [];
-
-    for (const id of ids) {
-      try {
-        await this.soumettre(id, etablissementId, utilisateur);
-        reussis.push(id);
-      } catch (erreur) {
-        echecs.push({
-          id,
-          erreur: erreur instanceof Error ? erreur.message : String(erreur),
-        });
-      }
-    }
-
-    if (reussis.length === 0 && echecs.length > 0) {
-      throw new BadRequestException(
-        `Aucun partenaire n'a pu etre soumis : ${echecs
-          .map((e) => e.erreur)
-          .join(' ; ')}`,
-      );
-    }
-
-    return { total: ids.length, reussis, echecs };
+    void ids;
+    void etablissementId;
+    void utilisateur;
+    throw new GoneException(
+      'La transmission est automatique. La soumission manuelle est supprimée.',
+    );
   }
 
   /** La Présidence rend visible un partenaire soumis sur la vitrine. */
@@ -490,11 +439,13 @@ export class PartenairesService {
       if (
         role === Role.ETABLISSEMENT &&
         partenaire.etablissement_id !== etablissementId
-      ) return false;
+      )
+        return false;
       if (
         perimetre.etablissementId &&
         partenaire.etablissement_id !== perimetre.etablissementId
-      ) return false;
+      )
+        return false;
       if (perimetre.origine && partenaire.cree_par_role !== perimetre.origine)
         return false;
       if (perimetre.etatSoumission === 'SOUMISES' && !partenaire.soumis_le)
@@ -504,14 +455,20 @@ export class PartenairesService {
       return true;
     });
     const correspondantsVisibles = partenairesVisibles
-      .filter((partenaire) => normaliserNomPartenaire(partenaire.nom) === nomNormalise)
+      .filter(
+        (partenaire) =>
+          normaliserNomPartenaire(partenaire.nom) === nomNormalise,
+      )
       .map(({ id, nom: nomPartenaire, pays, type }) => ({
         id,
         nom: nomPartenaire,
         pays,
         type,
       }));
-    if (correspondantsExacts.length > 0 && correspondantsVisibles.length === 0) {
+    if (
+      correspondantsExacts.length > 0 &&
+      correspondantsVisibles.length === 0
+    ) {
       return { doublon_exact: true, correspondants: [], similaires: [] };
     }
     const similaires = partenairesVisibles
@@ -521,7 +478,8 @@ export class PartenairesService {
       }))
       .filter(
         ({ partenaire, similarite }) =>
-          partenaire.nom.length >= 4 && similarite >= 0.72 &&
+          partenaire.nom.length >= 4 &&
+          similarite >= 0.72 &&
           normaliserNomPartenaire(partenaire.nom) !== nomNormalise,
       )
       .sort((a, b) => b.similarite - a.similarite)
@@ -564,7 +522,8 @@ export class PartenairesService {
     const candidats = partenaires
       .filter(
         (partenaire) =>
-          (!etablissementId || partenaire.etablissement_id === etablissementId) &&
+          (!etablissementId ||
+            partenaire.etablissement_id === etablissementId) &&
           normaliserNomPartenaire(partenaire.nom).includes(nomCanonique),
       )
       .slice(0, 10);

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Archive, Check, Globe, Pencil, RefreshCw, Send } from "lucide-react";
+import { Archive, Check, Globe, Pencil, RefreshCw } from "lucide-react";
 import { usePartenaire } from "../api/usePartenaire";
 import { useUpdatePartenaire } from "../api/useUpdatePartenaire";
 import { useArchiverPartenaire } from "../api/useArchiverPartenaire";
@@ -35,7 +35,7 @@ export function PartenaireDetailPage() {
   const [editionEnCours, setEditionEnCours] = useState(false);
   const [renouvellementOuvert, setRenouvellementOuvert] = useState(false);
   const [actionWorkflow, setActionWorkflow] = useState<
-    "soumettre" | "rendre-visible" | null
+    "rendre-visible" | null
   >(null);
 
   const { data: partenaire, isLoading } = usePartenaire(id ?? "");
@@ -44,7 +44,7 @@ export function PartenaireDetailPage() {
     useUpdatePartenaire();
   const { mutate: archiver, isPending: enCoursArchivage } =
     useArchiverPartenaire();
-  const soumission = useActionWorkflow("partenaires", id ?? "", "soumettre");
+
   const miseEnVitrine = useActionWorkflow(
     "partenaires",
     id ?? "",
@@ -76,13 +76,8 @@ export function PartenaireDetailPage() {
   }
 
   function confirmerWorkflow() {
-    const commande =
-      actionWorkflow === "soumettre" ? soumission : miseEnVitrine;
-    const libelle =
-      actionWorkflow === "soumettre"
-        ? "Partenaire soumis à la Présidence"
-        : "Partenaire visible sur la vitrine";
-    commande.mutate(undefined, {
+    const libelle = "Partenaire visible sur la vitrine";
+    miseEnVitrine.mutate(undefined, {
       onSuccess: () => {
         toast.success(libelle);
         setActionWorkflow(null);
@@ -122,10 +117,9 @@ export function PartenaireDetailPage() {
   }
 
   const peutModifierPartenaire =
-    permissions.estPresidence ||
+    (permissions.estPresidence && partenaire.cree_par_role === "PRESIDENCE") ||
     (permissions.estEtablissement &&
-      partenaire.cree_par_role === "ETABLISSEMENT" &&
-      !partenaire.soumis_le);
+      partenaire.cree_par_role === "ETABLISSEMENT");
   const presenceVitrine = partenaire.visibilite === "PUBLIC";
   const visibleSurVitrine = presenceVitrine && partenaire.statut === "ACTIF";
 
@@ -142,7 +136,7 @@ export function PartenaireDetailPage() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {(permissions.estPresidence || permissions.estEtablissement) && !editionEnCours ? (
+            {peutModifierPartenaire && !editionEnCours ? (
               <button
                 type="button"
                 onClick={() => setRenouvellementOuvert(true)}
@@ -160,18 +154,7 @@ export function PartenaireDetailPage() {
                 <Pencil className="h-3.5 w-3.5" /> Modifier
               </button>
             ) : null}
-            {permissions.peutSoumettre &&
-            partenaire.cree_par_role === "ETABLISSEMENT" &&
-            !partenaire.soumis_le &&
-            !presenceVitrine ? (
-              <button
-                type="button"
-                onClick={() => setActionWorkflow("soumettre")}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-deep)]"
-              >
-                <Send className="h-3.5 w-3.5" /> Soumettre
-              </button>
-            ) : null}
+
             {permissions.estPresidence &&
             (partenaire.soumis_le ||
               partenaire.cree_par_role === "PRESIDENCE") &&
@@ -192,7 +175,7 @@ export function PartenaireDetailPage() {
                   : "Visibilité suspendue"}
               </span>
             ) : null}
-            {permissions.peutArchiver ? (
+            {permissions.peutArchiver && peutModifierPartenaire ? (
               <button
                 type="button"
                 onClick={() => setDialogueArchivageOuvert(true)}
@@ -208,10 +191,10 @@ export function PartenaireDetailPage() {
       <p className="mb-4 text-xs font-medium text-[var(--color-text-secondary)]">
         Transmission :{" "}
         {partenaire.soumis_le
-          ? "soumis à la Présidence"
+          ? "transmis automatiquement à la Présidence"
           : partenaire.cree_par_role === "PRESIDENCE"
             ? "donnée de la Présidence"
-            : "non soumis"}
+            : "consultable par la Présidence"}
         {" · "}
         Présence sur la vitrine :{" "}
         {visibleSurVitrine
@@ -287,28 +270,14 @@ export function PartenaireDetailPage() {
           ouvert
           onFermer={() => setActionWorkflow(null)}
           onConfirmer={confirmerWorkflow}
-          titre={
-            actionWorkflow === "soumettre"
-              ? "Soumettre ce partenaire ?"
-              : "Rendre ce partenaire visible ?"
-          }
-          description={
-            actionWorkflow === "soumettre"
-              ? "Le partenaire sera transmis à la Présidence et ne sera plus proposé à la soumission."
-              : "Le partenaire actif apparaîtra sur la vitrine publique. Aucun contenu éditorial ne lui sera associé."
-          }
-          libelleAction={
-            actionWorkflow === "soumettre" ? "Soumettre" : "Rendre visible"
-          }
-          enCours={
-            actionWorkflow === "soumettre"
-              ? soumission.isPending
-              : miseEnVitrine.isPending
-          }
+          titre="Rendre ce partenaire visible ?"
+          description="Le partenaire actif apparaîtra sur la vitrine publique. Aucun contenu éditorial ne lui sera associé."
+          libelleAction="Rendre visible"
+          enCours={miseEnVitrine.isPending}
         />
       ) : null}
 
-      {permissions.peutArchiver ? (
+      {permissions.peutArchiver && peutModifierPartenaire ? (
         <DestructiveConfirmDialog
           ouvert={dialogueArchivageOuvert}
           onFermer={() => setDialogueArchivageOuvert(false)}

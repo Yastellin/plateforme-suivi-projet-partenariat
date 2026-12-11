@@ -27,6 +27,7 @@ interface ChecklistSelectionProps {
   messageVide: string;
   recherche?: RechercheSelection;
   erreur?: string;
+  actionRecherche?: ReactNode;
 }
 
 export function ChecklistSelection({
@@ -38,6 +39,7 @@ export function ChecklistSelection({
   messageVide,
   recherche,
   erreur,
+  actionRecherche,
 }: ChecklistSelectionProps) {
   function basculer(option: OptionSelection) {
     if (selection.includes(option.id)) {
@@ -60,15 +62,19 @@ export function ChecklistSelection({
   return (
     <div>
       {recherche ? (
-        <div className="mb-3 flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-page-bg)] px-2.5">
-          <Search className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-secondary)]" />
-          <input
-            type="search"
-            value={recherche.valeur}
-            onChange={(e) => recherche.onChange(e.target.value)}
-            placeholder={recherche.placeholder}
-            className="w-full bg-transparent text-[13px] outline-none placeholder:text-[var(--color-text-secondary)]"
-          />
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-page-bg)] px-2.5">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-secondary)]" />
+            <input
+              type="search"
+              value={recherche.valeur}
+              onChange={(e) => recherche.onChange(e.target.value)}
+              placeholder={recherche.placeholder}
+              aria-label={recherche.placeholder}
+              className="w-full bg-transparent text-[13px] outline-none placeholder:text-[var(--color-text-secondary)]"
+            />
+          </div>
+          {actionRecherche}
         </div>
       ) : null}
 

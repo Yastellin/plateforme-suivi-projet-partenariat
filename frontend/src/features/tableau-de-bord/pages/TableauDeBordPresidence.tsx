@@ -19,7 +19,7 @@ export function TableauDeBordPresidence() {
     <div>
       <PageHeader
         titre= "Tableau de bord"
-        description="Vue consolidée des projets, partenariats et conventions sur l'ensemble des établissements."
+        description="Vos données Présidence uniquement. Les données des établissements sont accessibles dans leurs vues dédiées."
         actions={
           <Link
             to="/presidence/export"
@@ -36,7 +36,7 @@ export function TableauDeBordPresidence() {
       {/* Ligne 1 : deux cartes de meme largeur et meme hauteur */}
       <div className="mb-[22px] grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
         <Panel className="h-full">
-          <PanelHeader titre="Projets par statut" sousTitre="Répartition de tous les projets selon leur statut" />
+          <PanelHeader titre="Projets par statut" sousTitre="Répartition des projets créés par la Présidence" />
           <PanelBody>
             <RepartitionProjetsParStatut projetsParStatut={compteurs?.projets_par_statut} chargement={chargementCompteurs} />
           </PanelBody>
@@ -69,7 +69,7 @@ export function TableauDeBordPresidence() {
         </Panel>
 
         <Panel>
-          <PanelHeader titre="Activité mensuelle" sousTitre="Conventions signées vs projets soumis" />
+          <PanelHeader titre="Activité mensuelle" sousTitre="Conventions signées vs projets créés par la Présidence" />
           <PanelBody>
             <ActiviteMensuelle />
           </PanelBody>

@@ -43,6 +43,23 @@ function SectionFormulaire({ titre, children }: { titre: string; children: React
   );
 }
 
+function valeursFormulaire(partenaire?: Partenaire, nomInitial?: string): PartenaireFormValues {
+  return {
+      nom: partenaire?.nom ?? nomInitial ?? '',
+      type: partenaire?.type ?? '',
+      pays: partenaire?.pays ?? '',
+      adresse: partenaire?.adresse ?? '',
+      telephone: partenaire?.telephone ?? partenaire?.telephones?.[0] ?? '',
+      telephones: (partenaire?.telephones ?? []).filter((telephone) => telephone !== partenaire?.telephone),
+      email: partenaire?.email ?? partenaire?.emails?.[0] ?? '',
+      emails: (partenaire?.emails ?? []).filter((email) => email !== partenaire?.email),
+      site_web: partenaire?.site_web ?? '',
+      description: partenaire?.description ?? '',
+      visibilite: partenaire?.visibilite ?? 'PRIVE',
+      est_strategique: partenaire?.est_strategique ?? false,
+    };
+}
+
 export function PartenaireForm({
   partenaire,
   nomInitial,
@@ -68,26 +85,18 @@ export function PartenaireForm({
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isValid },
+    reset,
+    formState: { errors, isValid, isDirty },
   } = useForm<PartenaireFormValues>({
     resolver: zodResolver(creerSchemaPartenaire()),
     mode: 'onChange',
     reValidateMode: 'onChange',
-    defaultValues: {
-      nom: partenaire?.nom ?? nomInitial ?? '',
-      type: partenaire?.type ?? '',
-      pays: partenaire?.pays ?? '',
-      adresse: partenaire?.adresse ?? '',
-      telephone: partenaire?.telephone ?? partenaire?.telephones?.[0] ?? '',
-      telephones: (partenaire?.telephones ?? []).filter((telephone) => telephone !== partenaire?.telephone),
-      email: partenaire?.email ?? partenaire?.emails?.[0] ?? '',
-      emails: (partenaire?.emails ?? []).filter((email) => email !== partenaire?.email),
-      site_web: partenaire?.site_web ?? '',
-      description: partenaire?.description ?? '',
-      visibilite: partenaire?.visibilite ?? 'PRIVE',
-      est_strategique: partenaire?.est_strategique ?? false,
-    },
+    defaultValues: valeursFormulaire(partenaire, nomInitial),
   });
+
+  useEffect(() => {
+    if (partenaire && !isDirty) reset(valeursFormulaire(partenaire));
+  }, [partenaire, isDirty, reset]);
 
   const nom = watch('nom') ?? '';
   const pays = watch('pays') ?? '';

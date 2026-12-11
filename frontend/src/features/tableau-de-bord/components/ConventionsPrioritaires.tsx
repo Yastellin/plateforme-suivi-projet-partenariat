@@ -18,7 +18,7 @@ export function ConventionsPrioritaires() {
   const { data, isLoading, dataUpdatedAt } = useConventions({
     page: 1,
     limit: 100,
-  });
+  }, true);
   const conventions = selectionnerConventionsPrioritaires(
     data?.data ?? [],
     dataUpdatedAt,

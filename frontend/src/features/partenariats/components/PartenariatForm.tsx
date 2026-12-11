@@ -91,9 +91,10 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
       premierRendu.current = false;
       return;
     }
+    if (isDirty) return;
     reset(valeursInitiales(partenariat, estPresidence));
     setLibelles(libellesInitiaux(partenariat));
-  }, [partenariat, estPresidence, reset]);
+  }, [partenariat, estPresidence, reset, isDirty]);
 
   const valeurs = watch();
   useEffect(() => {
@@ -134,6 +135,7 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
             libelles={libelles}
             onChange={(ids, ajoutes) => mettreAJourSelection('partenaires_ids', ids, ajoutes)}
             erreur={errors.partenaires_ids?.message}
+            autoriserCreation
           />
         </Bloc>
 

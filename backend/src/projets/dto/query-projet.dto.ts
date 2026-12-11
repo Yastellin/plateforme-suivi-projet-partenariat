@@ -1,3 +1,4 @@
+import { IsIn } from 'class-validator';
 import {
   IsOptional,
   IsString,
@@ -12,6 +13,21 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { StatutProjet } from '../../common/enums/statut-projet.enum';
 
 export class QueryProjetDto extends PaginationQueryDto {
+  @ApiPropertyOptional({
+    enum: ['ETABLISSEMENT'],
+    description:
+      'Vue dédiée à un établissement, distincte de la liste principale.',
+  })
+  @IsOptional()
+  @IsIn(['ETABLISSEMENT'])
+  vue?: 'ETABLISSEMENT';
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  @Transform(({ value }) => value === 'true' || value === true)
+  en_retard?: boolean;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()

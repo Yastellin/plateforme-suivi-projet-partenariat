@@ -49,20 +49,13 @@ export function TableauDeBordEtablissement() {
     page,
     limit: LIMITE,
     recherche: rechercheDebouncee || undefined,
+    statut: filtre === "tous" || filtre === "retard" ? undefined : filtre,
+    en_retard: filtre === "retard" ? true : undefined,
   });
 
-  const projetsAffiches = (projets?.data ?? []).filter((projet) => {
-    if (filtre === 'tous') return true;
-    if (filtre === 'retard') return projet.en_retard === true;
-    return projet.statut === filtre;
-  });
-
-  const repartition = (compteurs?.projets_par_statut ?? {}) as Partial<Record<StatutProjet, number>>;
-  const projetsEnRetard = compteurs
-    ? Object.entries(repartition)
-        .filter(([statut]) => statut === 'EXPIRE')
-        .reduce((somme, [, valeur]) => somme + valeur, 0)
-    : 0;
+  const projetsAffiches = projets?.data ?? [];
+  const repartition: Partial<Record<StatutProjet, number>> = compteurs?.projets_par_statut ?? {};
+  const projetsEnRetard = compteurs?.projets_en_retard ?? 0;
 
   const lignesRepartition: LigneRepartition[] = compteurs
     ? (Object.entries(compteurs.projets_par_statut ?? {}) as [StatutProjet, number][])
@@ -85,13 +78,6 @@ export function TableauDeBordEtablissement() {
         actions={
           <div className="flex gap-2">
             <Link
-              to="/etablissement/partenaires-partenariats/partenaires/nouveau"
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Nouveau partenaire
-            </Link>
-            <Link
               to="/etablissement/partenaires-partenariats/partenariats/nouveau"
               className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
             >
@@ -113,18 +99,18 @@ export function TableauDeBordEtablissement() {
         ) : (
           <>
             <CarteIndicateur
-              titre="Mes partenaires"
-              valeur={compteurs.partenaires_actifs ?? compteurs.partenaires ?? 0}
+              titre="Mes partenaires actifs"
+              valeur={compteurs.partenaires_actifs ?? 0}
               icone={<Handshake className="h-[18px] w-[18px]" />}
               theme="emerald"
-              lien={{ libelle: 'Voir la liste', chemin: `${base}/partenaires-partenariats/partenaires` }}
+              lien={{ libelle: 'Voir la liste', chemin: `${base}/partenaires-partenariats/partenaires?statut=ACTIF` }}
             />
             <CarteIndicateur
               titre="Mes projets en cours"
-              valeur={compteurs.projets_en_cours ?? compteurs.projets ?? 0}
+              valeur={compteurs.projets_en_cours ?? 0}
               icone={<FolderKanban className="h-[18px] w-[18px]" />}
               theme="blue"
-              lien={{ libelle: 'Voir les projets', chemin: `${base}/projets` }}
+              lien={{ libelle: 'Voir les projets', chemin: `${base}/projets?statut=EN_COURS` }}
             />
             <CarteIndicateur
               titre="Mes partenariats"
@@ -138,7 +124,7 @@ export function TableauDeBordEtablissement() {
               valeur={projetsEnRetard}
               icone={<ClockAlert className="h-[18px] w-[18px]" />}
               theme="amber"
-              pied={projetsEnRetard === 0 ? 'Aucun en retard' : `${projetsEnRetard} en retard`}
+              lien={{ libelle: 'Voir les projets en retard', chemin: `${base}/projets?en_retard=true` }}
             />
           </>
         )}
@@ -267,13 +253,13 @@ export function TableauDeBordEtablissement() {
             {
               icone: FolderKanban,
               titre: `${repartition.EN_ATTENTE ?? 0} projet${(repartition.EN_ATTENTE ?? 0) > 1 ? 's' : ''} en attente`,
-              description: 'Soumis et en cours de traitement',
+              description: 'Statut métier : en attente',
               tonalite: 'info' as const,
             },
             {
               icone: Handshake,
               titre: `${compteurs.partenaires_actifs ?? 0} partenaire${(compteurs.partenaires_actifs ?? 0) > 1 ? 's' : ''} actif${(compteurs.partenaires_actifs ?? 0) > 1 ? 's' : ''}`,
-              description: 'Partenariats actuellement actifs',
+              description: 'Partenaires au statut actif',
               tonalite: 'ok' as const,
             },
           ]}

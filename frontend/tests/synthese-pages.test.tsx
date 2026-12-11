@@ -317,7 +317,7 @@ describe('page Synthèse annuelle (globale)', () => {
     expect(texteKpi('Conventions actives')).toContain('7');
     expect(texteKpi('Conventions expirées')).toContain('1');
     expect(texteKpi('Cotutelles')).toContain('3');
-    expect(texteKpi('Projets actifs')).toContain('7');
+    expect(texteKpi('Projets en cours')).toContain('7');
 
     // Complétude consolidée : 3 éléments renseignés sur 6 attendus.
     expect(conteneur.textContent).toContain('50%');

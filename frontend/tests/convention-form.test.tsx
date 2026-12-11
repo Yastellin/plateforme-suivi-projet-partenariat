@@ -94,6 +94,26 @@ afterEach(async () => {
 })
 
 describe("formulaire de convention", () => {
+  it("répartit les informations et rattachements en deux colonnes sur grand écran avec les actions en bas", async () => {
+    await act(async () => {
+      racine.render(createElement(ConventionForm, { onSucces: vi.fn(), onAnnuler: vi.fn() }))
+    })
+    const formulaire = conteneur.querySelector("form")!
+    const grille = formulaire.firstElementChild!
+    expect(grille.classList.contains("grid-cols-1")).toBe(true)
+    expect(grille.classList.contains("lg:grid-cols-2")).toBe(true)
+    expect(grille.querySelector('[aria-labelledby="convention-informations"] #titre')).not.toBeNull()
+    expect(grille.querySelector('[aria-labelledby="convention-rattachements"]')).not.toBeNull()
+    expect(grille.textContent).not.toContain("Documents facultatifs")
+    const documents = formulaire.querySelector('[aria-labelledby="convention-documents"]')!
+    expect(documents.parentElement).toBe(formulaire)
+    expect(documents.classList.contains("w-full")).toBe(true)
+    expect(documents.previousElementSibling).toBe(grille)
+    expect(documents.nextElementSibling).toBe(formulaire.lastElementChild)
+    expect(grille.querySelector('button[type="submit"]')).toBeNull()
+    expect(formulaire.lastElementChild?.querySelector('button[type="submit"]')).not.toBeNull()
+  })
+
   it("laisse soumettre un formulaire invalide pour afficher les erreurs", async () => {
     await act(async () => {
       racine.render(

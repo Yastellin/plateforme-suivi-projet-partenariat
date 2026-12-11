@@ -18,7 +18,8 @@ export function BandeauEtat({ compteurs, chargement }: BandeauEtatProps) {
   const enAttente = compteurs.repartition_conventions?.EN_ATTENTE_SIGNATURE ?? 0;
   const actives = compteurs.conventions_actives ?? 0;
   const signees = (compteurs.repartition_conventions?.SIGNEE ?? 0) + (compteurs.repartition_conventions?.ACTIVE ?? 0);
-  const pourcentageSignees = actives > 0 ? Math.round((signees / actives) * 100) : 0;
+  const total = Object.values(compteurs.repartition_conventions ?? {}).reduce((somme, nombre) => somme + nombre, 0);
+  const pourcentageSignees = total > 0 ? Math.round((signees / total) * 100) : 0;
 
   const items = [
     {
@@ -30,13 +31,13 @@ export function BandeauEtat({ compteurs, chargement }: BandeauEtatProps) {
     {
       icone: Send,
       titre: `${enAttente} convention${enAttente > 1 ? 's' : ''} en attente`,
-      description: 'Soumises récemment par les établissements',
+      description: 'En attente de signature',
       tonalite: 'info' as const,
     },
     {
       icone: FileCheck2,
       titre: `${actives} convention${actives > 1 ? 's' : ''} actives`,
-      description: `Dont ${pourcentageSignees} % signées et en cours d'exécution`,
+      description: `${pourcentageSignees} % de l’ensemble des conventions sont signées ou actives`,
       tonalite: 'ok' as const,
     },
   ];

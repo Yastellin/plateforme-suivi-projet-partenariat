@@ -1,3 +1,4 @@
+import { useSynchronisation } from '@/hooks/useSynchronisation';
 // src/router.tsx
 
 import { lazy, Suspense, useState, useEffect } from "react"
@@ -196,6 +197,7 @@ function LayoutPublic() {
 }
 
 function LayoutInterne() {
+  useSynchronisation();
   const [drawerNotifs, setDrawerNotifs] = useState(false)
   const [paletteOuverte, setPaletteOuverte] = useState(false)
   const [menuMobileOuvert, setMenuMobileOuvert] = useState(false)
@@ -253,7 +255,7 @@ function LayoutInterne() {
             onOuvrirNotifications={() => setDrawerNotifs(true)}
             onOuvrirMenu={() => setMenuMobileOuvert(true)}
           />
-          <main className="flex-1 overflow-y-auto p-[22px_28px_44px]">
+          <main className="w-full min-w-0 flex-1 overflow-y-auto p-[22px_28px_44px]">
             <div className="mb-3">
               <Breadcrumbs />
             </div>

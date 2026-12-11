@@ -21,17 +21,13 @@ export function GraphiqueStatuts({ compteurs, chargement }: GraphiqueStatutsProp
   }
 
   const repartition = compteurs.repartition_conventions;
-  const signees = (repartition?.SIGNEE ?? 0) + (repartition?.ACTIVE ?? 0);
-  const enAttente = (repartition?.EN_ATTENTE_SIGNATURE ?? 0) + (repartition?.BROUILLON ?? 0) + (repartition?.SUSPENDUE ?? 0);
-  const expirees = repartition?.EXPIREE ?? 0;
-  // « En circuit » : tonalité disponible mais pas de statut API confirmé — compteur à 0.
-  const enCircuit = 0;
-
   const lignes: LigneRepartition[] = [
-    { cle: 'signees', libelle: 'Signées', valeur: Number(signees) || 0, ton: 'brand' },
-    { cle: 'attente', libelle: 'En attente', valeur: Number(enAttente) || 0, ton: 'warning' },
-    { cle: 'circuit', libelle: 'En circuit', valeur: Number(enCircuit) || 0, ton: 'circuit' },
-    { cle: 'expirees', libelle: 'Expirées', valeur: Number(expirees) || 0, ton: 'error' },
+    { cle: 'brouillon', libelle: 'Brouillons', valeur: repartition?.BROUILLON ?? 0, ton: 'circuit' },
+    { cle: 'attente', libelle: 'En attente de signature', valeur: repartition?.EN_ATTENTE_SIGNATURE ?? 0, ton: 'warning' },
+    { cle: 'signees', libelle: 'Signées', valeur: repartition?.SIGNEE ?? 0, ton: 'brand' },
+    { cle: 'actives', libelle: 'Actives', valeur: repartition?.ACTIVE ?? 0, ton: 'brand' },
+    { cle: 'suspendues', libelle: 'Suspendues', valeur: repartition?.SUSPENDUE ?? 0, ton: 'warning' },
+    { cle: 'expirees', libelle: 'Expirées', valeur: repartition?.EXPIREE ?? 0, ton: 'error' },
   ];
 
   return <RepartitionBars lignes={lignes} />;

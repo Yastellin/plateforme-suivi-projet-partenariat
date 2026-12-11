@@ -49,13 +49,13 @@ function normaliserNomEtablissement(nom: string): string {
 const DROITS: Record<RoleUtilisateur, string[]> = {
   PRESIDENCE: [
     "Consulter toutes les données",
-    "Créer, modifier, publier et archiver",
+    "Créer, modifier et archiver ses données ; gérer la publication",
     "Administrer les comptes et les logos",
     "Exporter les données",
   ],
   ETABLISSEMENT: [
     "Gérer les données créées par son établissement",
-    "Soumettre projets, partenaires et partenariats",
+    "Transmettre automatiquement projets, partenaires et partenariats",
     "Gérer ses contacts et son logo institutionnel",
   ],
   DECIDEUR: ["Consulter les données et statistiques", "Accès en lecture seule"],

@@ -92,6 +92,10 @@ export class HistoriqueService {
       }
       where.utilisateur_id = In(utilisateursIds);
     }
+    // L'audit établissement est conservé, mais n'alimente pas l'activité propre
+    // de la Présidence. Le décideur garde sa consultation transversale.
+    if (consultation?.role === Role.PRESIDENCE)
+      where.utilisateur_role = Role.PRESIDENCE;
     if (action) where.action = action;
     if (entite_type) where.entite_type = entite_type;
     if (entite_id) where.entite_id = entite_id;

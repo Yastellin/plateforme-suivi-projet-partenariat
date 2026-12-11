@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { useAuth } from '@/hooks/useAuth';
 import { CalendarRange } from 'lucide-react';
 import { useActiviteMensuelle, type PointActiviteMensuelle } from '../api/useActiviteMensuelle';
 
@@ -16,6 +17,7 @@ function formaterMois(mois: string): string {
 
 export function ActiviteMensuelle() {
   const { data, isLoading } = useActiviteMensuelle();
+  const { utilisateur } = useAuth();
 
   if (isLoading) {
     return <Skeleton className="h-[260px] w-full" />;
@@ -63,7 +65,7 @@ export function ActiviteMensuelle() {
           />
           <Legend wrapperStyle={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text-secondary)' }} />
           <Bar dataKey="conventions_signees" name="Conventions signées" fill={COULEUR_CONVENTIONS} radius={[3, 3, 0, 0]} />
-          <Bar dataKey="projets_soumis" name="Projets soumis" fill={COULEUR_PROJETS} radius={[3, 3, 0, 0]} />
+          <Bar dataKey="projets_soumis" name={utilisateur?.role === "PRESIDENCE" ? "Projets créés" : "Projets transmis"} fill={COULEUR_PROJETS} radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

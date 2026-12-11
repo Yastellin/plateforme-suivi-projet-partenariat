@@ -7,7 +7,7 @@ type ProjetModifiable = Pick<
 
 /**
  * La Présidence ne modifie que ses propres projets. Un établissement conserve
- * la main sur ses brouillons jusqu'à leur soumission.
+ * la main sur ses données après leur transmission automatique.
  */
 export function peutModifierProjet(
   projet: ProjetModifiable,
@@ -20,12 +20,7 @@ export function peutModifierProjet(
   }
 
   if (role === 'ETABLISSEMENT') {
-    return (
-      projet.cree_par_role === 'ETABLISSEMENT' &&
-      projet.statut === 'BROUILLON' &&
-      !projet.soumis_le &&
-      !projet.publie_le
-    );
+    return projet.cree_par_role === 'ETABLISSEMENT';
   }
 
   return false;

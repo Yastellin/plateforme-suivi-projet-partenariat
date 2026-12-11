@@ -31,7 +31,7 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
     control,
     handleSubmit,
     reset,
-    formState: { errors, isValid },
+    formState: { errors, isValid, isDirty },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(schemaContact),
     mode: "onChange",
@@ -45,13 +45,14 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
   })
 
   useEffect(() => {
+    if (isDirty) return;
     reset({
       nom: contact?.nom ?? "",
       fonction: contact?.fonction ?? "",
       email: contact?.email ?? "",
       telephone: contact?.telephone ?? "",
     })
-  }, [contact, reset])
+  }, [contact, reset, isDirty])
 
   const onSubmit = (valeurs: ContactFormValues) => {
     const reinitialiserApresSucces = () => {

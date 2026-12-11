@@ -27,8 +27,8 @@ export function CompteursGlobaux({ compteurs, chargement }: CompteursGlobauxProp
 
   const base = utilisateur ? cheminTableauDeBord(utilisateur.role) : '';
 
-  const partenairesActifs = compteurs.partenaires_actifs ?? compteurs.partenaires ?? 0;
-  const projetsEnCours = compteurs.projets_en_cours ?? compteurs.projets ?? 0;
+  const partenairesActifs = compteurs.partenaires_actifs ?? 0;
+  const projetsEnCours = compteurs.projets_en_cours ?? 0;
   const signees =
     (compteurs as { conventions_signees?: number }).conventions_signees ??
     (compteurs.repartition_conventions?.SIGNEE ?? 0) + (compteurs.repartition_conventions?.ACTIVE ?? 0);
@@ -42,14 +42,14 @@ export function CompteursGlobaux({ compteurs, chargement }: CompteursGlobauxProp
         valeur={partenairesActifs}
         icone={<Users className="h-[18px] w-[18px]" />}
         theme="emerald"
-        lien={{ libelle: 'Voir la liste', chemin: `${base}/partenaires-partenariats/partenaires` }}
+        lien={{ libelle: 'Voir la liste', chemin: `${base}/partenaires-partenariats/partenaires?statut=ACTIF` }}
       />
       <CarteIndicateur
         titre="Projets en cours"
         valeur={projetsEnCours}
         icone={<FolderKanban className="h-[18px] w-[18px]" />}
         theme="blue"
-        lien={{ libelle: 'Voir les projets', chemin: `${base}/projets` }}
+        lien={{ libelle: 'Voir les projets', chemin: `${base}/projets?statut=EN_COURS` }}
       />
       <CarteIndicateur
         titre="Conventions signées"

@@ -32,23 +32,8 @@ const STATUTS = [
   { value: "TERMINE", label: "Termine" },
 ]
 
-export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
-  const creation = useCreateProjet()
-  const modification = useUpdateProjet(projet?.id ?? "")
-  const enCours = creation.isPending || modification.isPending
-
-  const {
-    register,
-    control,
-    handleSubmit,
-    watch,
-    trigger,
-    formState: { errors, isValid },
-  } = useForm<ProjetFormValues>({
-    resolver: zodResolver(creerSchemaProjet({ exigerDateDebutFuture: !projet })) as any,
-    mode: "onChange",
-    reValidateMode: "onChange",
-    defaultValues: {
+function valeursFormulaire(projet?: Projet): ProjetFormValues {
+  return {
       nom: projet?.nom ?? "",
       intitule_officiel: projet?.intitule_officiel ?? "",
       type: projet?.type ?? "",
@@ -63,8 +48,32 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
       bailleurs_ids: projet?.bailleurs?.map((b) => b.bailleur_id) ?? [],
       beneficiaires_ids: projet?.beneficiaires?.map((b) => b.beneficiaire_id) ?? [],
       sites_ids: projet?.sites?.map((s) => s.site_id) ?? [],
-    },
+    };
+}
+
+export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
+  const creation = useCreateProjet()
+  const modification = useUpdateProjet(projet?.id ?? "")
+  const enCours = creation.isPending || modification.isPending
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    trigger,
+    reset,
+    formState: { errors, isValid, isDirty },
+  } = useForm<ProjetFormValues>({
+    resolver: zodResolver(creerSchemaProjet({ exigerDateDebutFuture: !projet })) as any,
+    mode: "onChange",
+    reValidateMode: "onChange",
+    defaultValues: valeursFormulaire(projet),
   })
+
+  useEffect(() => {
+    if (projet && !isDirty) reset(valeursFormulaire(projet));
+  }, [projet, isDirty, reset]);
 
   const dateDebut = watch("date_debut")
   const dateFin = watch("date_fin_prevue")

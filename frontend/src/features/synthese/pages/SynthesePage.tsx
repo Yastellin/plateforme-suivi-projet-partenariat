@@ -149,13 +149,14 @@ export function SynthesePage() {
         actions={<SyntheseAnneeSelecteur annee={annee} onAnneeChange={setAnnee} />}
       />
 
-      <SyntheseCompteurs compteurs={totaux.compteurs} enChargement={isLoading} />
+      <p className="mb-3 text-xs text-[var(--color-text-secondary)]">Compteurs globaux distincts, données transversales incluses, hors archives. Une convention partagée compte une seule fois. L’année sélectionnée concerne les éléments narratifs.</p>
+      <SyntheseCompteurs compteurs={data?.compteurs ?? totaux.compteurs} enChargement={isLoading} />
 
       <div className="mb-[22px] grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel>
           <PanelHeader
             titre="Comparatif par établissement"
-            sousTitre="Partenaires, conventions actives et projets actifs"
+            sousTitre="Partenaires, conventions actives et projets en cours"
           />
           <PanelBody>
             <SyntheseComparatif lignes={lignes} enChargement={isLoading} />

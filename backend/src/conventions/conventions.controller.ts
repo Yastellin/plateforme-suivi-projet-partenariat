@@ -42,8 +42,14 @@ export class ConventionsController {
   @Roles(Role.PRESIDENCE, Role.DECIDEUR)
   @ApiOperation({ summary: 'Lister les conventions' })
   @ApiResponse({ status: 200 })
-  findAll(@Query() query: QueryConventionDto) {
-    return this.conventionsService.findAll(query);
+  findAll(
+    @Query() query: QueryConventionDto,
+    @CurrentUser() user: { role: Role },
+  ) {
+    return this.conventionsService.findAll(
+      query,
+      user.role === Role.PRESIDENCE,
+    );
   }
 
   @Get(':id')
@@ -72,7 +78,9 @@ export class ConventionsController {
   @Post(':id/renouveler')
   @HttpCode(200)
   @Roles(Role.PRESIDENCE)
-  @ApiOperation({ summary: 'Renouveler une convention pour un an (Presidence uniquement)' })
+  @ApiOperation({
+    summary: 'Renouveler une convention pour un an (Presidence uniquement)',
+  })
   @ApiResponse({ status: 200, type: ConventionResponseDto })
   renouveler(
     @CurrentUser() user: any,

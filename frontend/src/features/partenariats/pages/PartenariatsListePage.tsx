@@ -2,12 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Archive, ArrowUpDown, Handshake, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Archive, Handshake, Pencil, Plus, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { usePartenariats } from "../api/usePartenariats";
 import { useArchiverPartenariat } from "../api/useArchiverPartenariat";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
-import { useSoumettreEnMassePartenariats } from "../api/useSoumettreEnMassePartenariats";
+
 import { useEtablissements } from "@/features/etablissements/api/useEtablissements";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelBody } from "@/components/shared/Panel";
@@ -16,7 +16,7 @@ import { TablePagination } from "@/components/shared/TablePagination";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { LogoMedia } from "@/components/shared/ImageMedia";
-import { ActionsSoumissionMasse } from "@/components/shared/ActionsSoumissionMasse";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -51,7 +51,7 @@ function transmission(partenariat: Partenariat): { libelle: string; classe: stri
   }
   if (partenariat.soumis_le) {
     return {
-      libelle: "Soumis",
+      libelle: "Transmis automatiquement",
       classe: "bg-[var(--status-attente-bg)] text-[var(--status-attente-fg)]",
     };
   }
@@ -62,7 +62,7 @@ function transmission(partenariat: Partenariat): { libelle: string; classe: stri
     };
   }
   return {
-    libelle: "Non soumis",
+    libelle: "Consultable par la Présidence",
     classe: "bg-[var(--status-brouillon-bg)] text-[var(--status-brouillon-fg)]",
   };
 }
@@ -75,11 +75,10 @@ export function PartenariatsListePage() {
   const [statut, setStatut] = useState("");
   const [domaine, setDomaine] = useState("");
   const [etablissementId, setEtablissementId] = useState("");
-  const [modeSelection, setModeSelection] = useState(false);
-  const [selection, setSelection] = useState<Set<string>>(new Set());
+
   const [aArchiver, setAArchiver] = useState<Partenariat | null>(null);
   const archiver = useArchiverPartenariat();
-  const soumission = useSoumettreEnMassePartenariats();
+
   const { data, isLoading } = usePartenariats({
     page,
     limit: LIMITE_PAR_PAGE,
@@ -103,21 +102,11 @@ export function PartenariatsListePage() {
   const cheminCreation = `${cheminBase}/partenaires-partenariats/partenariats/nouveau`;
   // Même règle que la fiche détail : Présidence, ou brouillon créé par l'établissement
   const peutModifierLigne = (partenariat: Partenariat) =>
-    permissions.estPresidence ||
+    (permissions.estPresidence && partenariat.cree_par_role === "PRESIDENCE") ||
     (role === "ETABLISSEMENT" &&
-      partenariat.cree_par_role === "ETABLISSEMENT" &&
-      partenariat.statut === "BROUILLON");
+      partenariat.cree_par_role === "ETABLISSEMENT");
   const partenariats = filtrerListeGenerale(data?.data ?? [], role);
-  const soumissibles = partenariats.filter(
-    (item) =>
-      item.cree_par_role === "ETABLISSEMENT" &&
-      item.statut === "BROUILLON" &&
-      !item.soumis_le &&
-      !item.publie_le,
-  );
-  const tousSoumissiblesSelectionnes =
-    soumissibles.length > 0 &&
-    soumissibles.every((partenariat) => selection.has(partenariat.id));
+
   const filtresActifs = Boolean(recherche || statut || domaine || etablissementId);
 
   function reinitialiserFiltres() {
@@ -128,51 +117,13 @@ export function PartenariatsListePage() {
     setPage(1);
   }
 
-  function basculer(id: string) {
-    setSelection((courante) => {
-      const suivante = new Set(courante);
-      if (suivante.has(id)) suivante.delete(id);
-      else suivante.add(id);
-      return suivante;
-    });
-  }
-
-  function basculerTout() {
-    setSelection((courante) => {
-      const suivante = new Set(courante);
-      if (soumissibles.every((partenariat) => suivante.has(partenariat.id))) {
-        soumissibles.forEach((partenariat) => suivante.delete(partenariat.id));
-      } else {
-        soumissibles.forEach((partenariat) => suivante.add(partenariat.id));
-      }
-      return suivante;
-    });
-  }
-
-  async function soumettreSelection() {
-    try {
-      const resultat = await soumission.mutateAsync([...selection]);
-      setSelection(new Set());
-      setModeSelection(false);
-      toast.success(
-        `${resultat.reussis.length} partenariat${resultat.reussis.length > 1 ? "s" : ""} soumis`,
-      );
-      if (resultat.echecs.length)
-        toast.warning(`${resultat.echecs.length} partenariat(s) non soumis`);
-    } catch (erreur) {
-      toast.error(
-        erreur instanceof Error ? erreur.message : "La soumission a échoué.",
-      );
-    }
-  }
-
   return (
     <div>
       <PageHeader
         titre="Partenariats"
         description={
           role === "PRESIDENCE"
-            ? "Partenariats créés et gérés par la Présidence. Les partenariats des établissements restent dans leurs fiches dédiées."
+            ? "Partenariats créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées."
             : "Partenariats accessibles dans votre périmètre."
         }
         actions={
@@ -185,20 +136,7 @@ export function PartenariatsListePage() {
                 <Plus className="h-3.5 w-3.5" /> Nouveau partenariat
               </Link>
             ) : null}
-            {permissions.peutSoumettre &&
-            (soumissibles.length > 0 || selection.size > 0) ? (
-              <ActionsSoumissionMasse
-                actif={modeSelection}
-                nombreSelectionne={selection.size}
-                enCours={soumission.isPending}
-                onActiver={() => setModeSelection(true)}
-                onAnnuler={() => {
-                  setModeSelection(false);
-                  setSelection(new Set());
-                }}
-                onSoumettre={() => void soumettreSelection()}
-              />
-            ) : null}
+
           </>
         }
       />
@@ -281,16 +219,7 @@ export function PartenariatsListePage() {
               <table className="w-full min-w-[980px] border-collapse text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-[var(--color-border)] bg-[var(--color-page-bg)] text-[12.5px] font-semibold text-[var(--color-text-secondary)]">
-                    {modeSelection ? (
-                      <th className="w-10 px-5 py-3">
-                        <input
-                          type="checkbox"
-                          checked={tousSoumissiblesSelectionnes}
-                          onChange={basculerTout}
-                          aria-label="Sélectionner tous les partenariats non soumis"
-                        />
-                      </th>
-                    ) : null}
+
                     <Th>Intitulé</Th>
                     <Th>Domaine</Th>
                     <Th>Période</Th>
@@ -308,25 +237,9 @@ export function PartenariatsListePage() {
                   {partenariats.map((partenariat) => {
                     const info = LIBELLES_STATUT_PARTENARIAT[partenariat.statut];
                     const trans = transmission(partenariat);
-                    const peutSelectionner =
-                      partenariat.cree_par_role === "ETABLISSEMENT" &&
-                      partenariat.statut === "BROUILLON" &&
-                      !partenariat.soumis_le &&
-                      !partenariat.publie_le;
+
                     return (
                       <tr key={partenariat.id} className="transition-colors hover:bg-[var(--color-page-bg)]">
-                        {modeSelection ? (
-                          <td className="px-5 py-4">
-                            {peutSelectionner ? (
-                              <input
-                                type="checkbox"
-                                checked={selection.has(partenariat.id)}
-                                onChange={() => basculer(partenariat.id)}
-                                aria-label={`Sélectionner ${partenariat.intitule}`}
-                              />
-                            ) : null}
-                          </td>
-                        ) : null}
 
                         <td className="max-w-[320px] px-5 py-4">
                           <Link
@@ -474,7 +387,6 @@ function Th({ children }: { children: ReactNode }) {
     <th scope="col" className="whitespace-nowrap px-5 py-3 font-semibold">
       <span className="inline-flex items-center gap-1.5">
         {children}
-        <ArrowUpDown className="h-3 w-3 opacity-60" aria-hidden="true" />
       </span>
     </th>
   );

@@ -252,6 +252,15 @@ export class RenouvellementPartenaireService {
   }
 
   private evaluerProjet(p: Projet, utilisateur: UtilisateurRenouvellement) {
+    // Un partenaire Présidence peut être lié à des données établissement :
+    // contrôler aussi chaque élément, pas seulement le parent de la route.
+    if (
+      utilisateur.role === Role.PRESIDENCE &&
+      p.cree_par_role !== Role.PRESIDENCE
+    ) {
+      return { peut: false, raison: 'donnée appartenant à un établissement' };
+    }
+
     if (!STATUTS_PROJET_RENOUVELABLES.includes(p.statut)) {
       return { peut: false, raison: `statut « ${p.statut} » non renouvelable` };
     }
@@ -268,6 +277,15 @@ export class RenouvellementPartenaireService {
     p: Partenariat,
     utilisateur: UtilisateurRenouvellement,
   ) {
+    // Un partenaire Présidence peut être lié à des données établissement :
+    // contrôler aussi chaque élément, pas seulement le parent de la route.
+    if (
+      utilisateur.role === Role.PRESIDENCE &&
+      p.cree_par_role !== Role.PRESIDENCE
+    ) {
+      return { peut: false, raison: 'donnée appartenant à un établissement' };
+    }
+
     if (!STATUTS_PARTENARIAT_RENOUVELABLES.includes(p.statut)) {
       return { peut: false, raison: `statut « ${p.statut} » non renouvelable` };
     }

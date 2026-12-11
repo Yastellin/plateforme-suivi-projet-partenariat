@@ -7,7 +7,7 @@ export function ConventionCreatePage() {
   const navigate = useNavigate()
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="w-full min-w-0">
       <PageHeader
         titre="Nouvelle convention"
         description="Renseignez les informations et, si nécessaire, ajoutez un document."
