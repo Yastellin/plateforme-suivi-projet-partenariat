@@ -108,7 +108,7 @@ export function EtablissementDetailPage() {
   const afficher = (section: Exclude<Onglet, "all">) => onglet === "all" || onglet === section;
 
   return (
-    <div className="mx-auto w-full max-w-6xl">
+    <div className="w-full min-w-0">
       {/* En-tête : logo et identité, posé directement sur la page */}
       <header className="mt-6 flex flex-wrap items-center gap-5">
         <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-black/5 bg-white shadow-sm sm:h-20 sm:w-20 dark:border-white/10 dark:bg-white/10">
