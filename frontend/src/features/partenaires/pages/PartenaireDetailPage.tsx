@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Archive, Check, Globe, Pencil, Send } from "lucide-react";
+import { Archive, Check, Globe, Pencil, RefreshCw, Send } from "lucide-react";
 import { usePartenaire } from "../api/usePartenaire";
 import { useUpdatePartenaire } from "../api/useUpdatePartenaire";
 import { useArchiverPartenaire } from "../api/useArchiverPartenaire";
@@ -12,6 +12,7 @@ import { PartenaireInformations } from "../components/PartenaireInformations";
 import { PartenaireCoordonnees } from "../components/PartenaireCoordonnees";
 import { ContactsSection } from "../components/ContactsSection";
 import { SectionDocumentsEntite } from "@/features/documents/components/SectionDocumentsEntite";
+import { RenouvellementPartenaireDialog } from "../components/RenouvellementPartenaireDialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
@@ -32,6 +33,7 @@ export function PartenaireDetailPage() {
   const permissions = usePermissions();
   const [dialogueArchivageOuvert, setDialogueArchivageOuvert] = useState(false);
   const [editionEnCours, setEditionEnCours] = useState(false);
+  const [renouvellementOuvert, setRenouvellementOuvert] = useState(false);
   const [actionWorkflow, setActionWorkflow] = useState<
     "soumettre" | "rendre-visible" | null
   >(null);
@@ -140,6 +142,15 @@ export function PartenaireDetailPage() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
+            {(permissions.estPresidence || permissions.estEtablissement) && !editionEnCours ? (
+              <button
+                type="button"
+                onClick={() => setRenouvellementOuvert(true)}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-text-primary)]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Renouveler
+              </button>
+            ) : null}
             {peutModifierPartenaire && !editionEnCours ? (
               <button
                 type="button"
@@ -265,6 +276,10 @@ export function PartenaireDetailPage() {
             <SectionDocumentsEntite partenaireId={partenaire.id} peutModifier />
           </PanelBody>
         </Panel>
+      ) : null}
+
+      {renouvellementOuvert ? (
+        <RenouvellementPartenaireDialog partenaireId={partenaire.id} onFermer={() => setRenouvellementOuvert(false)} />
       ) : null}
 
       {actionWorkflow ? (

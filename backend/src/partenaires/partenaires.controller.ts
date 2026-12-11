@@ -25,6 +25,8 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { PartenairesService } from './partenaires.service';
+import { RenouvellementPartenaireService } from './renouvellement/renouvellement-partenaire.service';
+import { RenouvelerPartenaireDto } from './renouvellement/dto/renouveler-partenaire.dto';
 import { CreatePartenaireDto } from './dto/create-partenaire.dto';
 import { UpdatePartenaireDto } from './dto/update-partenaire.dto';
 import { QueryPartenaireDto } from './dto/query-partenaire.dto';
@@ -42,7 +44,10 @@ import { determinerPerimetreListe } from '../common/utils/perimetre-liste';
 @Controller('partenaires')
 @UseGuards(OwnEtablissementGuard)
 export class PartenairesController {
-  constructor(private partenairesService: PartenairesService) {}
+  constructor(
+    private partenairesService: PartenairesService,
+    private renouvellementService: RenouvellementPartenaireService,
+  ) {}
 
   @Post()
   @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT)
@@ -90,9 +95,7 @@ export class PartenairesController {
       );
     }
     if (user.role === Role.ETABLISSEMENT && !user.etablissement_id) {
-      throw new BadRequestException(
-        'Aucun établissement associé à ce compte.',
-      );
+      throw new BadRequestException('Aucun établissement associé à ce compte.');
     }
     return this.partenairesService.verifierNom(
       nom,
@@ -132,6 +135,43 @@ export class PartenairesController {
     const etablissementId =
       user.role === Role.ETABLISSEMENT ? user.etablissement_id : undefined;
     return this.partenairesService.findOne(id, etablissementId);
+  }
+
+  @Get(':id/renouvellement')
+  @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT)
+  @ApiOperation({
+    summary:
+      'Lister les projets et partenariats du partenaire proposés au renouvellement',
+  })
+  listerRenouvellement(
+    @CurrentUser() user: any,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.renouvellementService.lister(id, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      etablissement_id: user.etablissement_id,
+    });
+  }
+
+  @Post(':id/renouvellement')
+  @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT)
+  @ApiOperation({
+    summary:
+      'Renouveler les projets et partenariats sélectionnés, avec leurs modifications',
+  })
+  renouvelerPartenaire(
+    @CurrentUser() user: any,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RenouvelerPartenaireDto,
+  ) {
+    return this.renouvellementService.renouveler(id, dto, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      etablissement_id: user.etablissement_id,
+    });
   }
 
   @Patch(':id')
@@ -255,13 +295,16 @@ export class PartenairesController {
   @Roles(Role.PRESIDENCE, Role.ETABLISSEMENT)
   @ApiOperation({ summary: 'Retirer le logo d’un partenaire' })
   @ApiResponse({ status: 200, type: PartenaireResponseDto })
-  retirerLogo(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
+  retirerLogo(
+    @CurrentUser() user: any,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
     const etablissementId =
       user.role === Role.ETABLISSEMENT ? user.etablissement_id : undefined;
-    return this.partenairesService.retirerLogo(
-      id,
-      etablissementId,
-      { id: user.id, email: user.email, role: user.role },
-    );
+    return this.partenairesService.retirerLogo(id, etablissementId, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
   }
 }
