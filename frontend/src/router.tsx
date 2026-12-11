@@ -253,7 +253,7 @@ function LayoutInterne() {
             onOuvrirNotifications={() => setDrawerNotifs(true)}
             onOuvrirMenu={() => setMenuMobileOuvert(true)}
           />
-          <main className="flex-1 overflow-y-auto p-[22px_28px_44px]">
+          <main className="w-full min-w-0 flex-1 overflow-y-auto p-[22px_28px_44px]">
             <div className="mb-3">
               <Breadcrumbs />
             </div>

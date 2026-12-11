@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Archive, Handshake, Pencil, Plus } from "lucide-react";
+import { Archive, Handshake, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { usePartenaires } from "../api/usePartenaires";
 import { useSoumettreEnMassePartenaires } from "../api/useSoumettreEnMassePartenaires";
@@ -113,14 +113,6 @@ export function PartenairesListePage() {
         }
         actions={
           <>
-            {permissions.peutCreer ? (
-              <Link
-                to={`${cheminBase}/partenaires-partenariats/partenaires/nouveau`}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-deep)]"
-              >
-                <Plus className="h-3.5 w-3.5" /> Nouveau partenaire
-              </Link>
-            ) : null}
             {permissions.peutSoumettre &&
             (soumissibles.length > 0 || selection.size > 0) ? (
               <ActionsSoumissionMasse

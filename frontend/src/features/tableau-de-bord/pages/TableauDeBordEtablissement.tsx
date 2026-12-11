@@ -85,13 +85,6 @@ export function TableauDeBordEtablissement() {
         actions={
           <div className="flex gap-2">
             <Link
-              to="/etablissement/partenaires-partenariats/partenaires/nouveau"
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Nouveau partenaire
-            </Link>
-            <Link
               to="/etablissement/partenaires-partenariats/partenariats/nouveau"
               className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
             >

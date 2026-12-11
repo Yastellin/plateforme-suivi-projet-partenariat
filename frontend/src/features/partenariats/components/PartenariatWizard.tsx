@@ -167,18 +167,6 @@ export function PartenariatWizard() {
     setLibelles((precedents) => ({ ...precedents, ...libellesAjoutes }));
   }
 
-  function continuerVersCreationPartenaire(nomPartenaire: string) {
-    const brouillon: BrouillonPartenariatSession = {
-      formulaire: { ...valeurs, etablissements_ids: [] },
-      libelles,
-      etape: 0,
-      version: 2,
-      nomPartenaire,
-    };
-    window.sessionStorage.setItem(CLE_BROUILLON_PARTENARIAT_SESSION, JSON.stringify(brouillon));
-    navigate(`${cheminBase}/partenaires-partenariats/partenaires/nouveau?retour=wizard-partenariat`);
-  }
-
   async function allerEtapeSuivante() {
     const valide = await trigger(etape.champs);
     if (valide) {
@@ -211,20 +199,20 @@ export function PartenariatWizard() {
   }
 
   return (
-    <section className="max-w-[720px] overflow-hidden rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
+    <section className="flex w-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
       <GardeNavigation doitBloquer={() => isDirty && !termineRef.current} />
 
-      <div className="p-5 sm:p-6">
+      <div className="flex min-h-[440px] flex-1 flex-col p-5 sm:p-6">
         <WizardProgressBar etapes={etapes.map((valeur) => valeur.libelle)} etapeActive={index} />
 
-        <form onSubmit={(evenement) => evenement.preventDefault()} noValidate>
+        <form className="flex flex-1 flex-col" onSubmit={(evenement) => evenement.preventDefault()} noValidate>
           {etape.cle === 'partenaires' ? (
             <SelectionPartenaires
               selection={valeurs.partenaires_ids}
               libelles={libelles}
               onChange={mettreAJourSelection}
               erreur={errors.partenaires_ids?.message}
-              onCreerPartenaire={continuerVersCreationPartenaire}
+              autoriserCreation
             />
           ) : null}
 
@@ -234,7 +222,7 @@ export function PartenariatWizard() {
 
           {etape.cle === 'recapitulatif' ? <Recapitulatif valeurs={valeurs} libelles={libelles} /> : null}
 
-          <div className="mt-6 flex items-center justify-between gap-3">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
             <button
               type="button"
               onClick={() => setIndex((courant) => Math.max(courant - 1, 0))}
