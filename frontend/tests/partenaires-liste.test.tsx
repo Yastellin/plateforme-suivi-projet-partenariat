@@ -5,8 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PartenairesListePage } from '@/features/partenaires/pages/PartenairesListePage';
 
-const mocks = vi.hoisted(() => ({ filtres: vi.fn() }));
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ utilisateur: { role: 'ETABLISSEMENT' } }) }));
+const mocks = vi.hoisted(() => ({ filtres: vi.fn(), role: 'ETABLISSEMENT' }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ utilisateur: { role: mocks.role } }) }));
 vi.mock('@/hooks/usePermissions', () => ({ usePermissions: () => ({ peutCreer: true, estEtablissement: true }) }));
 vi.mock('@/features/partenaires/api/useArchiverPartenaire', () => ({ useArchiverPartenaire: () => ({ mutate: vi.fn(), isPending: false }) }));
 vi.mock('@/features/partenaires/api/usePartenaires', () => ({ usePartenaires: (filtres: unknown) => {
@@ -28,10 +28,11 @@ afterEach(async () => {
 });
 
 describe('liste des partenaires', () => {
-  it('conserve la création et rend le filtre de la carte actif visible et réinitialisable', async () => {
+  it.each(['PRESIDENCE', 'ETABLISSEMENT', 'DECIDEUR'])('masque la création et conserve le filtre actif réinitialisable pour %s', async (role) => {
+    mocks.role = role;
     await act(async () => racine.render(createElement(MemoryRouter, { initialEntries: ['/etablissement/partenaires?statut=ACTIF'] }, createElement(PartenairesListePage))));
-    expect(conteneur.querySelector('a')?.getAttribute('href')).toBe('/etablissement/partenaires-partenariats/partenaires/nouveau');
-    expect(conteneur.textContent).toContain('Nouveau partenaire');
+    expect(conteneur.querySelector('a[href$="/partenaires/nouveau"]')).toBeNull();
+    expect(conteneur.textContent).not.toContain('Nouveau partenaire');
     expect(conteneur.textContent).not.toContain('Soumettre');
     const boutons = Array.from(conteneur.querySelectorAll('button'));
     expect(boutons.find((b) => b.textContent === 'Actifs')?.getAttribute('aria-pressed')).toBe('true');

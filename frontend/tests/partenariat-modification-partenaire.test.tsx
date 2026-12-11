@@ -44,7 +44,7 @@ describe('création complète de partenaire pendant la modification du partenari
     const enregistrer = vi.fn();
     await act(async () => racine.render(createElement(PartenariatForm, { partenariat, estPresidence: role === 'PRESIDENCE', onSoumettre: enregistrer, onAnnuler: vi.fn(), enCours: false })));
     await saisir('textarea[name="objet"]', 'Objet modifié avant la création du partenaire');
-    await act(async () => Array.from(conteneur.querySelectorAll('button')).find((b) => b.textContent?.includes('Créer un partenaire'))!.click());
+    await act(async () => Array.from(conteneur.querySelectorAll('button')).find((b) => b.textContent?.includes('Nouveau partenaire'))!.click());
     expect(document.querySelector('[role="dialog"] input[name="adresse"]')).not.toBeNull();
     await saisir('[role="dialog"] input[name="nom"]', 'Nouveau partenaire');
     await saisir('[role="dialog"] input[name="type"]', 'Université');

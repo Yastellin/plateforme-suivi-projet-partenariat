@@ -52,10 +52,10 @@ export function SelectionPartenaires({ selection, libelles, onChange, erreur, au
           <button
             type="button"
             onClick={() => setCreationOuverte(true)}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-brand)] px-3.5 text-[13px] font-semibold text-[var(--color-brand)] transition-colors hover:bg-[var(--color-chrome-hover)]"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-brand)] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-deep)]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            Créer un partenaire
+            Nouveau partenaire
           </button>
         ) : null}
         erreur={erreur}

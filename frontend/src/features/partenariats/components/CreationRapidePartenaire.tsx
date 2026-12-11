@@ -55,7 +55,7 @@ export function CreationRapidePartenaire({ nomInitial, onFermer, onCreation }: C
         aria-busy={isPending}
       >
         <DialogHeader>
-          <DialogTitle>Créer un partenaire</DialogTitle>
+          <DialogTitle>Nouveau partenaire</DialogTitle>
           <DialogDescription>
             Renseignez la fiche complète du partenaire. Il sera automatiquement sélectionné après l’enregistrement.
           </DialogDescription>

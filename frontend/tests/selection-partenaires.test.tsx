@@ -90,9 +90,13 @@ describe('création rapide depuis l’étape Partenaires', () => {
   it('propose toujours la création et préremplit le nom avec la recherche', async () => {
     etat.data = [{ id: 'existant', nom: 'Partenaire existant', type: 'ONG', pays: 'Madagascar' }];
     await act(async () => racine.render(createElement(SelectionControlee)));
-    expect(conteneur.textContent).toContain('Créer un partenaire');
+    expect(conteneur.textContent).toContain('Nouveau partenaire');
+    const boutonCreation = Array.from(conteneur.querySelectorAll('button')).find((b) => b.textContent?.includes('Nouveau partenaire'))!;
+    expect(boutonCreation.classList.contains('bg-[var(--color-brand)]')).toBe(true);
+    expect(boutonCreation.classList.contains('text-white')).toBe(true);
+    expect(conteneur.textContent).not.toContain('Créer un partenaire');
     await saisir('input[type="search"]', 'Université test');
-    await cliquer('Créer un partenaire');
+    await cliquer('Nouveau partenaire');
     expect(document.querySelector<HTMLInputElement>('input[name="nom"]')?.value).toBe('Université test');
     await cliquer('Annuler');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -102,7 +106,7 @@ describe('création rapide depuis l’étape Partenaires', () => {
 
   it('crée via l’API, ferme la modale et coche le partenaire sans attendre le refetch', async () => {
     await act(async () => racine.render(createElement(SelectionControlee)));
-    await cliquer('Créer un partenaire');
+    await cliquer('Nouveau partenaire');
     await saisir('input[name="nom"]', 'Université test');
     await saisir('input[name="type"]', 'Université');
     await saisir('input[name="pays"]', 'Madagascar');
@@ -139,7 +143,7 @@ describe('création rapide depuis l’étape Partenaires', () => {
 
   it('valide les champs et conserve la saisie si la requête échoue', async () => {
     await act(async () => racine.render(createElement(SelectionControlee)));
-    await cliquer('Créer un partenaire');
+    await cliquer('Nouveau partenaire');
     await saisir('input[name="nom"]', '');
     await soumettre();
     expect(etat.creer).not.toHaveBeenCalled();
@@ -159,7 +163,7 @@ describe('création rapide depuis l’étape Partenaires', () => {
 
   it('affiche tous les champs du formulaire existant, dont le logo et les coordonnées multiples', async () => {
     await act(async () => racine.render(createElement(SelectionControlee)));
-    await cliquer('Créer un partenaire');
+    await cliquer('Nouveau partenaire');
     const dialogue = document.querySelector('[role="dialog"]')!;
     for (const nom of ['nom', 'type', 'pays', 'adresse', 'telephone', 'email', 'site_web', 'description', 'visibilite', 'est_strategique']) {
       expect(dialogue.querySelector(`[name="${nom}"]`)).not.toBeNull();
@@ -174,7 +178,7 @@ describe('création rapide depuis l’étape Partenaires', () => {
   it('respecte les droits de visibilité du formulaire existant', async () => {
     etat.role = 'ETABLISSEMENT';
     await act(async () => racine.render(createElement(SelectionControlee)));
-    await cliquer('Créer un partenaire');
+    await cliquer('Nouveau partenaire');
     expect(document.querySelector('[name="visibilite"]')).toBeNull();
     expect(document.querySelector('[name="est_strategique"]')).not.toBeNull();
   });
@@ -182,7 +186,7 @@ describe('création rapide depuis l’étape Partenaires', () => {
   it('conserve le blocage des doublons du formulaire existant', async () => {
     etat.doublons = [{ id: 'autre', nom: 'Université test', raisons_doublon: ['nom identique'] }];
     await act(async () => racine.render(createElement(SelectionControlee)));
-    await cliquer('Créer un partenaire');
+    await cliquer('Nouveau partenaire');
     await saisir('input[name="nom"]', 'Université test');
     await saisir('input[name="type"]', 'Université');
     await saisir('input[name="pays"]', 'Madagascar');
@@ -196,7 +200,7 @@ describe('création rapide depuis l’étape Partenaires', () => {
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
     const soumettreWizard = vi.fn((evenement: { preventDefault: () => void }) => evenement.preventDefault());
     await act(async () => racine.render(createElement('form', { onSubmit: soumettreWizard }, createElement(SelectionControlee))));
-    await cliquer('Créer un partenaire');
+    await cliquer('Nouveau partenaire');
     await saisir('input[name="nom"]', 'Université test');
     await saisir('input[name="type"]', 'Université');
     await saisir('input[name="pays"]', 'Madagascar');
@@ -220,6 +224,6 @@ describe('création rapide depuis l’étape Partenaires', () => {
     await act(async () => racine.render(createElement(SelectionPartenaires, {
       selection: [], libelles: {}, onChange: vi.fn(),
     })));
-    expect(conteneur.textContent).not.toContain('Créer un partenaire');
+    expect(conteneur.textContent).not.toContain('Nouveau partenaire');
   });
 });
