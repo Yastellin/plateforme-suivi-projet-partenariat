@@ -1,5 +1,6 @@
 // src/features/partenariats/pages/PartenariatsListePage.tsx
 
+import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Archive, Handshake, Pencil, Plus, RotateCcw } from "lucide-react";
@@ -239,7 +240,12 @@ export function PartenariatsListePage() {
                     const trans = transmission(partenariat);
 
                     return (
-                      <tr key={partenariat.id} className="transition-colors hover:bg-[var(--color-page-bg)]">
+                      <LigneTableauCliquable
+                        key={partenariat.id}
+                        vers={`${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}`}
+                        libelle={`Voir ${partenariat.intitule}`}
+                        className="transition-colors hover:bg-[var(--color-page-bg)]"
+                      >
 
                         <td className="max-w-[320px] px-5 py-4">
                           <Link
@@ -319,7 +325,7 @@ export function PartenariatsListePage() {
                           <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />
                         </td>
                         {permissions.peutModifier ? (
-                          <td className="whitespace-nowrap px-5 py-4 text-right">
+                          <td data-actions className="whitespace-nowrap px-5 py-4 text-right">
                             <div className="inline-flex items-center gap-1">
                             {peutModifierLigne(partenariat) ? (
                               <Link
@@ -345,7 +351,7 @@ export function PartenariatsListePage() {
                             </div>
                           </td>
                         ) : null}
-                      </tr>
+                      </LigneTableauCliquable>
                     );
                   })}
                 </tbody>

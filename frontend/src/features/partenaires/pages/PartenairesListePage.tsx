@@ -1,5 +1,6 @@
 // src/features/partenaires/pages/PartenairesListePage.tsx
 
+import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Archive, Handshake, Pencil } from "lucide-react";
@@ -141,8 +142,10 @@ export function PartenairesListePage() {
                 </thead>
                 <tbody>
                   {partenaires.map((partenaire) => (
-                    <tr
+                    <LigneTableauCliquable
                       key={partenaire.id}
+                        vers={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
+                        libelle={`Voir ${partenaire.nom}`}
                       className="hover:bg-[var(--color-page-bg)]"
                     >
 
@@ -189,7 +192,7 @@ export function PartenairesListePage() {
                           }
                         />
                       </td>
-                      <td className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
+                      <td data-actions className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
                         <div className="inline-flex items-center gap-1">
                           {peutModifierLigne(partenaire) ? (
                             <Link
@@ -214,7 +217,7 @@ export function PartenairesListePage() {
                           ) : null}
                         </div>
                       </td>
-                    </tr>
+                    </LigneTableauCliquable>
                   ))}
                 </tbody>
               </table>

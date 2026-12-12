@@ -124,7 +124,7 @@ export function PartenaireDetailPage() {
   const visibleSurVitrine = presenceVitrine && partenaire.statut === "ACTIF";
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <PageHeader
         titre={partenaire.nom}
         description={`${partenaire.type} — ${partenaire.pays}`}
@@ -204,8 +204,8 @@ export function PartenaireDetailPage() {
             : "privée"}
       </p>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel>
+      <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <Panel className="min-w-0 lg:col-span-2">
           <PanelHeader titre="Informations" sousTitre="Fiche du partenaire" />
           <PanelBody>
             {peutModifierPartenaire && editionEnCours ? (
@@ -222,7 +222,7 @@ export function PartenaireDetailPage() {
           </PanelBody>
         </Panel>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-1">
           <Panel>
             <PanelHeader titre="Identité visuelle" />
             <PanelBody>
