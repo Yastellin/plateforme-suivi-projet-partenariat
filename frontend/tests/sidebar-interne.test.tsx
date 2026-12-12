@@ -37,7 +37,7 @@ vi.mock('@/features/etablissements/api/useEtablissement', () => ({
 }));
 
 vi.mock('@/router', () => ({
-  cheminTableauDeBord: () => '/presidence',
+  cheminTableauDeBord: (role: string) => role === 'DECIDEUR' ? '/decideur' : role === 'ETABLISSEMENT' ? '/etablissement' : '/presidence',
 }));
 
 vi.mock('@/features/notifications/api/useNombreNotificationsNonLues', () => ({
@@ -175,5 +175,36 @@ describe('barre latérale interne', () => {
     const sources = Array.from(conteneur.querySelectorAll('aside img')).map((img) => img.getAttribute('src') ?? '');
     expect(sources.some((src) => src.includes('logo-decideur'))).toBe(true);
     expect(sources.some((src) => src.includes('logo-universite'))).toBe(true);
+  });
+});
+
+const fichesMetier = ['projets/projet-1', 'partenaires-partenariats/partenaires/partenaire-1', 'partenaires-partenariats/partenariats/partenariat-1'];
+describe.each(['PRESIDENCE', 'DECIDEUR'])('contexte du menu pour %s', (role) => {
+  it.each(fichesMetier)('garde uniquement Établissements actif depuis %s, puis revient au menu classique', async (fiche) => {
+    etat.utilisateur.role = role;
+    const base = role === 'PRESIDENCE' ? '/presidence' : '/decideur';
+    await act(async () => racine.render(createElement(MemoryRouter, {
+      initialEntries: [{ pathname: `${base}/${fiche}`, state: { fromEstablishment: { id: 'fds', name: 'FDS' } } }],
+    }, createElement(SidebarInterne))));
+    let actifs = conteneur.querySelectorAll('nav a[aria-current="page"]');
+    expect(actifs).toHaveLength(1);
+    expect(actifs[0].getAttribute('href')).toBe(`${base}/etablissements`);
+    const projets = conteneur.querySelector<HTMLAnchorElement>(`a[href="${base}/projets"]`)!;
+    await act(async () => projets.click());
+    actifs = conteneur.querySelectorAll('nav a[aria-current="page"]');
+    expect(actifs).toHaveLength(1);
+    expect(actifs[0].getAttribute('href')).toBe(`${base}/projets`);
+  });
+
+  it.each(fichesMetier)('conserve la rubrique URL sans contexte pour %s', async (fiche) => {
+    etat.utilisateur.role = role;
+    const base = role === 'PRESIDENCE' ? '/presidence' : '/decideur';
+    window.localStorage.setItem('uf_sidebar_reduit', 'true');
+    await act(async () => racine.render(createElement(MemoryRouter, {
+      initialEntries: [`${base}/${fiche}`],
+    }, createElement(SidebarInterne))));
+    const actifs = conteneur.querySelectorAll('nav a[aria-current="page"]');
+    expect(actifs).toHaveLength(1);
+    expect(actifs[0].getAttribute('href')).toBe(`${base}/${fiche.substring(0, fiche.lastIndexOf('/'))}`);
   });
 });

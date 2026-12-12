@@ -5,6 +5,7 @@ import { ChevronRight, Home } from 'lucide-react';
 import { useContext } from 'react';
 import { ContexteTitreBreadcrumb } from '@/contexts/TitreBreadcrumbContext';
 import { construireNavigation, type ItemNavigation } from './navigation-interne';
+import { provenanceEtablissement } from '@/lib/navigation-etablissement';
 import type { RoleUtilisateur } from '@/types/api';
 
 const LIBELLES_SEGMENTS: Record<string, string> = {
@@ -171,18 +172,8 @@ export function Breadcrumbs() {
     etapes = etapesFilles(segments, 1, titreContexte);
   }
 
-  // Le contexte est limité aux trois fiches métier : il ne doit pas modifier
-  // le fil des listes, des formulaires ou d'une autre page portant un ancien state.
-  const provenance = state?.fromEstablishment;
-  const estFicheDepuisEtablissement =
-    /^\/(presidence|decideur)\/(projets|partenaires-partenariats\/(partenaires|partenariats))\/[^/]+\/?$/.test(pathname) &&
-    segments.at(-1) !== 'nouveau';
-  if (
-    estFicheDepuisEtablissement &&
-    provenance &&
-    typeof provenance.id === 'string' && provenance.id.trim() &&
-    typeof provenance.name === 'string' && provenance.name.trim()
-  ) {
+  const provenance = provenanceEtablissement({ pathname, state });
+  if (provenance) {
     etapes = [
       { libelle: 'Établissements', chemin: `${prefixe}/etablissements`, navigable: true },
       {

@@ -33,6 +33,8 @@ import { peutModifierProjet } from "@/features/projets/lib/permissions-projet"
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
 
+import { estLectureSeulePourPresidence } from "@/lib/permissions-donnee"
+
 export function ProjetDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -103,7 +105,9 @@ export function ProjetDetailPage() {
 
   const info =
     LIBELLES_STATUT_PROJET[projet.statut] ?? LIBELLES_STATUT_PROJET.BROUILLON
-  const modificationAutorisee = peutModifierProjet(projet, utilisateur?.role)
+  const lectureSeule = estLectureSeulePourPresidence(projet, role)
+  const peutGererDocuments = permissions.peutTeleverser && !lectureSeule
+  const modificationAutorisee = !lectureSeule && peutModifierProjet(projet, role)
 
   return (
     <div className="w-full min-w-0">
@@ -123,7 +127,7 @@ export function ProjetDetailPage() {
               </Link>
             ) : null}
 
-            {peutPublier && !estPublie && permissions.estPresidence ? (
+            {!lectureSeule && peutPublier && !estPublie && permissions.estPresidence ? (
               <button
                 type="button"
                 onClick={() => setDialoguePublierOuvert(true)}
@@ -185,7 +189,7 @@ export function ProjetDetailPage() {
 
         {/* Une publication est toujours rattachée à un projet
             (relation un-avec-un) : création via la fiche projet. */}
-        {permissions.estPresidence ? (
+        {permissions.estPresidence && !lectureSeule ? (
           <Panel>
             <PanelHeader
               titre="Publication"
@@ -215,14 +219,14 @@ export function ProjetDetailPage() {
               </p>
             ) : (
               <>
-                {permissions.peutTeleverser ? (
+                {peutGererDocuments ? (
                   <div>
                     <h3 className="mb-1 text-sm font-semibold">Téléverser des documents</h3>
                     <p className="mb-3 text-sm text-[var(--color-text-secondary)]">Ajoutez plusieurs fichiers liés à ce projet.</p>
                     <DocumentDropzone projetId={projet.id} />
                   </div>
                 ) : null}
-                <ListeDocumentsEntite projetId={projet.id} peutModifier={permissions.peutTeleverser} peutSupprimer={permissions.peutTeleverser} />
+                <ListeDocumentsEntite projetId={projet.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} />
               </>
             )}
           </PanelBody>
@@ -242,7 +246,7 @@ export function ProjetDetailPage() {
         />
       ) : null}
 
-      {peutPublier && !estPublie && permissions.estPresidence ? (
+      {!lectureSeule && peutPublier && !estPublie && permissions.estPresidence ? (
         <ConfirmDialog
           ouvert={dialoguePublierOuvert}
           onFermer={() => setDialoguePublierOuvert(false)}

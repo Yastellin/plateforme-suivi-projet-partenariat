@@ -16,6 +16,7 @@ import { useCompte } from '@/features/comptes/api/useCompte';
 import { LogoMedia } from '@/components/shared/ImageMedia';
 import { construireNavigation } from '@/components/layout/navigation-interne';
 import { cheminTableauDeBord } from '@/router';
+import { provenanceEtablissement } from '@/lib/navigation-etablissement';
 import { cn } from '@/lib/utils';
 import { nomAffichageUtilisateur } from '@/lib/utilisateur-utils';
 import type { RoleUtilisateur } from '@/types/api';
@@ -96,7 +97,11 @@ export function SidebarInterne() {
   const nomCompte = nomAffichageUtilisateur(utilisateur.email);
   const sousLibelle = sousLibellePied(utilisateur.role, etablissementCompte?.nom ?? utilisateur.etablissement_nom);
 
+  const vientEtablissement = Boolean(provenanceEtablissement(location));
+
   function estActif(chemin: string): boolean {
+    // Conserver la rubrique d'origine sur les fiches ouvertes depuis un établissement.
+    if (vientEtablissement) return chemin === `${base}/etablissements`;
     if (chemin === base) {
       return location.pathname === base;
     }

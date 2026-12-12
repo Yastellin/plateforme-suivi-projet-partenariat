@@ -30,6 +30,8 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite";
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone";
 
+import { estLectureSeulePourPresidence } from "@/lib/permissions-donnee";
+
 export function PartenariatDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -109,10 +111,12 @@ export function PartenariatDetailPage() {
   }
 
   const info = LIBELLES_STATUT_PARTENARIAT[partenariat.statut];
+  const lectureSeule = estLectureSeulePourPresidence(partenariat, role);
+  const peutGererDocuments = estPresidence && !lectureSeule;
   const peutModifier =
-    (estPresidence && partenariat.cree_par_role === "PRESIDENCE") ||
-    (role === "ETABLISSEMENT" &&
-      partenariat.cree_par_role === "ETABLISSEMENT");
+    !lectureSeule &&
+    ((estPresidence && partenariat.cree_par_role === "PRESIDENCE") ||
+      (role === "ETABLISSEMENT" && partenariat.cree_par_role === "ETABLISSEMENT"));
 
   return (
     <div>
@@ -122,7 +126,7 @@ export function PartenariatDetailPage() {
         badge={<StatusBadge libelle={info.libelle} tonalite={info.tonalite} />}
         actions={
           <div className="flex gap-2">
-            {estPresidence &&
+            {estPresidence && !lectureSeule &&
             (partenariat.soumis_le ||
               partenariat.cree_par_role === "PRESIDENCE") &&
             !partenariat.publie_le ? (
@@ -207,8 +211,8 @@ export function PartenariatDetailPage() {
             sousTitre="Pièces rattachées à ce partenariat"
           />
           <PanelBody>
-            <ListeDocumentsEntite partenariatId={partenariat.id} peutSupprimer={estPresidence} />
-            {estPresidence ? (
+            <ListeDocumentsEntite partenariatId={partenariat.id} peutSupprimer={peutGererDocuments} />
+            {peutGererDocuments ? (
               <div className="mt-5 border-t border-[var(--color-border)] pt-5">
                 <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
                   Ajouter des documents
@@ -220,7 +224,7 @@ export function PartenariatDetailPage() {
         </Panel>
       ) : null}
 
-      {dialogueVitrineOuvert ? (
+      {!lectureSeule && dialogueVitrineOuvert ? (
         <ConfirmDialog
           ouvert
           onFermer={() => setDialogueVitrineOuvert(false)}
@@ -240,7 +244,7 @@ export function PartenariatDetailPage() {
         />
       ) : null}
 
-      {estPresidence ? (
+      {estPresidence && peutModifier ? (
         <DestructiveConfirmDialog
           ouvert={dialogueArchivageOuvert}
           onFermer={() => setDialogueArchivageOuvert(false)}
