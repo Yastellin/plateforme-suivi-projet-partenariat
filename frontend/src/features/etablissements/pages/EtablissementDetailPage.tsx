@@ -88,6 +88,14 @@ export function EtablissementDetailPage() {
   const statistiques = comparatif?.find((item) => item.etablissement_id === id);
   const cheminBase = permissions.estDecideur ? "/decideur" : "/presidence";
 
+  // Contexte de provenance partagé par les lignes et leurs liens explicites.
+  const contexteNavigation = {
+    fromEstablishment: {
+      id: etablissement.id,
+      name: etablissement.sigle || etablissement.nom,
+    },
+  };
+
   const nbProjets = projets.data?.meta.total ?? 0;
   const nbPartenariats = partenariats.data?.meta.total ?? 0;
   const nbPartenaires = partenaires.data?.meta.total ?? 0;
@@ -227,12 +235,14 @@ export function EtablissementDetailPage() {
                 <LigneTableauCliquable
                   key={projet.id}
                   vers={`${cheminBase}/projets/${projet.id}`}
+                  state={contexteNavigation}
                   libelle={`Voir ${projet.nom}`}
                   className="border-t border-black/5 dark:border-white/10"
                 >
                   <td className="px-5 py-3">
                     <Link
                       to={`${cheminBase}/projets/${projet.id}`}
+                      state={contexteNavigation}
                       className="font-semibold text-[var(--color-brand)] hover:underline"
                     >
                       {projet.nom}
@@ -272,12 +282,14 @@ export function EtablissementDetailPage() {
                 <LigneTableauCliquable
                   key={partenariat.id}
                   vers={`${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}`}
+                  state={contexteNavigation}
                   libelle={`Voir ${partenariat.intitule}`}
                   className="border-t border-black/5 dark:border-white/10"
                 >
                   <td className="px-5 py-3">
                     <Link
                       to={`${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}`}
+                      state={contexteNavigation}
                       className="font-semibold text-[var(--color-brand)] hover:underline"
                     >
                       {nomsPartenaires || partenariat.intitule}
@@ -316,12 +328,14 @@ export function EtablissementDetailPage() {
               <LigneTableauCliquable
                 key={partenaire.id}
                 vers={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
+                state={contexteNavigation}
                 libelle={`Voir ${partenaire.nom}`}
                 className="border-t border-black/5 dark:border-white/10"
               >
                 <td className="px-5 py-3">
                   <Link
                     to={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
+                    state={contexteNavigation}
                     className="font-semibold text-[var(--color-brand)] hover:underline"
                   >
                     {partenaire.nom}

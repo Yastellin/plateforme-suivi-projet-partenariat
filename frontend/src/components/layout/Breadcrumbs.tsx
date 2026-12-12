@@ -120,7 +120,7 @@ function entreeMenuCourante(
 }
 
 export function Breadcrumbs() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const ctx = useContext(ContexteTitreBreadcrumb);
   const titreContexte = ctx?.titre ?? null;
 
@@ -169,6 +169,29 @@ export function Breadcrumbs() {
     ];
   } else {
     etapes = etapesFilles(segments, 1, titreContexte);
+  }
+
+  // Le contexte est limité aux trois fiches métier : il ne doit pas modifier
+  // le fil des listes, des formulaires ou d'une autre page portant un ancien state.
+  const provenance = state?.fromEstablishment;
+  const estFicheDepuisEtablissement =
+    /^\/(presidence|decideur)\/(projets|partenaires-partenariats\/(partenaires|partenariats))\/[^/]+\/?$/.test(pathname) &&
+    segments.at(-1) !== 'nouveau';
+  if (
+    estFicheDepuisEtablissement &&
+    provenance &&
+    typeof provenance.id === 'string' && provenance.id.trim() &&
+    typeof provenance.name === 'string' && provenance.name.trim()
+  ) {
+    etapes = [
+      { libelle: 'Établissements', chemin: `${prefixe}/etablissements`, navigable: true },
+      {
+        libelle: provenance.name,
+        chemin: `${prefixe}/etablissements/${encodeURIComponent(provenance.id)}`,
+        navigable: true,
+      },
+      { libelle: titreContexte || 'Détail', chemin: pathname, navigable: false },
+    ];
   }
 
   // Étape « Tableau de bord » systématique entre l'icône et le reste du fil

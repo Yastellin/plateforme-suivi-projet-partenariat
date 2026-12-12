@@ -38,7 +38,10 @@ vi.mock('@/features/partenariats/api/usePartenariats', () => ({ usePartenariats:
 let conteneur: HTMLDivElement;
 let racine: Root;
 let cle = 0;
-function Position() { return createElement('output', null, useLocation().pathname); }
+function Position() {
+  const location = useLocation();
+  return createElement('output', { 'data-state': JSON.stringify(location.state) }, location.pathname);
+}
 const position = () => conteneur.querySelector('output')?.textContent;
 const clic = async (element: Element) => act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
 async function afficher(Page: ComponentType) {
@@ -91,6 +94,10 @@ describe.each(['PRESIDENCE', 'DECIDEUR'] as const)('navigation établissements p
       const cellule = section(titre).querySelectorAll('tbody td')[index];
       await clic(cellule.firstElementChild ?? cellule);
       expect(position()).toBe(`${base}/${chemin}`);
+      if (!chemin.startsWith('etablissements/')) {
+        expect(JSON.parse(conteneur.querySelector('output')!.getAttribute('data-state')!))
+          .toEqual({ fromEstablishment: { id: 'etablissement-1', name: 'FDS' } });
+      }
     }
   });
 
@@ -104,6 +111,10 @@ describe.each(['PRESIDENCE', 'DECIDEUR'] as const)('navigation établissements p
       expect(ligne.getAttribute('tabindex')).toBe('0');
       await act(async () => ligne.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
       expect(position()).toBe(`${base}/${chemin}`);
+      if (!chemin.startsWith('etablissements/')) {
+        expect(JSON.parse(conteneur.querySelector('output')!.getAttribute('data-state')!))
+          .toEqual({ fromEstablishment: { id: 'etablissement-1', name: 'FDS' } });
+      }
     }
   });
 });

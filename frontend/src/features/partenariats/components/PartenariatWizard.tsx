@@ -1,7 +1,7 @@
 // src/features/partenariats/components/PartenariatWizard.tsx
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useForm, type FieldPath } from 'react-hook-form';
+import { useForm, type FieldPath, type DefaultValues } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -73,6 +73,18 @@ function Recapitulatif({
   );
 }
 
+function valeursInitialesPartenariat(): DefaultValues<PartenariatFormValues> {
+  return {
+    intitule: '',
+    objet: '',
+    domaine: undefined,
+    date_debut: '',
+    date_fin: '',
+    partenaires_ids: [],
+    etablissements_ids: [],
+  };
+}
+
 export function PartenariatWizard() {
   const navigate = useNavigate();
   const { utilisateur } = useAuth();
@@ -98,15 +110,7 @@ export function PartenariatWizard() {
     resolver: zodResolver(creerSchemaPartenariat(false, { exigerDateDebutFuture: true })),
     mode: 'onChange',
     reValidateMode: 'onChange',
-    defaultValues: {
-      intitule: '',
-      objet: '',
-      domaine: undefined,
-      date_debut: '',
-      date_fin: '',
-      partenaires_ids: [],
-      etablissements_ids: [],
-    },
+    defaultValues: valeursInitialesPartenariat(),
   });
 
   const valeurs = watch();
@@ -192,9 +196,16 @@ export function PartenariatWizard() {
     });
   }
 
-  function annulerCreation() {
+  function handleCancel() {
+    // Nettoyer avant de quitter, y compris les sélections/libellés et le
+    // brouillon de retour de création partenaire. Les deux wizards abandonnent
+    // explicitement leur brouillon plutôt que de le restaurer à la réouverture.
     termineRef.current = true;
     effacerBrouillon();
+    window.sessionStorage.removeItem(CLE_BROUILLON_PARTENARIAT_SESSION);
+    reset(valeursInitialesPartenariat());
+    setIndex(0);
+    setLibelles({});
     navigate(`${cheminBase}/partenaires-partenariats/partenariats`);
   }
 
@@ -257,7 +268,7 @@ export function PartenariatWizard() {
               )}
               <button
                 type="button"
-                onClick={annulerCreation}
+                onClick={handleCancel}
                 disabled={isPending}
                 className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
