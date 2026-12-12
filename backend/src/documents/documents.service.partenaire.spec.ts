@@ -2,6 +2,11 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 import { DocumentsService } from './documents.service';
 import { TypeDocument } from '../common/enums/type-document.enum';
 
+const acteur = {
+  id: 'presidence-1',
+  email: 'presidence@test.mg',
+  role: 'PRESIDENCE',
+};
 /** Simule les critères TypeORM utilisés par le service (valeur, IsNull, Not). */
 function correspond(d: any, where: any): boolean {
   return Object.entries(where).every(([cle, valeur]: [string, any]) => {
@@ -53,7 +58,11 @@ describe('DocumentsService (documents de partenaire)', () => {
         return Promise.resolve(enregistre);
       }),
     };
-    partenaireRepo = { findOne: jest.fn().mockResolvedValue({ id: 'part-1' }) };
+    partenaireRepo = {
+      findOne: jest
+        .fn()
+        .mockResolvedValue({ id: 'part-1', cree_par_role: 'PRESIDENCE' }),
+    };
     depot = {
       enregistrer: jest
         .fn()
@@ -74,10 +83,14 @@ describe('DocumentsService (documents de partenaire)', () => {
   });
 
   it('rattache le document au partenaire sans autre parent', async () => {
-    const resultat = await service.upload(fichier, {
-      type: TypeDocument.CONVENTION,
-      partenaire_id: 'part-1',
-    });
+    const resultat = await service.upload(
+      fichier,
+      {
+        type: TypeDocument.CONVENTION,
+        partenaire_id: 'part-1',
+      },
+      acteur,
+    );
 
     expect(partenaireRepo.findOne).toHaveBeenCalledWith({
       where: { id: 'part-1', archive: false },
@@ -102,24 +115,36 @@ describe('DocumentsService (documents de partenaire)', () => {
     partenaireRepo.findOne.mockResolvedValue(null);
 
     await expect(
-      service.upload(fichier, {
-        type: TypeDocument.AUTRE,
-        partenaire_id: 'absent',
-      } as any),
+      service.upload(
+        fichier,
+        {
+          type: TypeDocument.AUTRE,
+          partenaire_id: 'absent',
+        } as any,
+        acteur,
+      ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(documentRepo.save).not.toHaveBeenCalled();
   });
 
   it('remplace un document du partenaire par une nouvelle version', async () => {
-    await service.upload(fichier, {
-      type: TypeDocument.AUTRE,
-      partenaire_id: 'part-1',
-    });
-    await service.upload(fichier, {
-      type: TypeDocument.AUTRE,
-      partenaire_id: 'part-1',
-      nom_fichier: 'charte.pdf',
-    });
+    await service.upload(
+      fichier,
+      {
+        type: TypeDocument.AUTRE,
+        partenaire_id: 'part-1',
+      },
+      acteur,
+    );
+    await service.upload(
+      fichier,
+      {
+        type: TypeDocument.AUTRE,
+        partenaire_id: 'part-1',
+        nom_fichier: 'charte.pdf',
+      },
+      acteur,
+    );
 
     const versions = documents.map((d) => ({
       version: d.version,
@@ -132,14 +157,22 @@ describe('DocumentsService (documents de partenaire)', () => {
   });
 
   it('modifie le nom d un document de partenaire sans toucher au fichier', async () => {
-    const cree = await service.upload(fichier, {
-      type: TypeDocument.AUTRE,
-      partenaire_id: 'part-1',
-    });
+    const cree = await service.upload(
+      fichier,
+      {
+        type: TypeDocument.AUTRE,
+        partenaire_id: 'part-1',
+      },
+      acteur,
+    );
 
-    const modifie = await service.modifierMetadonnees(cree.id, {
-      nom_fichier: 'charte-2026.pdf',
-    });
+    const modifie = await service.modifierMetadonnees(
+      cree.id,
+      {
+        nom_fichier: 'charte-2026.pdf',
+      },
+      acteur,
+    );
 
     expect(modifie.nom_fichier).toBe('charte-2026.pdf');
     expect(modifie.partenaire_id).toBe('part-1');
@@ -149,19 +182,31 @@ describe('DocumentsService (documents de partenaire)', () => {
   });
 
   it('refuse un nom déjà utilisé par un autre document actif du même rattachement', async () => {
-    await service.upload(fichier, {
-      type: TypeDocument.AUTRE,
-      partenaire_id: 'part-1',
-      nom_fichier: 'a.pdf',
-    });
-    const b = await service.upload(fichier, {
-      type: TypeDocument.AUTRE,
-      partenaire_id: 'part-1',
-      nom_fichier: 'b.pdf',
-    });
+    await service.upload(
+      fichier,
+      {
+        type: TypeDocument.AUTRE,
+        partenaire_id: 'part-1',
+        nom_fichier: 'a.pdf',
+      },
+      acteur,
+    );
+    const b = await service.upload(
+      fichier,
+      {
+        type: TypeDocument.AUTRE,
+        partenaire_id: 'part-1',
+        nom_fichier: 'b.pdf',
+      },
+      acteur,
+    );
 
     await expect(
-      service.modifierMetadonnees(b.id, { nom_fichier: 'a.pdf' } as any),
+      service.modifierMetadonnees(
+        b.id,
+        { nom_fichier: 'a.pdf' } as any,
+        acteur,
+      ),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 });

@@ -1,6 +1,12 @@
 import { DocumentsService } from './documents.service';
 import { TypeDocument } from '../common/enums/type-document.enum';
 
+const acteur = {
+  id: 'presidence-1',
+  email: 'presidence@test.mg',
+  role: 'PRESIDENCE',
+};
+
 describe('DocumentsService', () => {
   const documents: any[] = [];
   const documentRepo = {
@@ -56,7 +62,9 @@ describe('DocumentsService', () => {
     }),
   };
   const projetRepo = {
-    findOne: jest.fn().mockResolvedValue({ id: 'projet-1' }),
+    findOne: jest
+      .fn()
+      .mockResolvedValue({ id: 'projet-1', cree_par_role: 'PRESIDENCE' }),
   };
   const depot = {
     enregistrer: jest.fn().mockResolvedValue('/fichiers/document'),
@@ -81,10 +89,14 @@ describe('DocumentsService', () => {
   });
 
   async function ajouter(nomFichier: string) {
-    return service.upload({ originalname: nomFichier } as Express.Multer.File, {
-      type: TypeDocument.AUTRE,
-      projet_id: 'projet-1',
-    });
+    return service.upload(
+      { originalname: nomFichier } as Express.Multer.File,
+      {
+        type: TypeDocument.AUTRE,
+        projet_id: 'projet-1',
+      },
+      acteur,
+    );
   }
 
   it('conserve plusieurs documents de même type quand leurs noms diffèrent', async () => {
