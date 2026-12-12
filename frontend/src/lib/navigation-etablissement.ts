@@ -1,4 +1,5 @@
 import type { Location } from 'react-router-dom';
+import { typeFicheDepuisChemin } from '@/lib/type-fiche';
 
 interface ProvenanceEtablissement {
   id: string;
@@ -12,10 +13,10 @@ export function provenanceEtablissement(
   location: Pick<Location, 'pathname' | 'state'>,
 ): ProvenanceEtablissement | null {
   const provenance = location.state?.fromEstablishment;
-  const segments = location.pathname.split('/').filter(Boolean);
+  const prefixe = location.pathname.split('/')[1];
   const estFiche =
-    /^\/(presidence|decideur)\/(projets|partenaires-partenariats\/(partenaires|partenariats))\/[^/]+\/?$/.test(location.pathname) &&
-    segments.at(-1) !== 'nouveau';
+    (prefixe === 'presidence' || prefixe === 'decideur') &&
+    typeFicheDepuisChemin(location.pathname) !== null;
   if (
     estFiche && provenance &&
     typeof provenance.id === 'string' && provenance.id.trim() &&

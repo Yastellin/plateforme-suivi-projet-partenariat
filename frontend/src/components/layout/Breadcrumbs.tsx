@@ -5,6 +5,7 @@ import { ChevronRight, Home } from 'lucide-react';
 import { useContext } from 'react';
 import { ContexteTitreBreadcrumb } from '@/contexts/TitreBreadcrumbContext';
 import { construireNavigation, type ItemNavigation } from './navigation-interne';
+import { typeFicheDepuisChemin } from '@/lib/type-fiche';
 import { provenanceEtablissement } from '@/lib/navigation-etablissement';
 import type { RoleUtilisateur } from '@/types/api';
 
@@ -183,6 +184,17 @@ export function Breadcrumbs() {
       },
       { libelle: titreContexte || 'Détail', chemin: pathname, navigable: false },
     ];
+  }
+
+  // Le dernier maillon des fiches décrit leur type, avec ou sans provenance.
+  // Les listes, formulaires et autres pages conservent leur libellé habituel.
+  const typeFiche = typeFicheDepuisChemin(pathname);
+  if (typeFiche && etapes.length > 0) {
+    etapes[etapes.length - 1] = {
+      ...etapes[etapes.length - 1],
+      libelle: typeFiche,
+      navigable: false,
+    };
   }
 
   // Étape « Tableau de bord » systématique entre l'icône et le reste du fil
