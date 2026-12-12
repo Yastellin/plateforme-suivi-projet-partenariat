@@ -31,7 +31,7 @@ interface Props {
   partenaireId?: string;
   /** Modification des métadonnées et nouvelle version : réservées à la Présidence. */
   peutModifier?: boolean;
-  /** Suppression définitive : activée uniquement sur les trois fiches concernées. */
+  /** Suppression définitive : activée explicitement sur les fiches concernées. */
   peutSupprimer?: boolean;
 }
 

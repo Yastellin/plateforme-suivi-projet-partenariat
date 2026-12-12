@@ -31,6 +31,7 @@ describe('Suppression définitive des documents (e2e)', () => {
       ['Projet', 'projet_id'],
       ['Partenariat', 'partenariat_id'],
       ['Convention', 'convention_id'],
+      ['Partenaire', 'partenaire_id'],
     ]) {
       const [parent] = await ctx.dataSource.query(
         `SELECT id FROM "${table}" WHERE archive = false LIMIT 1`,
@@ -57,7 +58,7 @@ describe('Suppression définitive des documents (e2e)', () => {
     return donnees<any>(reponse.body);
   }
 
-  it.each(['projet_id', 'partenariat_id', 'convention_id'])(
+  it.each(['projet_id', 'partenariat_id', 'convention_id', 'partenaire_id'])(
     'supprime le document %s et son fichier sans toucher aux autres documents ni versions',
     async (cle) => {
       const ancienneVersion = await ajouter(cle, 'version-suppression.pdf');
@@ -129,23 +130,26 @@ describe('Suppression définitive des documents (e2e)', () => {
     },
   );
 
-  it('refuse les comptes non autorisés et les requêtes non authentifiées sans toucher au document', async () => {
-    const document = await ajouter('projet_id', 'droits.pdf');
-    for (const utilisateur of [etablissement, decideur]) {
+  it.each(['projet_id', 'partenaire_id'])(
+    'refuse les comptes non autorisés et les requêtes non authentifiées sans toucher au document %s',
+    async (cle) => {
+      const document = await ajouter(cle, 'droits.pdf');
+      for (const utilisateur of [etablissement, decideur]) {
+        await request(serveur())
+          .delete(`/api/documents/${document.id}/definitif`)
+          .set(...enteteBearer(utilisateur))
+          .expect(403);
+      }
       await request(serveur())
         .delete(`/api/documents/${document.id}/definitif`)
-        .set(...enteteBearer(utilisateur))
-        .expect(403);
-    }
-    await request(serveur())
-      .delete(`/api/documents/${document.id}/definitif`)
-      .expect(401);
-    expect(existsSync(chemin(document.url_fichier))).toBe(true);
-    await request(serveur())
-      .get(`/api/documents/${document.id}`)
-      .set(...enteteBearer(presidence))
-      .expect(200);
-  });
+        .expect(401);
+      expect(existsSync(chemin(document.url_fichier))).toBe(true);
+      await request(serveur())
+        .get(`/api/documents/${document.id}`)
+        .set(...enteteBearer(presidence))
+        .expect(200);
+    },
+  );
 
   it('annule la suppression en base et son audit si le stockage échoue, puis permet de réessayer', async () => {
     const document = await ajouter('projet_id', 'echec-stockage.pdf');

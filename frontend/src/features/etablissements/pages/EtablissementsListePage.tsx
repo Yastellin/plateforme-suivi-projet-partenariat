@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Building2, Eye, FolderKanban, Handshake, Network } from "lucide-react";
 
+import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { LogoMedia } from "@/components/shared/ImageMedia";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -144,7 +145,7 @@ export function EtablissementsListePage() {
                   {affichePartenaires ? <Th>Partenaires</Th> : null}
                   {afficheTotalPartenariats ? <Th>Partenariats</Th> : null}
                   <Th>Statut</Th>
-                  <th className="w-16 px-6 py-4" aria-hidden="true" />
+                  <th scope="col" className="w-16 px-6 py-4"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
@@ -201,7 +202,7 @@ function LigneEtablissement({
   const actif = (statistiques?.projets_actifs ?? 0) > 0;
 
   return (
-    <tr className="transition-colors hover:bg-[var(--color-page-bg)]">
+    <LigneTableauCliquable vers={lien} libelle={`Voir ${etablissement.nom}`}>
       <td className="px-6 py-4">
         <Link to={lien} className="flex min-w-0 items-center gap-3">
           <span className="grid h-9 w-9 flex-shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--color-active-zone)] text-xs font-bold text-[var(--color-brand)]">
@@ -234,7 +235,7 @@ function LigneEtablissement({
           {actif ? "Actif" : "Inactif"}
         </span>
       </td>
-      <td className="px-6 py-4 text-right">
+      <td data-actions className="px-6 py-4 text-right">
         <Link
           to={lien}
           aria-label={`Ouvrir ${etablissement.nom}`}
@@ -243,6 +244,6 @@ function LigneEtablissement({
           <Eye className="h-4 w-4" />
         </Link>
       </td>
-    </tr>
+    </LigneTableauCliquable>
   );
 }

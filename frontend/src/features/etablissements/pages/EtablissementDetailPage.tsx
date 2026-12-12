@@ -12,6 +12,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { TablePagination } from "@/components/shared/TablePagination";
 import type { PageServeur } from "@/types/api";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -223,7 +224,12 @@ export function EtablissementDetailPage() {
             lignes={(projets.data?.data ?? []).map((projet) => {
               const statut = obtenirInfoStatut(projet.statut);
               return (
-                <tr key={projet.id} className="border-t border-black/5 dark:border-white/10">
+                <LigneTableauCliquable
+                  key={projet.id}
+                  vers={`${cheminBase}/projets/${projet.id}`}
+                  libelle={`Voir ${projet.nom}`}
+                  className="border-t border-black/5 dark:border-white/10"
+                >
                   <td className="px-5 py-3">
                     <Link
                       to={`${cheminBase}/projets/${projet.id}`}
@@ -242,7 +248,7 @@ export function EtablissementDetailPage() {
                   <td className="whitespace-nowrap px-5 py-3 tabular-nums">
                     {projet.date_fin_prevue ? formaterDate(projet.date_fin_prevue) : "—"}
                   </td>
-                </tr>
+                </LigneTableauCliquable>
               );
             })}
           />
@@ -263,7 +269,12 @@ export function EtablissementDetailPage() {
               const statut = obtenirInfoStatut(partenariat.statut);
               const nomsPartenaires = partenariat.partenaires.map((partenaire) => partenaire.nom).join(", ");
               return (
-                <tr key={partenariat.id} className="border-t border-black/5 dark:border-white/10">
+                <LigneTableauCliquable
+                  key={partenariat.id}
+                  vers={`${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}`}
+                  libelle={`Voir ${partenariat.intitule}`}
+                  className="border-t border-black/5 dark:border-white/10"
+                >
                   <td className="px-5 py-3">
                     <Link
                       to={`${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}`}
@@ -284,7 +295,7 @@ export function EtablissementDetailPage() {
                     {" → "}
                     {partenariat.date_fin ? formaterDate(partenariat.date_fin) : "—"}
                   </td>
-                </tr>
+                </LigneTableauCliquable>
               );
             })}
           />
@@ -302,7 +313,12 @@ export function EtablissementDetailPage() {
             colonnes={["Nom", "Type", "Pays"]}
             messageVide="Aucun partenaire pour le moment."
             lignes={(partenaires.data?.data ?? []).map((partenaire) => (
-              <tr key={partenaire.id} className="border-t border-black/5 dark:border-white/10">
+              <LigneTableauCliquable
+                key={partenaire.id}
+                vers={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
+                libelle={`Voir ${partenaire.nom}`}
+                className="border-t border-black/5 dark:border-white/10"
+              >
                 <td className="px-5 py-3">
                   <Link
                     to={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
@@ -313,7 +329,7 @@ export function EtablissementDetailPage() {
                 </td>
                 <td className="whitespace-nowrap px-5 py-3">{partenaire.type}</td>
                 <td className="whitespace-nowrap px-5 py-3">{partenaire.pays}</td>
-              </tr>
+              </LigneTableauCliquable>
             ))}
           />
         ) : null}

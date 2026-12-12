@@ -21,7 +21,7 @@ vi.mock('@/features/partenaires/api/useArchiverPartenaire', () => ({ useArchiver
 vi.mock('@/features/soumissions/api/useActionWorkflow', () => ({ useActionWorkflow: () => ({ mutate: vi.fn() }) }));
 vi.mock('@/components/shared/LogoUploader', () => ({ LogoUploader: ({ lectureSeule }: { lectureSeule: boolean }) => createElement('div', { 'data-logo-lecture-seule': String(lectureSeule) }, 'Logo') }));
 vi.mock('@/features/partenaires/components/ContactsSection', () => ({ ContactsSection: ({ peutGerer }: { peutGerer: boolean }) => createElement('section', { 'data-contacts-modifiables': String(peutGerer) }, createElement('h3', null, 'Contacts')) }));
-vi.mock('@/features/documents/components/SectionDocumentsEntite', () => ({ SectionDocumentsEntite: () => createElement('div', null, 'Liste documentaire') }));
+vi.mock('@/features/documents/components/SectionDocumentsEntite', () => ({ SectionDocumentsEntite: ({ peutSupprimer }: { peutSupprimer: boolean }) => createElement('div', { 'data-documents-suppression': String(peutSupprimer) }, 'Liste documentaire') }));
 vi.mock('@/features/partenaires/components/PartenaireForm', () => ({ PartenaireForm: () => createElement('form', { 'aria-label': 'Modifier le partenaire' }) }));
 
 ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -56,7 +56,10 @@ describe('fiche partenaire : grille responsive équilibrée', () => {
     const modifiable = role === 'PRESIDENCE';
     expect(conteneur.querySelector('[data-logo-lecture-seule]')?.getAttribute('data-logo-lecture-seule')).toBe(String(!modifiable));
     expect(conteneur.querySelector('[data-contacts-modifiables]')?.getAttribute('data-contacts-modifiables')).toBe(String(modifiable));
-    if (modifiable) expect(carte('Documents').parentElement).not.toBe(grille);
+    if (modifiable) {
+      expect(carte('Documents').parentElement).not.toBe(grille);
+      expect(conteneur.querySelector('[data-documents-suppression]')?.getAttribute('data-documents-suppression')).toBe('true');
+    }
   });
 
   it('conserve la grille et la largeur du formulaire pendant l’édition', async () => {

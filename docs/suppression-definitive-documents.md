@@ -2,14 +2,14 @@
 
 ## Interface et droits
 
-Les fiches Projet, Partenariat et Convention activent la corbeille dans `ListeDocumentsEntite`. Elle est réservée à la Présidence, à côté du téléchargement, sur les documents actifs uniquement. Le décideur conserve le téléchargement en lecture seule et l'établissement ne reçoit aucun droit documentaire supplémentaire.
+Les fiches Projet, Partenariat, Convention et Partenaire activent la corbeille dans `ListeDocumentsEntite`. Elle est réservée à la Présidence, à côté du téléchargement, sur les documents actifs uniquement. Le décideur conserve le téléchargement en lecture seule et l'établissement ne reçoit aucun droit documentaire supplémentaire.
 
 Une confirmation affiche le nom du fichier et avertit du caractère irréversible. Annuler ne lance aucune requête. Pendant l'opération, les actions de confirmation sont désactivées ; les doubles clics sont également bloqués. Un échec conserve le document et permet une nouvelle tentative ; un succès ferme la modale, affiche un toast et retire la ligne du cache TanStack Query. Les listes sont ensuite revalidées auprès du serveur ; aucun second état local divergent n'est maintenu.
 
 ## API et portée
 
 - Nouvelle route authentifiée : `DELETE /api/documents/:id/definitif`, réservée au rôle `PRESIDENCE`.
-- Supprime la ligne Document **et son fichier physique** pour un document actif rattaché à un projet, partenariat ou convention non archivé.
+- Supprime la ligne Document **et son fichier physique** pour un document actif rattaché à un projet, partenariat, convention ou partenaire non archivé.
 - Seule la version sélectionnée est supprimée. Les anciennes versions déjà archivées, les fichiers d'autres documents et l'historique restent conservés. Une ancienne version n'est pas réactivée automatiquement.
 - Le document supprimé ne peut plus être téléchargé ni restauré depuis les archives. Une nouvelle requête de suppression du même ID répond 404.
 - Une référence de fichier partagée avec une autre ligne Document bloque la suppression (409), pour ne pas endommager l'autre document.
@@ -30,6 +30,6 @@ Reconstruire/redémarrer backend et frontend ensemble. Aucune migration de sché
 
 ## Couverture
 
-- Frontend : trois types de rattachement, confirmation/annulation, suppression serveur, mise à jour de liste et caches, erreurs, doubles clics, dernier document, droits en lecture seule et usages non activés.
-- E2E : suppression physique et en base pour les trois entités, droits, impossibilité de téléchargement/restauration, conservation des autres versions, audit, rollback après panne de stockage ou d'audit, maintien de l'archivage historique.
+- Frontend : quatre types de rattachement, confirmation/annulation, suppression serveur, mise à jour de liste et caches, erreurs, doubles clics, dernier document, droits en lecture seule et usages non activés.
+- E2E : suppression physique et en base pour les quatre entités, droits, impossibilité de téléchargement/restauration, conservation des autres versions, audit, rollback après panne de stockage ou d'audit, maintien de l'archivage historique.
 - Unitaire stockage : confinement des chemins, suppression dans uploads et fichier déjà absent.

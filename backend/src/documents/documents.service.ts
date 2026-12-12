@@ -270,10 +270,15 @@ export class DocumentsService {
       const parent = this.extraireParent(document);
       if (
         !parent ||
-        !['projet_id', 'partenariat_id', 'convention_id'].includes(parent.cle)
+        ![
+          'projet_id',
+          'partenariat_id',
+          'convention_id',
+          'partenaire_id',
+        ].includes(parent.cle)
       ) {
         throw new BadRequestException(
-          'Suppression disponible pour les documents des projets, partenariats et conventions uniquement',
+          'Suppression disponible pour les documents des projets, partenariats, conventions et partenaires uniquement',
         );
       }
       await this.verifierParent(parent, manager);

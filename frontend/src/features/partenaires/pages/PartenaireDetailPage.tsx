@@ -256,7 +256,7 @@ export function PartenaireDetailPage() {
         <Panel className="mt-6">
           <PanelHeader titre="Documents" sousTitre="Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version." />
           <PanelBody>
-            <SectionDocumentsEntite partenaireId={partenaire.id} peutModifier />
+            <SectionDocumentsEntite partenaireId={partenaire.id} peutModifier peutSupprimer={permissions.peutTeleverser} />
           </PanelBody>
         </Panel>
       ) : null}

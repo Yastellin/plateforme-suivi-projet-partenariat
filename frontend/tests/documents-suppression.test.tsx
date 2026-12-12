@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SectionDocumentsEntite } from '@/features/documents/components/SectionDocumentsEntite';
 import { ListeDocumentsEntite } from '@/features/documents/components/ListeDocumentsEntite';
 import type { DocumentFichier, RoleUtilisateur } from '@/types/api';
 
@@ -29,10 +30,13 @@ const cliquer = async (element: HTMLButtonElement) => act(async () => {
   element.click();
   await new Promise((resolve) => setTimeout(resolve, 0));
 });
-const attendre = async (verification: () => void) => vi.waitFor(async () => { await act(async () => {}); verification(); });
-async function afficher(cible = 'projetId', peutSupprimer = true) {
+const attendre = async (verification: () => void) => vi.waitFor(async () => {
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)); });
+  verification();
+});
+async function afficher(cible = 'projetId', peutSupprimer = true, viaSection = false) {
   await act(async () => racine.render(createElement(QueryClientProvider, { client },
-    createElement(ListeDocumentsEntite, { [cible]: 'entite-1', peutSupprimer }))));
+    createElement(viaSection ? SectionDocumentsEntite : ListeDocumentsEntite, { [cible]: 'entite-1', peutSupprimer }))));
   await attendre(() => expect(conteneur.textContent).toContain('export_tout.pdf'));
 }
 beforeEach(() => {
@@ -56,7 +60,7 @@ afterEach(async () => {
 });
 
 describe('suppression définitive depuis la liste documentaire partagée', () => {
-  it.each(['projetId', 'partenariatId', 'conventionId'])('%s confirme, supprime côté serveur et retire uniquement la ligne concernée', async (cible) => {
+  it.each(['projetId', 'partenariatId', 'conventionId', 'partenaireId'])('%s confirme, supprime côté serveur et retire uniquement la ligne concernée', async (cible) => {
     await afficher(cible);
     const telechargement = conteneur.querySelector('[aria-label="Télécharger export_tout.pdf"]');
     expect(corbeille().nextElementSibling).toBe(telechargement);
@@ -76,6 +80,17 @@ describe('suppression définitive depuis la liste documentaire partagée', () =>
     expect(conteneur.textContent).not.toContain('export_tout.pdf');
     expect(conteneur.textContent).toContain('PROG-RESEAU.pdf');
     expect(etat.succes).toHaveBeenCalledWith('Document supprimé avec succès');
+  });
+
+  it('transmet la suppression à la liste depuis la section documentaire du partenaire', async () => {
+    await afficher('partenaireId', true, true);
+    await cliquer(corbeille());
+    expect(etat.supprimer).not.toHaveBeenCalled();
+    await cliquer(bouton('Supprimer'));
+    await attendre(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+    expect(etat.supprimer).toHaveBeenCalledExactlyOnceWith('/documents/doc-1/definitif');
+    expect(conteneur.textContent).not.toContain('export_tout.pdf');
+    expect(conteneur.textContent).toContain('PROG-RESEAU.pdf');
   });
 
   it('conserve le document et la modale en cas d’erreur serveur', async () => {
