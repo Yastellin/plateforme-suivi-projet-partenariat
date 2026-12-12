@@ -1,8 +1,11 @@
 // src/features/documents/components/ListeDocumentsEntite.tsx
 import { useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
-import { Download, FileText, Pencil, Upload } from "lucide-react";
+import { Download, FileText, Pencil, Upload, Trash2 } from "lucide-react";
 
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { useSupprimerDocument } from '@/features/documents/api/useSupprimerDocument';
+import { usePermissions } from '@/hooks/usePermissions';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -28,6 +31,8 @@ interface Props {
   partenaireId?: string;
   /** Modification des métadonnées et nouvelle version : réservées à la Présidence. */
   peutModifier?: boolean;
+  /** Suppression définitive : activée uniquement sur les trois fiches concernées. */
+  peutSupprimer?: boolean;
 }
 
 /** Dernière version active des documents rattachés à une entité métier. */
@@ -38,6 +43,7 @@ export function ListeDocumentsEntite({
   partenariatId,
   partenaireId,
   peutModifier = false,
+  peutSupprimer = false,
 }: Props) {
   const cible = {
     projet_id: projetId,
@@ -53,6 +59,26 @@ export function ListeDocumentsEntite({
     error,
   } = useDocumentsEntite(cible);
   const telechargement = useTelechargerDocument();
+  const permissions = usePermissions();
+  const suppression = useSupprimerDocument();
+  const [aSupprimer, setASupprimer] = useState<DocumentFichier | null>(null);
+  const suppressionAutorisee = peutSupprimer && permissions.estPresidence;
+  const verrouSuppression = useRef(false);
+
+  async function confirmerSuppression() {
+    if (!aSupprimer || verrouSuppression.current) return;
+    verrouSuppression.current = true;
+    try {
+      await suppression.mutateAsync(aSupprimer.id);
+      setASupprimer(null);
+      toast.success('Document supprimé avec succès');
+    } catch {
+      // Le document reste affiché et la confirmation ouverte pour réessayer.
+      toast.error('Le document n’a pas pu être supprimé. Veuillez réessayer.');
+    } finally {
+      verrouSuppression.current = false;
+    }
+  }
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Chargement...</p>;
@@ -96,6 +122,8 @@ export function ListeDocumentsEntite({
                 document={document}
                 cible={cible}
                 peutModifier={peutModifier}
+                onSupprimer={suppressionAutorisee && !document.est_archive ? () => setASupprimer(document) : undefined}
+                suppressionEnCours={suppression.isPending}
                 onTelecharger={() =>
                   telechargement.mutate({
                     id: document.id,
@@ -106,6 +134,18 @@ export function ListeDocumentsEntite({
             ))}
         </div>
       ))}
+      {aSupprimer ? (
+        <ConfirmDialog
+          ouvert
+          titre="Supprimer le document ?"
+          description={`Êtes-vous sûr de vouloir supprimer le document ${aSupprimer.nom_fichier} ? Cette action est irréversible.`}
+          libelleAction="Supprimer"
+          destructif
+          enCours={suppression.isPending}
+          onFermer={() => { if (!suppression.isPending) setASupprimer(null); }}
+          onConfirmer={() => { void confirmerSuppression(); }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -115,11 +155,15 @@ function LigneDocument({
   cible,
   peutModifier,
   onTelecharger,
+  onSupprimer,
+  suppressionEnCours,
 }: {
   document: DocumentFichier;
   cible: Record<string, string | undefined>;
   peutModifier: boolean;
   onTelecharger: () => void;
+  onSupprimer?: () => void;
+  suppressionEnCours: boolean;
 }) {
   const [modifierOuvert, setModifierOuvert] = useState(false);
   const fichierRef = useRef<HTMLInputElement>(null);
@@ -195,6 +239,18 @@ function LigneDocument({
               {nouvelleVersion.isPending ? "Envoi…" : "Nouvelle version"}
             </Button>
           </>
+        ) : null}
+        {onSupprimer ? (
+          <button
+            type="button"
+            onClick={onSupprimer}
+            disabled={suppressionEnCours || nouvelleVersion.isPending}
+            aria-label={`Supprimer ${document.nom_fichier}`}
+            title={`Supprimer ${document.nom_fichier}`}
+            className="rounded-md p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-950/40"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </button>
         ) : null}
         <Button
           variant="ghost"

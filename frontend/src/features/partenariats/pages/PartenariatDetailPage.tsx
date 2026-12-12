@@ -207,7 +207,7 @@ export function PartenariatDetailPage() {
             sousTitre="Pièces rattachées à ce partenariat"
           />
           <PanelBody>
-            <ListeDocumentsEntite partenariatId={partenariat.id} />
+            <ListeDocumentsEntite partenariatId={partenariat.id} peutSupprimer={estPresidence} />
             {estPresidence ? (
               <div className="mt-5 border-t border-[var(--color-border)] pt-5">
                 <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">

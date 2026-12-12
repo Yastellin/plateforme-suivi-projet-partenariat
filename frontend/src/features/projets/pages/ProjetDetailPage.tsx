@@ -222,7 +222,7 @@ export function ProjetDetailPage() {
                     <DocumentDropzone projetId={projet.id} />
                   </div>
                 ) : null}
-                <ListeDocumentsEntite projetId={projet.id} peutModifier={permissions.peutTeleverser} />
+                <ListeDocumentsEntite projetId={projet.id} peutModifier={permissions.peutTeleverser} peutSupprimer={permissions.peutTeleverser} />
               </>
             )}
           </PanelBody>

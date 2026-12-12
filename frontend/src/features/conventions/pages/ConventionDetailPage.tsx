@@ -186,7 +186,7 @@ export function ConventionDetailPage() {
                   <DocumentDropzone conventionId={convention.id} />
                 </div>
               ) : null}
-              <ListeDocumentsEntite conventionId={convention.id} />
+              <ListeDocumentsEntite conventionId={convention.id} peutSupprimer={permissions.peutTeleverser} />
             </PanelBody>
           </Panel>
         ) : null}

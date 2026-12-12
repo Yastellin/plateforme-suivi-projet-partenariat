@@ -99,7 +99,7 @@ describe('fiche projet en pleine largeur', () => {
     expect(depot.closest('section')).toBe(cartes[2]);
     expect(liste.previousElementSibling?.contains(depot)).toBe(true);
     expect(depot.parentElement?.classList.contains('border-dashed')).toBe(true);
-    expect(etat.cibleListe).toHaveBeenCalledWith({ projetId: 'projet-test', peutModifier: true });
+    expect(etat.cibleListe).toHaveBeenCalledWith({ projetId: 'projet-test', peutModifier: true, peutSupprimer: true });
   });
 
   it('téléverse depuis la carte Documents avec le rattachement projet', async () => {
@@ -118,7 +118,7 @@ describe('fiche projet en pleine largeur', () => {
     await afficher();
     expect(conteneur.textContent).toContain('rapport.pdf');
     expect(conteneur.querySelector('input[type="file"]')).toBeNull();
-    expect(etat.cibleListe).toHaveBeenCalledWith({ projetId: 'projet-test', peutModifier: false });
+    expect(etat.cibleListe).toHaveBeenCalledWith({ projetId: 'projet-test', peutModifier: false, peutSupprimer: false });
     expect(conteneur.textContent).not.toContain('Gérer la publication');
   });
 
