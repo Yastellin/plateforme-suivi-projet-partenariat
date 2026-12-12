@@ -1,5 +1,6 @@
 // src/features/conventions/pages/ConventionsListePage.tsx
 
+import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { Plus, FileText, Pencil, Archive } from "lucide-react"
@@ -158,7 +159,12 @@ export function ConventionsListePage() {
                     const info = LIBELLES_STATUT_CONVENTION[convention.statut] ?? LIBELLES_STATUT_CONVENTION.BROUILLON
 
                     return (
-                      <tr key={convention.id} className="hover:bg-[var(--color-page-bg)]">
+                      <LigneTableauCliquable
+                        key={convention.id}
+                        vers={`${cheminBase}/conventions/${convention.id}`}
+                        libelle={`Voir ${convention.titre}`}
+                        className="hover:bg-[var(--color-page-bg)]"
+                      >
                         <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
                           <Link
                             to={`${cheminBase}/conventions/${convention.id}`}
@@ -177,7 +183,7 @@ export function ConventionsListePage() {
                           <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />
                         </td>
                         {afficherColonneActions ? (
-                          <td className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
+                          <td data-actions className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
                             <div className="inline-flex items-center gap-1">
                             {permissions.peutModifier ? (
                               <Link
@@ -203,7 +209,7 @@ export function ConventionsListePage() {
                             </div>
                           </td>
                         ) : null}
-                      </tr>
+                      </LigneTableauCliquable>
                     )
                   })}
                 </tbody>

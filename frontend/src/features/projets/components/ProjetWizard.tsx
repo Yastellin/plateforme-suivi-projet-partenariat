@@ -56,10 +56,36 @@ const ETAPES = [
   "Recapitulatif",
 ];
 
+function valeursInitialesProjet(): ProjetFormValues {
+  return {
+    nom: "",
+    intitule_officiel: "",
+    type: "",
+    domaine: "",
+    budget: undefined,
+    date_debut: "",
+    date_fin_prevue: "",
+    statut: "BROUILLON",
+    etablissement_id: "",
+    // Porteur obligatoire : on arrive sur l'etape 3 avec le formulaire
+    // "nouveau porteur" deja affiche (champs visibles immediatement).
+    porteur: {
+      mode: "nouveau",
+      type_porteur: "PERSONNE",
+      nom: "",
+      institution_rattachement: "",
+    },
+    bailleurs_ids: [],
+    beneficiaires_ids: [],
+    sites_ids: [],
+  };
+}
+
 // Wizard multi-etapes pour la creation d'un projet (section 7.2 :
 // "wizard de creation"). L'etablissement cree toujours en BROUILLON
 // (section 5). Etapes numerotees, barre de progression, recapitulatif.
 export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
+  const [cleDocuments, setCleDocuments] = useState(0);
   const [etapeActive, setEtapeActive] = useState(0);
   const [documentsEnAttente, setDocumentsEnAttente] = useState<DocumentEnAttente[]>([]);
   const creation = useCreateProjet();
@@ -89,28 +115,7 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
     ) as any,
     mode: "onChange",
     reValidateMode: "onChange",
-    defaultValues: {
-      nom: "",
-      intitule_officiel: "",
-      type: "",
-      domaine: "",
-      budget: undefined,
-      date_debut: "",
-      date_fin_prevue: "",
-      statut: "BROUILLON",
-      etablissement_id: "",
-      // Porteur obligatoire : on arrive sur l'etape 3 avec le formulaire
-      // "nouveau porteur" deja affiche (champs visibles immediatement).
-      porteur: {
-        mode: "nouveau",
-        type_porteur: "PERSONNE",
-        nom: "",
-        institution_rattachement: "",
-      },
-      bailleurs_ids: [],
-      beneficiaires_ids: [],
-      sites_ids: [],
-    },
+    defaultValues: valeursInitialesProjet(),
   });
 
   const valeurs = watch();
@@ -153,6 +158,17 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
       toast.info("Brouillon restauré");
     },
   });
+
+  function handleCancel() {
+    // Annuler abandonne aussi le brouillon persistant ; reset() sans valeurs
+    // réutiliserait sinon les valeurs du dernier brouillon restauré.
+    effacerBrouillon();
+    reset(valeursInitialesProjet());
+    setEtapeActive(0);
+    setDocumentsEnAttente([]);
+    setCleDocuments((cle) => cle + 1);
+    onAnnuler();
+  }
 
   const suivant = async () => {
     if (derniereEtape) {
@@ -280,6 +296,7 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
         <Label>Documents facultatifs</Label>
         {estPresidence ? (
           <DocumentDropzone
+            key={cleDocuments}
             modePreparation
             onDocumentPret={setDocumentsEnAttente}
           />
@@ -566,7 +583,7 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
           <Button
             type="button"
             variant="outline"
-            onClick={onAnnuler}
+            onClick={handleCancel}
             disabled={creation.isPending || uploadDocument.isPending}
             className="border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)]"
           >

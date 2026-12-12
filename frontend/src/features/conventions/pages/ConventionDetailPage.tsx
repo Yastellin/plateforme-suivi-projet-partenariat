@@ -13,7 +13,6 @@ import { LIBELLES_STATUT_CONVENTION } from "@/lib/status-mappings"
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
 import { useConvention } from "@/features/conventions/api/useConvention"
@@ -118,97 +117,80 @@ export function ConventionDetailPage() {
         }
       />
 
-      <Tabs defaultValue="informations">
-        <TabsList>
-          <TabsTrigger value="informations">Informations</TabsTrigger>
-          <TabsTrigger value="documents">Documents</TabsTrigger>
-        </TabsList>
+      <div className="flex flex-col gap-4">
+        <Panel>
+          <PanelHeader titre="Informations générales" />
+          <PanelBody>
+            <DetailChamps
+              elements={[
+                { libelle: "Référence", valeur: convention.reference, mono: true },
+                { libelle: "Statut", valeur: <StatusBadge libelle={info.libelle} tonalite={info.tonalite} /> },
+                {
+                  libelle: "Établissement",
+                  valeur: convention.etablissement_nom ? (
+                    <span className="inline-flex items-center gap-2">
+                      <LogoEtablissement logoUrl={convention.etablissement_logo_url} nom={convention.etablissement_nom} className="h-6 w-6" />
+                      {convention.etablissement_nom}
+                    </span>
+                  ) : null,
+                },
+                { libelle: "Dernière étape", valeur: convention.date_derniere_etape ? formaterDate(convention.date_derniere_etape) : null, mono: true },
+              ]}
+            />
+          </PanelBody>
+        </Panel>
 
-        <TabsContent value="informations" className="mt-4 flex flex-col gap-4">
+        <Panel>
+          <PanelHeader titre="Dates" />
+          <PanelBody>
+            <DetailChamps
+              elements={[
+                { libelle: "Date de signature", valeur: convention.date_signature ? formaterDate(convention.date_signature) : null, mono: true },
+                { libelle: "Date de début", valeur: convention.date_debut ? formaterDate(convention.date_debut) : null, mono: true },
+                { libelle: "Date de fin", valeur: convention.date_fin ? formaterDate(convention.date_fin) : null, mono: true },
+              ]}
+            />
+          </PanelBody>
+        </Panel>
+
+        <Panel>
+          <PanelHeader titre="Liens" sousTitre="Partenariat, projet et cotutelle rattachés à cette convention" />
+          <PanelBody>
+            <DetailChamps
+              elements={[
+                { libelle: "Partenariat", valeur: convention.partenariat ? convention.partenariat.libelle : null, sousValeur: convention.partenariat?.complement },
+                { libelle: "Projet", valeur: convention.projet ? convention.projet.libelle : null, sousValeur: convention.projet?.complement },
+                { libelle: "Cotutelle", valeur: convention.cotutelle ? convention.cotutelle.libelle : null, sousValeur: convention.cotutelle?.complement },
+              ]}
+            />
+          </PanelBody>
+        </Panel>
+
+        <Panel>
+          <PanelHeader titre="Description" />
+          <PanelBody>
+            <p className="whitespace-pre-wrap text-[13.5px] leading-6 text-[var(--color-text-primary)]">
+              {convention.description?.trim() ? convention.description : "Aucune description renseignée."}
+            </p>
+          </PanelBody>
+        </Panel>
+
+        {permissions.estPresidence || permissions.estDecideur ? (
           <Panel>
-            <PanelHeader titre="Informations générales" />
-            <PanelBody>
-              <DetailChamps
-                elements={[
-                  { libelle: "Référence", valeur: convention.reference, mono: true },
-                  { libelle: "Statut", valeur: <StatusBadge libelle={info.libelle} tonalite={info.tonalite} /> },
-                  {
-                    libelle: "Établissement",
-                    valeur: convention.etablissement_nom ? (
-                      <span className="inline-flex items-center gap-2">
-                        <LogoEtablissement logoUrl={convention.etablissement_logo_url} nom={convention.etablissement_nom} className="h-6 w-6" />
-                        {convention.etablissement_nom}
-                      </span>
-                    ) : null,
-                  },
-                  { libelle: "Dernière étape", valeur: convention.date_derniere_etape ? formaterDate(convention.date_derniere_etape) : null, mono: true },
-                ]}
-              />
+            <PanelHeader titre="Documents associés" sousTitre="Fichiers liés à cette convention, téléchargeables depuis cette fiche" />
+            <PanelBody className="flex flex-col gap-6">
+              {permissions.peutTeleverser ? (
+                <div>
+                  <h3 className="mb-1 text-sm font-semibold">Téléverser des documents</h3>
+                  <p className="mb-3 text-sm text-[var(--color-text-secondary)]">Ajoutez plusieurs fichiers liés à cette convention.</p>
+                  <DocumentDropzone conventionId={convention.id} />
+                </div>
+              ) : null}
+              <ListeDocumentsEntite conventionId={convention.id} peutSupprimer={permissions.peutTeleverser} />
             </PanelBody>
           </Panel>
-
-          <Panel>
-            <PanelHeader titre="Dates" />
-            <PanelBody>
-              <DetailChamps
-                elements={[
-                  { libelle: "Date de signature", valeur: convention.date_signature ? formaterDate(convention.date_signature) : null, mono: true },
-                  { libelle: "Date de début", valeur: convention.date_debut ? formaterDate(convention.date_debut) : null, mono: true },
-                  { libelle: "Date de fin", valeur: convention.date_fin ? formaterDate(convention.date_fin) : null, mono: true },
-                ]}
-              />
-            </PanelBody>
-          </Panel>
-
-          <Panel>
-            <PanelHeader titre="Liens" sousTitre="Partenariat, projet et cotutelle rattachés à cette convention" />
-            <PanelBody>
-              <DetailChamps
-                elements={[
-                  { libelle: "Partenariat", valeur: convention.partenariat ? convention.partenariat.libelle : null, sousValeur: convention.partenariat?.complement },
-                  { libelle: "Projet", valeur: convention.projet ? convention.projet.libelle : null, sousValeur: convention.projet?.complement },
-                  { libelle: "Cotutelle", valeur: convention.cotutelle ? convention.cotutelle.libelle : null, sousValeur: convention.cotutelle?.complement },
-                ]}
-              />
-            </PanelBody>
-          </Panel>
-
-          <Panel>
-            <PanelHeader titre="Description" />
-            <PanelBody>
-              <p className="whitespace-pre-wrap text-[13.5px] leading-6 text-[var(--color-text-primary)]">
-                {convention.description?.trim() ? convention.description : "Aucune description renseignée."}
-              </p>
-            </PanelBody>
-          </Panel>
-
-          {permissions.estPresidence || permissions.estDecideur ? (
-            <Panel>
-              <PanelHeader titre="Documents associés" sousTitre="Fichiers liés à cette convention, téléchargeables depuis cette fiche" />
-              <PanelBody>
-                <ListeDocumentsEntite conventionId={convention.id} />
-              </PanelBody>
-            </Panel>
-          ) : null}
-        </TabsContent>
-
-        <TabsContent value="documents" className="mt-4 flex flex-col gap-4">
-          <Panel>
-            <PanelHeader titre="Téléverser des documents" sousTitre="Ajoutez plusieurs fichiers liés à cette convention" />
-            <PanelBody>
-              <DocumentDropzone conventionId={convention.id} />
-            </PanelBody>
-          </Panel>
-          <Panel>
-            <PanelHeader titre="Documents associés" />
-            <PanelBody>
-              <ListeDocumentsEntite conventionId={convention.id} />
-            </PanelBody>
-          </Panel>
-        </TabsContent>
-      </Tabs>
-
-
+        ) : null}
+      </div>
 
       <DestructiveConfirmDialog
         ouvert={archivageOuvert}

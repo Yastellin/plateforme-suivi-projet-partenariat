@@ -33,6 +33,8 @@ import { peutModifierProjet } from "@/features/projets/lib/permissions-projet"
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
 
+import { estLectureSeulePourPresidence } from "@/lib/permissions-donnee"
+
 export function ProjetDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -103,10 +105,12 @@ export function ProjetDetailPage() {
 
   const info =
     LIBELLES_STATUT_PROJET[projet.statut] ?? LIBELLES_STATUT_PROJET.BROUILLON
-  const modificationAutorisee = peutModifierProjet(projet, utilisateur?.role)
+  const lectureSeule = estLectureSeulePourPresidence(projet, role)
+  const peutGererDocuments = permissions.peutTeleverser && !lectureSeule
+  const modificationAutorisee = !lectureSeule && peutModifierProjet(projet, role)
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <PageHeader
         titre={projet.nom}
         description={projet.type}
@@ -123,7 +127,7 @@ export function ProjetDetailPage() {
               </Link>
             ) : null}
 
-            {peutPublier && !estPublie && permissions.estPresidence ? (
+            {!lectureSeule && peutPublier && !estPublie && permissions.estPresidence ? (
               <button
                 type="button"
                 onClick={() => setDialoguePublierOuvert(true)}
@@ -175,7 +179,7 @@ export function ProjetDetailPage() {
         </div>
       )}
 
-      <div className="mb-[22px] grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mb-[22px] flex w-full min-w-0 flex-col gap-4">
         <Panel>
           <PanelHeader titre="Informations générales" />
           <PanelBody>
@@ -183,53 +187,50 @@ export function ProjetDetailPage() {
           </PanelBody>
         </Panel>
 
-        <div className="flex flex-col gap-4">
+        {/* Une publication est toujours rattachée à un projet
+            (relation un-avec-un) : création via la fiche projet. */}
+        {permissions.estPresidence && !lectureSeule ? (
           <Panel>
             <PanelHeader
-              titre="Documents"
-              sousTitre="Fichiers liés au projet, téléchargeables depuis cette fiche"
+              titre="Publication"
+              sousTitre="Page publique liée au projet"
             />
             <PanelBody>
-              {permissions.estEtablissement ? (
-                <p className="text-xs text-[var(--color-text-secondary)]">
-                  Les documents officiels sont gérés par la Présidence.
-                </p>
-              ) : (
-                <>
-                  <ListeDocumentsEntite projetId={projet.id} peutModifier={permissions.peutTeleverser} />
-                  {permissions.peutTeleverser ? (
-                    <div className="mt-5 border-t border-[var(--color-border)] pt-5">
-                      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
-                        Ajouter des documents
-                      </h3>
-                      <DocumentDropzone projetId={projet.id} />
-                    </div>
-                  ) : null}
-                </>
-              )}
+              <Link
+                to={`${cheminBase}/publications/${projet.id}`}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+              >
+                <Newspaper className="h-3.5 w-3.5" />
+                Gérer la publication
+              </Link>
             </PanelBody>
           </Panel>
+        ) : null}
 
-          {/* Une publication est toujours rattachee a un projet
-              (relation un-avec-un) : creation via la fiche projet. */}
-          {permissions.estPresidence ? (
-            <Panel>
-              <PanelHeader
-                titre="Publication"
-                sousTitre="Page publique liée au projet"
-              />
-              <PanelBody>
-                <Link
-                  to={`${cheminBase}/publications/${projet.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-                >
-                  <Newspaper className="h-3.5 w-3.5" />
-                  Gérer la publication
-                </Link>
-              </PanelBody>
-            </Panel>
-          ) : null}
-        </div>
+        <Panel>
+          <PanelHeader
+            titre="Documents associés"
+            sousTitre="Fichiers liés au projet, téléchargeables depuis cette fiche"
+          />
+          <PanelBody className="flex flex-col gap-6">
+            {permissions.estEtablissement ? (
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Les documents officiels sont gérés par la Présidence.
+              </p>
+            ) : (
+              <>
+                {peutGererDocuments ? (
+                  <div>
+                    <h3 className="mb-1 text-sm font-semibold">Téléverser des documents</h3>
+                    <p className="mb-3 text-sm text-[var(--color-text-secondary)]">Ajoutez plusieurs fichiers liés à ce projet.</p>
+                    <DocumentDropzone projetId={projet.id} />
+                  </div>
+                ) : null}
+                <ListeDocumentsEntite projetId={projet.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} />
+              </>
+            )}
+          </PanelBody>
+        </Panel>
       </div>
 
       {permissions.peutArchiver && estDonneePresidence ? (
@@ -245,7 +246,7 @@ export function ProjetDetailPage() {
         />
       ) : null}
 
-      {peutPublier && !estPublie && permissions.estPresidence ? (
+      {!lectureSeule && peutPublier && !estPublie && permissions.estPresidence ? (
         <ConfirmDialog
           ouvert={dialoguePublierOuvert}
           onFermer={() => setDialoguePublierOuvert(false)}

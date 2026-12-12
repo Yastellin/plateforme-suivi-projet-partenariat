@@ -5,6 +5,8 @@ import { ChevronRight, Home } from 'lucide-react';
 import { useContext } from 'react';
 import { ContexteTitreBreadcrumb } from '@/contexts/TitreBreadcrumbContext';
 import { construireNavigation, type ItemNavigation } from './navigation-interne';
+import { typeFicheDepuisChemin } from '@/lib/type-fiche';
+import { provenanceEtablissement } from '@/lib/navigation-etablissement';
 import type { RoleUtilisateur } from '@/types/api';
 
 const LIBELLES_SEGMENTS: Record<string, string> = {
@@ -120,7 +122,7 @@ function entreeMenuCourante(
 }
 
 export function Breadcrumbs() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const ctx = useContext(ContexteTitreBreadcrumb);
   const titreContexte = ctx?.titre ?? null;
 
@@ -169,6 +171,30 @@ export function Breadcrumbs() {
     ];
   } else {
     etapes = etapesFilles(segments, 1, titreContexte);
+  }
+
+  const provenance = provenanceEtablissement({ pathname, state });
+  if (provenance) {
+    etapes = [
+      { libelle: 'Établissements', chemin: `${prefixe}/etablissements`, navigable: true },
+      {
+        libelle: provenance.name,
+        chemin: `${prefixe}/etablissements/${encodeURIComponent(provenance.id)}`,
+        navigable: true,
+      },
+      { libelle: titreContexte || 'Détail', chemin: pathname, navigable: false },
+    ];
+  }
+
+  // Le dernier maillon des fiches décrit leur type, avec ou sans provenance.
+  // Les listes, formulaires et autres pages conservent leur libellé habituel.
+  const typeFiche = typeFicheDepuisChemin(pathname);
+  if (typeFiche && etapes.length > 0) {
+    etapes[etapes.length - 1] = {
+      ...etapes[etapes.length - 1],
+      libelle: typeFiche,
+      navigable: false,
+    };
   }
 
   // Étape « Tableau de bord » systématique entre l'icône et le reste du fil

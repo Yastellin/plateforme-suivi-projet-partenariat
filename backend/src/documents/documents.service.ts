@@ -1,13 +1,21 @@
 // backend/src/documents/documents.service.ts
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   BadRequestException,
   Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, ILike, IsNull, Not, Repository } from 'typeorm';
+import {
+  EntityManager,
+  FindOptionsWhere,
+  ILike,
+  IsNull,
+  Not,
+  Repository,
+} from 'typeorm';
 import { basename, extname } from 'path';
 import { UploadDocumentDto } from './dto/upload-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
@@ -23,6 +31,7 @@ import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { Partenaire } from '../partenaires/entities/partenaire.entity';
 import { HistoriqueService } from '../historique/historique.service';
 import type { ContexteUtilisateur } from '../historique/historique.service';
+import { Role } from '../common/enums/role.enum';
 import { ActionHistorique } from '../common/enums/action-historique.enum';
 
 type ParentDocument = {
@@ -242,6 +251,65 @@ export class DocumentsService {
     return { message: 'Document archive' };
   }
 
+  /** Supprime uniquement la version active choisie, sans toucher aux autres versions. */
+  async supprimerDefinitivement(
+    id: string,
+    utilisateur: ContexteUtilisateur,
+  ): Promise<{ id: string; supprime: boolean }> {
+    if (utilisateur.role !== Role.PRESIDENCE) {
+      throw new ForbiddenException('Suppression réservée à la Présidence');
+    }
+    return this.documentRepo.manager.transaction(async (manager) => {
+      const repo = manager.getRepository(Document);
+      // Sérialise deux suppressions concurrentes de la même version.
+      const document = await repo.findOne({
+        where: { id, est_archive: false },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!document) throw new NotFoundException('Document non trouve');
+      const parent = this.extraireParent(document);
+      if (
+        !parent ||
+        ![
+          'projet_id',
+          'partenariat_id',
+          'convention_id',
+          'partenaire_id',
+        ].includes(parent.cle)
+      ) {
+        throw new BadRequestException(
+          'Suppression disponible pour les documents des projets, partenariats, conventions et partenaires uniquement',
+        );
+      }
+      await this.verifierParent(parent, manager);
+      if (
+        await repo.exists({
+          where: { url_fichier: document.url_fichier, id: Not(id) },
+        })
+      ) {
+        throw new ConflictException(
+          'Ce fichier est partagé par plusieurs documents et ne peut pas être supprimé',
+        );
+      }
+      await repo.delete(id);
+      await this.historique.enregistrer(
+        {
+          action: ActionHistorique.SUPPRESSION,
+          entite_type: 'Document',
+          entite_id: id,
+          entite_nom: document.nom_fichier,
+          utilisateur,
+          details: `Suppression définitive de la version ${document.version} (${parent.cle} : ${parent.valeur}). Les autres versions sont conservées.`,
+        },
+        manager,
+      );
+      // En dernier : une erreur de stockage annule la suppression en base et son audit.
+      // Le stockage fichier et PostgreSQL ne forment pas une transaction distribuée.
+      await this.storage.supprimer(document.url_fichier);
+      return { id, supprime: true };
+    });
+  }
+
   /**
    * Modifie le nom et/ou le type d'un document actif.
    * Le fichier n'est pas modifié : un nouvel upload crée une nouvelle version.
@@ -310,7 +378,9 @@ export class DocumentsService {
     return this.findOne(id);
   }
 
-  private extraireParent(dto: UploadDocumentDto): ParentDocument | null {
+  private extraireParent(
+    dto: Partial<Record<ParentDocument['cle'], string | null>>,
+  ): ParentDocument | null {
     const candidats: ParentDocument[] = [
       { cle: 'projet_id' as const, valeur: dto.projet_id ?? '' },
       { cle: 'convention_id' as const, valeur: dto.convention_id ?? '' },
@@ -328,37 +398,50 @@ export class DocumentsService {
     return candidats[0];
   }
 
-  private async verifierParent(parent: ParentDocument): Promise<void> {
+  private async verifierParent(
+    parent: ParentDocument,
+    manager?: EntityManager,
+  ): Promise<void> {
     let existant: unknown;
     let intituleManquant = 'Entite liee non trouvee';
 
     switch (parent.cle) {
       case 'projet_id':
-        existant = await this.projetRepo.findOne({
+        existant = await (
+          manager?.getRepository(Projet) ?? this.projetRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Projet non trouve';
         break;
       case 'convention_id':
-        existant = await this.conventionRepo.findOne({
+        existant = await (
+          manager?.getRepository(Convention) ?? this.conventionRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Convention non trouvee';
         break;
       case 'cotutelle_id':
-        existant = await this.cotutelleRepo.findOne({
+        existant = await (
+          manager?.getRepository(CotutelleThese) ?? this.cotutelleRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Cotutelle non trouvee';
         break;
       case 'partenariat_id':
-        existant = await this.partenariatRepo.findOne({
+        existant = await (
+          manager?.getRepository(Partenariat) ?? this.partenariatRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Partenariat non trouve';
         break;
       case 'partenaire_id':
-        existant = await this.partenaireRepo.findOne({
+        existant = await (
+          manager?.getRepository(Partenaire) ?? this.partenaireRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Partenaire non trouve';

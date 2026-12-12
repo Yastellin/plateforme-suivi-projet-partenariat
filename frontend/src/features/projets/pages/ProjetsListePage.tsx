@@ -1,5 +1,6 @@
 // src/features/projets/pages/ProjetsListePage.tsx
 
+import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Archive, FolderKanban, Pencil, Plus } from "lucide-react";
@@ -201,8 +202,10 @@ export function ProjetsListePage() {
                     const dejaPublie = Boolean(projet.publie_le);
 
                     return (
-                      <tr
+                      <LigneTableauCliquable
                         key={projet.id}
+                        vers={`${cheminBase}/projets/${projet.id}`}
+                        libelle={`Voir ${projet.nom}`}
                         className="hover:bg-[var(--color-page-bg)]"
                       >
 
@@ -244,7 +247,7 @@ export function ProjetsListePage() {
                           />
                         </td>
                         {afficherActionsModification ? (
-                          <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
+                          <td data-actions className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
                             <div className="flex flex-wrap items-center gap-2">
                             {peutModifierProjet(projet, role) ? (
                               <Link
@@ -278,7 +281,7 @@ export function ProjetsListePage() {
                           </td>
                         ) : null}
 
-                      </tr>
+                      </LigneTableauCliquable>
                     );
                   })}
                 </tbody>

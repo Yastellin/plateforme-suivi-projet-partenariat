@@ -26,6 +26,8 @@ import { useActionWorkflow } from "@/features/soumissions/api/useActionWorkflow"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { LogoUploader } from "@/components/shared/LogoUploader";
 
+import { estLectureSeulePourPresidence } from "@/lib/permissions-donnee";
+
 export function PartenaireDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -116,15 +118,17 @@ export function PartenaireDetailPage() {
     );
   }
 
+  const lectureSeule = estLectureSeulePourPresidence(partenaire, role);
+  const peutGererDocuments = permissions.peutTeleverser && !lectureSeule;
   const peutModifierPartenaire =
-    (permissions.estPresidence && partenaire.cree_par_role === "PRESIDENCE") ||
-    (permissions.estEtablissement &&
-      partenaire.cree_par_role === "ETABLISSEMENT");
+    !lectureSeule &&
+    ((permissions.estPresidence && partenaire.cree_par_role === "PRESIDENCE") ||
+      (permissions.estEtablissement && partenaire.cree_par_role === "ETABLISSEMENT"));
   const presenceVitrine = partenaire.visibilite === "PUBLIC";
   const visibleSurVitrine = presenceVitrine && partenaire.statut === "ACTIF";
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <PageHeader
         titre={partenaire.nom}
         description={`${partenaire.type} — ${partenaire.pays}`}
@@ -155,7 +159,7 @@ export function PartenaireDetailPage() {
               </button>
             ) : null}
 
-            {permissions.estPresidence &&
+            {permissions.estPresidence && !lectureSeule &&
             (partenaire.soumis_le ||
               partenaire.cree_par_role === "PRESIDENCE") &&
             !presenceVitrine ? (
@@ -204,8 +208,8 @@ export function PartenaireDetailPage() {
             : "privée"}
       </p>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel>
+      <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <Panel className="min-w-0 lg:col-span-2">
           <PanelHeader titre="Informations" sousTitre="Fiche du partenaire" />
           <PanelBody>
             {peutModifierPartenaire && editionEnCours ? (
@@ -222,7 +226,7 @@ export function PartenaireDetailPage() {
           </PanelBody>
         </Panel>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-1">
           <Panel>
             <PanelHeader titre="Identité visuelle" />
             <PanelBody>
@@ -254,18 +258,23 @@ export function PartenaireDetailPage() {
 
       {permissions.estPresidence ? (
         <Panel className="mt-6">
-          <PanelHeader titre="Documents" sousTitre="Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version." />
+          <PanelHeader
+            titre="Documents"
+            sousTitre={peutGererDocuments
+              ? "Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version."
+              : "Documents associés au partenaire, disponibles en consultation."}
+          />
           <PanelBody>
-            <SectionDocumentsEntite partenaireId={partenaire.id} peutModifier />
+            <SectionDocumentsEntite partenaireId={partenaire.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} />
           </PanelBody>
         </Panel>
       ) : null}
 
-      {renouvellementOuvert ? (
+      {peutModifierPartenaire && renouvellementOuvert ? (
         <RenouvellementPartenaireDialog partenaireId={partenaire.id} onFermer={() => setRenouvellementOuvert(false)} />
       ) : null}
 
-      {actionWorkflow ? (
+      {!lectureSeule && actionWorkflow ? (
         <ConfirmDialog
           ouvert
           onFermer={() => setActionWorkflow(null)}

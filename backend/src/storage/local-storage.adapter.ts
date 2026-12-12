@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { StoragePort, FichierStocke } from './storage.port';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -27,7 +27,8 @@ export class LocalStorageAdapter implements StoragePort {
     const extensionsParMime: Record<string, string> = {
       'application/pdf': '.pdf',
       'application/msword': '.doc',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+        '.docx',
       'image/jpeg': '.jpg',
       'image/png': '.png',
       'image/webp': '.webp',
@@ -42,10 +43,18 @@ export class LocalStorageAdapter implements StoragePort {
   }
 
   supprimer(urlFichier: string): Promise<void> {
-    const cheminComplet = path.join(
+    if (!urlFichier.startsWith('/uploads/')) {
+      throw new BadRequestException('Chemin de fichier invalide');
+    }
+    const cheminComplet = path.resolve(
       this.baseDir,
-      urlFichier.replace('/uploads/', ''),
+      urlFichier.slice('/uploads/'.length),
     );
+    if (!cheminComplet.startsWith(`${this.baseDir}${path.sep}`)) {
+      throw new BadRequestException(
+        'Chemin de fichier hors du stockage autorisé',
+      );
+    }
     if (fs.existsSync(cheminComplet)) {
       fs.unlinkSync(cheminComplet);
     }
