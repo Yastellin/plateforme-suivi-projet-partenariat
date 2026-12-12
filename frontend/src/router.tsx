@@ -36,6 +36,7 @@ const TableauDeBordEtablissement = lazy(() => import("@/features/tableau-de-bord
 const TableauDeBordDecideur = lazy(() => import("@/features/tableau-de-bord/pages/TableauDeBordDecideur").then((m) => ({ default: m.TableauDeBordDecideur })))
 const PartenairesListePage = lazy(() => import("@/features/partenaires/pages/PartenairesListePage").then((m) => ({ default: m.PartenairesListePage })))
 const PartenaireCreatePage = lazy(() => import("@/features/partenaires/pages/PartenaireCreatePage").then((m) => ({ default: m.PartenaireCreatePage })))
+const PartenaireEditPage = lazy(() => import("@/features/partenaires/pages/PartenaireEditPage").then((m) => ({ default: m.PartenaireEditPage })))
 const PartenaireDetailPage = lazy(() => import("@/features/partenaires/pages/PartenaireDetailPage").then((m) => ({ default: m.PartenaireDetailPage })))
 const ConventionsListePage = lazy(() => import("@/features/conventions/pages/ConventionsListePage").then((m) => ({ default: m.ConventionsListePage })))
 const ConventionDetailPage = lazy(() => import("@/features/conventions/pages/ConventionDetailPage").then((m) => ({ default: m.ConventionDetailPage })))
@@ -75,6 +76,7 @@ const ProjetCreatePage = lazy(() => import("@/features/projets/pages/ProjetCreat
 const ProjetEditPage = lazy(() => import("@/features/projets/pages/ProjetEditPage").then((m) => ({ default: m.ProjetEditPage })))
 const PartenariatsListePage = lazy(() => import("@/features/partenariats/pages/PartenariatsListePage").then((m) => ({ default: m.PartenariatsListePage })))
 const PartenariatCreatePage = lazy(() => import("@/features/partenariats/pages/PartenariatCreatePage").then((m) => ({ default: m.PartenariatCreatePage })))
+const PartenariatEditPage = lazy(() => import("@/features/partenariats/pages/PartenariatEditPage").then((m) => ({ default: m.PartenariatEditPage })))
 const PartenariatDetailPage = lazy(() => import("@/features/partenariats/pages/PartenariatDetailPage").then((m) => ({ default: m.PartenariatDetailPage })))
 const DocumentDetailPage = lazy(() => import("@/features/documents/pages/DocumentDetailPage").then((m) => ({ default: m.DocumentDetailPage })))
 const DocumentUploadPage = lazy(() => import("@/features/documents/pages/DocumentUploadPage").then((m) => ({ default: m.DocumentUploadPage })))
@@ -366,9 +368,11 @@ const router = createBrowserRouter([
       { path: "/presidence/partenaires-partenariats/partenaires", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenairesListePage /></Charge></RouteProtegee> },
       { path: "/presidence/partenaires-partenariats/partenaires/nouveau", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenaireCreatePage /></Charge></RouteProtegee> },
       { path: "/presidence/partenaires-partenariats/partenaires/:id", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenaireDetailPage /></Charge></RouteProtegee> },
+      { path: "/presidence/partenaires-partenariats/partenaires/:id/modifier", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenaireEditPage /></Charge></RouteProtegee> },
       { path: "/etablissement/partenaires-partenariats/partenaires", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenairesListePage /></Charge></RouteProtegee> },
       { path: "/etablissement/partenaires-partenariats/partenaires/nouveau", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenaireCreatePage /></Charge></RouteProtegee> },
       { path: "/etablissement/partenaires-partenariats/partenaires/:id", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenaireDetailPage /></Charge></RouteProtegee> },
+      { path: "/etablissement/partenaires-partenariats/partenaires/:id/modifier", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenaireEditPage /></Charge></RouteProtegee> },
       { path: "/decideur/partenaires-partenariats/partenaires", element: <RouteProtegee rolesAutorises={["DECIDEUR"]}><Charge><PartenairesListePage /></Charge></RouteProtegee> },
       { path: "/decideur/partenaires-partenariats/partenaires/:id", element: <RouteProtegee rolesAutorises={["DECIDEUR"]}><Charge><PartenaireDetailPage /></Charge></RouteProtegee> },
       { path: "/decideur/partenaires-partenariats/partenariats", element: <RouteProtegee rolesAutorises={["DECIDEUR"]}><Charge><PartenariatsListePage /></Charge></RouteProtegee> },
@@ -376,9 +380,11 @@ const router = createBrowserRouter([
       { path: "/presidence/partenaires-partenariats/partenariats", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenariatsListePage /></Charge></RouteProtegee> },
       { path: "/presidence/partenaires-partenariats/partenariats/nouveau", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenariatCreatePage /></Charge></RouteProtegee> },
       { path: "/presidence/partenaires-partenariats/partenariats/:id", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenariatDetailPage /></Charge></RouteProtegee> },
+      { path: "/presidence/partenaires-partenariats/partenariats/:id/modifier", element: <RouteProtegee rolesAutorises={["PRESIDENCE"]}><Charge><PartenariatEditPage /></Charge></RouteProtegee> },
       { path: "/etablissement/partenaires-partenariats/partenariats", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenariatsListePage /></Charge></RouteProtegee> },
       { path: "/etablissement/partenaires-partenariats/partenariats/nouveau", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenariatCreatePage /></Charge></RouteProtegee> },
       { path: "/etablissement/partenaires-partenariats/partenariats/:id", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenariatDetailPage /></Charge></RouteProtegee> },
+      { path: "/etablissement/partenaires-partenariats/partenariats/:id/modifier", element: <RouteProtegee rolesAutorises={["ETABLISSEMENT"]}><Charge><PartenariatEditPage /></Charge></RouteProtegee> },
     ],
   },
   // Les URL inconnues des espaces internes gardent leur page 404 dédiée.

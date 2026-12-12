@@ -1,9 +1,10 @@
 // src/features/conventions/pages/ConventionsListePage.tsx
 
+import { ActionsLigneTableau } from "@/components/shared/ActionsLigneTableau";
 import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { Plus, FileText, Pencil, Archive } from "lucide-react"
+import { Plus, FileText } from "lucide-react"
 import { toast } from "sonner"
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog"
 import { EmptyState } from "@/components/shared/EmptyState"
@@ -61,13 +62,12 @@ export function ConventionsListePage() {
   )
 
   const { data, isLoading } = useConventions(filtres)
-  const afficherColonneActions = permissions.peutModifier || permissions.peutArchiver
   const entetesColonnes = [
     'Titre',
     'Référence',
     'Date de signature',
     'Statut',
-    ...(afficherColonneActions ? ['Actions'] : []),
+    'Actions',
   ]
 
   return (
@@ -182,33 +182,14 @@ export function ConventionsListePage() {
                         <td className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px]">
                           <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />
                         </td>
-                        {afficherColonneActions ? (
-                          <td data-actions className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
-                            <div className="inline-flex items-center gap-1">
-                            {permissions.peutModifier ? (
-                              <Link
-                                to={`${cheminBase}/conventions/${convention.id}/modifier`}
-                                aria-label={`Modifier ${convention.titre}`}
-                                title="Modifier"
-                                className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)] hover:text-[var(--color-brand)]"
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Link>
-                            ) : null}
-                            {permissions.peutArchiver ? (
-                              <button
-                                type="button"
-                                aria-label={`Archiver ${convention.titre}`}
-                                title="Archiver"
-                                onClick={() => setAArchiver(convention)}
-                                className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)] hover:text-[var(--status-expire-fg)]"
-                              >
-                                <Archive className="h-4 w-4" />
-                              </button>
-                            ) : null}
-                            </div>
-                          </td>
-                        ) : null}
+                        <td data-actions className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
+                          <ActionsLigneTableau
+                            nom={convention.titre}
+                            versDetail={`${cheminBase}/conventions/${convention.id}`}
+                            versModification={permissions.peutModifier ? `${cheminBase}/conventions/${convention.id}/modifier` : undefined}
+                            onArchiver={permissions.peutArchiver ? () => setAArchiver(convention) : undefined}
+                          />
+                        </td>
                       </LigneTableauCliquable>
                     )
                   })}

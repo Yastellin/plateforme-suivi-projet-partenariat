@@ -1,9 +1,10 @@
 // src/features/partenariats/pages/PartenariatsListePage.tsx
 
+import { ActionsLigneTableau } from "@/components/shared/ActionsLigneTableau";
 import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Archive, Handshake, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Handshake, Plus, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { usePartenariats } from "../api/usePartenariats";
 import { useArchiverPartenariat } from "../api/useArchiverPartenariat";
@@ -227,11 +228,9 @@ export function PartenariatsListePage() {
                     <Th>Établissements</Th>
                     <Th>Transmission</Th>
                     <Th>Statut</Th>
-                    {permissions.peutModifier ? (
-                      <th scope="col" className="whitespace-nowrap px-5 py-3 text-right font-semibold">
-                        Actions
-                      </th>
-                    ) : null}
+                    <th scope="col" className="whitespace-nowrap px-5 py-3 text-right font-semibold">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border)]">
@@ -324,33 +323,14 @@ export function PartenariatsListePage() {
                         <td className="px-5 py-4">
                           <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />
                         </td>
-                        {permissions.peutModifier ? (
-                          <td data-actions className="whitespace-nowrap px-5 py-4 text-right">
-                            <div className="inline-flex items-center gap-1">
-                            {peutModifierLigne(partenariat) ? (
-                              <Link
-                                to={`${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}`}
-                                aria-label={`Modifier ${partenariat.intitule}`}
-                                title="Modifier"
-                                className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)] hover:text-[var(--color-brand)]"
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Link>
-                            ) : null}
-                            {permissions.estPresidence ? (
-                              <button
-                                type="button"
-                                aria-label={`Archiver ${partenariat.intitule}`}
-                                title="Archiver"
-                                onClick={() => setAArchiver(partenariat)}
-                                className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)] hover:text-[var(--status-expire-fg)]"
-                              >
-                                <Archive className="h-4 w-4" />
-                              </button>
-                            ) : null}
-                            </div>
-                          </td>
-                        ) : null}
+                        <td data-actions className="whitespace-nowrap px-5 py-4 text-right">
+                          <ActionsLigneTableau
+                            nom={partenariat.intitule}
+                            versDetail={`${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}`}
+                            versModification={peutModifierLigne(partenariat) ? `${cheminBase}/partenaires-partenariats/partenariats/${partenariat.id}/modifier` : undefined}
+                            onArchiver={permissions.peutArchiver && peutModifierLigne(partenariat) ? () => setAArchiver(partenariat) : undefined}
+                          />
+                        </td>
                       </LigneTableauCliquable>
                     );
                   })}

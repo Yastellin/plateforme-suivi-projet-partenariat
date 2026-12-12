@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Archive, Check, Globe, Pencil, RefreshCw } from "lucide-react";
+import { Archive, Check, Globe, RefreshCw } from "lucide-react";
 import { usePartenaire } from "../api/usePartenaire";
-import { useUpdatePartenaire } from "../api/useUpdatePartenaire";
 import { useArchiverPartenaire } from "../api/useArchiverPartenaire";
-import { PartenaireForm } from "../components/PartenaireForm";
 import { PartenaireInformations } from "../components/PartenaireInformations";
 import { PartenaireCoordonnees } from "../components/PartenaireCoordonnees";
 import { ContactsSection } from "../components/ContactsSection";
@@ -20,7 +18,6 @@ import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirm
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { usePermissions } from "@/hooks/usePermissions";
-import type { PartenaireFormValues } from "@/lib/validators/partenaire.schema";
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext";
 import { useActionWorkflow } from "@/features/soumissions/api/useActionWorkflow";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -34,7 +31,6 @@ export function PartenaireDetailPage() {
   const { utilisateur } = useAuth();
   const permissions = usePermissions();
   const [dialogueArchivageOuvert, setDialogueArchivageOuvert] = useState(false);
-  const [editionEnCours, setEditionEnCours] = useState(false);
   const [renouvellementOuvert, setRenouvellementOuvert] = useState(false);
   const [actionWorkflow, setActionWorkflow] = useState<
     "rendre-visible" | null
@@ -42,8 +38,6 @@ export function PartenaireDetailPage() {
 
   const { data: partenaire, isLoading } = usePartenaire(id ?? "");
   useTitreBreadcrumb(partenaire?.nom);
-  const { mutate: mettreAJour, isPending: enCoursMiseAJour } =
-    useUpdatePartenaire();
   const { mutate: archiver, isPending: enCoursArchivage } =
     useArchiverPartenaire();
 
@@ -60,22 +54,6 @@ export function PartenaireDetailPage() {
       : role === "ETABLISSEMENT"
         ? "/etablissement"
         : "/decideur";
-
-  function onSoumettre(valeurs: PartenaireFormValues) {
-    if (!id) {
-      return;
-    }
-    mettreAJour(
-      { id, valeurs },
-      {
-        onSuccess: () => {
-          toast.success("Partenaire mis à jour");
-          navigate(`${cheminBase}/partenaires-partenariats/partenaires`);
-        },
-        onError: (erreur) => toast.error(erreur.message),
-      },
-    );
-  }
 
   function confirmerWorkflow() {
     const libelle = "Partenaire visible sur la vitrine";
@@ -140,22 +118,13 @@ export function PartenaireDetailPage() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {peutModifierPartenaire && !editionEnCours ? (
+            {peutModifierPartenaire ? (
               <button
                 type="button"
                 onClick={() => setRenouvellementOuvert(true)}
                 className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-text-primary)]"
               >
                 <RefreshCw className="h-3.5 w-3.5" /> Renouveler
-              </button>
-            ) : null}
-            {peutModifierPartenaire && !editionEnCours ? (
-              <button
-                type="button"
-                onClick={() => setEditionEnCours(true)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-text-primary)]"
-              >
-                <Pencil className="h-3.5 w-3.5" /> Modifier
               </button>
             ) : null}
 
@@ -212,17 +181,8 @@ export function PartenaireDetailPage() {
         <Panel className="min-w-0 lg:col-span-2">
           <PanelHeader titre="Informations" sousTitre="Fiche du partenaire" />
           <PanelBody>
-            {peutModifierPartenaire && editionEnCours ? (
-              <PartenaireForm
-                partenaire={partenaire}
-                peutGererVisibilite={permissions.estPresidence}
-                onAnnuler={() => navigate(`${cheminBase}/partenaires-partenariats/partenaires`)}
-                onSoumettre={onSoumettre}
-                enCours={enCoursMiseAJour}
-              />
-            ) : (
-              <PartenaireInformations partenaire={partenaire} />
-            )}
+            {/* La fiche consulte ; l'édition complète est réservée à /modifier. */}
+            <PartenaireInformations partenaire={partenaire} />
           </PanelBody>
         </Panel>
 

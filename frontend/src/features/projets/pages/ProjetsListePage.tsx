@@ -1,9 +1,10 @@
 // src/features/projets/pages/ProjetsListePage.tsx
 
+import { ActionsLigneTableau } from "@/components/shared/ActionsLigneTableau";
 import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Archive, FolderKanban, Pencil, Plus } from "lucide-react";
+import { FolderKanban, Plus } from "lucide-react";
 import { useProjets } from "../api/useProjets";
 
 import { useArchiverProjet } from "../api/useArchiverProjet";
@@ -73,7 +74,6 @@ export function ProjetsListePage() {
       : role === "ETABLISSEMENT"
         ? "/etablissement"
         : "/decideur";
-  const afficherActionsModification = permissions.peutModifier;
 
   const projets = filtrerListeGenerale(data?.data ?? [], role);
 
@@ -182,14 +182,12 @@ export function ProjetsListePage() {
                     >
                       Statut
                     </th>
-                    {afficherActionsModification ? (
-                      <th
-                        scope="col"
-                        className="whitespace-nowrap border-b border-[var(--color-border)] bg-[var(--color-page-bg)] px-[18px] py-[11px] text-left text-[11.5px] font-bold uppercase tracking-[.04em] text-[var(--color-text-secondary)]"
-                      >
-                        Actions
-                      </th>
-                    ) : null}
+                    <th
+                      scope="col"
+                      className="whitespace-nowrap border-b border-[var(--color-border)] bg-[var(--color-page-bg)] px-[18px] py-[11px] text-left text-[11.5px] font-bold uppercase tracking-[.04em] text-[var(--color-text-secondary)] text-right"
+                    >
+                      Actions
+                    </th>
 
                   </tr>
                 </thead>
@@ -246,40 +244,14 @@ export function ProjetsListePage() {
                             tonalite={info.tonalite}
                           />
                         </td>
-                        {afficherActionsModification ? (
-                          <td data-actions className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
-                            <div className="flex flex-wrap items-center gap-2">
-                            {peutModifierProjet(projet, role) ? (
-                              <Link
-                                to={`${cheminBase}/projets/${projet.id}/modifier`}
-                                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-                                aria-label={`Modifier ${projet.nom}`}
-                              >
-                                <Pencil className="h-3 w-3" aria-hidden="true" />
-                                Modifier
-                              </Link>
-                            ) : (
-                              <span
-                                className="text-[var(--color-text-secondary)]"
-                                aria-label="Modification non autorisée"
-                              >
-                                —
-                              </span>
-                            )}
-                            {permissions.peutArchiver ? (
-                              <button
-                                type="button"
-                                onClick={() => setAArchiver(projet)}
-                                aria-label={`Archiver ${projet.nom}`}
-                                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--status-expire-fg)] hover:text-[var(--status-expire-fg)]"
-                              >
-                                <Archive className="h-3 w-3" aria-hidden="true" />
-                                Archiver
-                              </button>
-                            ) : null}
-                            </div>
-                          </td>
-                        ) : null}
+                        <td data-actions className="border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
+                          <ActionsLigneTableau
+                            nom={projet.nom}
+                            versDetail={`${cheminBase}/projets/${projet.id}`}
+                            versModification={peutModifierProjet(projet, role) ? `${cheminBase}/projets/${projet.id}/modifier` : undefined}
+                            onArchiver={permissions.peutArchiver && peutModifierProjet(projet, role) ? () => setAArchiver(projet) : undefined}
+                          />
+                        </td>
 
                       </LigneTableauCliquable>
                     );

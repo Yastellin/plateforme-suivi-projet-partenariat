@@ -74,6 +74,28 @@ describe.each(pages)('navigation des lignes : %s', (_nom, Page, detail) => {
     }
   });
 
+  // Les conventions ne sont routées que pour Présidence et Décideur.
+  it.each(_nom === 'Conventions' ? ['PRESIDENCE', 'DECIDEUR'] as const : ['PRESIDENCE', 'ETABLISSEMENT', 'DECIDEUR'] as const)('sépare Voir et Modifier avec des icônes accessibles pour %s', async (role) => {
+    etat.role = role;
+    const base = role === 'PRESIDENCE' ? '/presidence' : role === 'ETABLISSEMENT' ? '/etablissement' : '/decideur';
+    await afficher(Page);
+    const voir = conteneur.querySelector('td[data-actions] a[title="Voir"]')!;
+    expect(voir.getAttribute('aria-label')).toMatch(/^Voir /);
+    expect(voir.querySelector('svg')).not.toBeNull();
+    await click(voir.querySelector('svg')!);
+    expect(position()).toBe(`${base}/${detail}`);
+    await afficher(Page);
+    const modifier = conteneur.querySelector('td[data-actions] a[title="Modifier"]');
+    if (role === 'DECIDEUR') {
+      expect(modifier).toBeNull();
+      expect(conteneur.querySelector('td[data-actions] button')).toBeNull();
+    } else {
+      expect(modifier?.getAttribute('aria-label')).toMatch(/^Modifier /);
+      await click(modifier!.querySelector('svg')!);
+      expect(position()).toBe(`${base}/${detail}/modifier`);
+    }
+  });
+
   it('ne navigue ni sur le fond de la cellule Actions ni sur Archiver', async () => {
     await afficher(Page);
     const actions = conteneur.querySelector('tbody td[data-actions]')!;

@@ -1,9 +1,10 @@
 // src/features/partenaires/pages/PartenairesListePage.tsx
 
+import { ActionsLigneTableau } from "@/components/shared/ActionsLigneTableau";
 import { LigneTableauCliquable } from "@/components/shared/LigneTableauCliquable";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Archive, Handshake, Pencil } from "lucide-react";
+import { Handshake } from "lucide-react";
 import { toast } from "sonner";
 import { usePartenaires } from "../api/usePartenaires";
 
@@ -193,30 +194,13 @@ export function PartenairesListePage() {
                         />
                       </td>
                       <td data-actions className="whitespace-nowrap border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
-                        <div className="inline-flex items-center gap-1">
-                          {peutModifierLigne(partenaire) ? (
-                            <Link
-                              to={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
-                              aria-label={`Modifier ${partenaire.nom}`}
-                              title="Modifier"
-                              className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)] hover:text-[var(--color-brand)]"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Link>
-                          ) : null}
-                          {permissions.peutArchiver ? (
-                            <button
-                              type="button"
-                              aria-label={`Archiver ${partenaire.nom}`}
-                              title="Archiver"
-                              onClick={() => setAArchiver(partenaire)}
-                              className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)] hover:text-[var(--status-expire-fg)]"
-                            >
-                              <Archive className="h-4 w-4" />
-                            </button>
-                          ) : null}
-                        </div>
-                      </td>
+                            <ActionsLigneTableau
+                              nom={partenaire.nom}
+                              versDetail={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
+                              versModification={peutModifierLigne(partenaire) ? `${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}/modifier` : undefined}
+                              onArchiver={permissions.peutArchiver && peutModifierLigne(partenaire) ? () => setAArchiver(partenaire) : undefined}
+                            />
+                          </td>
                     </LigneTableauCliquable>
                   ))}
                 </tbody>
