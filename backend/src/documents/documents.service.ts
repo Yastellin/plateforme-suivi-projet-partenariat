@@ -67,7 +67,7 @@ export class DocumentsService {
   async upload(
     fichier: Express.Multer.File,
     dto: UploadDocumentDto,
-    utilisateur?: ContexteUtilisateur | null,
+    utilisateur: ContexteUtilisateur,
   ): Promise<DocumentResponseDto> {
     if (!fichier) throw new BadRequestException('Aucun fichier fourni');
 
@@ -78,7 +78,7 @@ export class DocumentsService {
       );
     }
 
-    await this.verifierParent(parent);
+    await this.verifierParent(parent, utilisateur);
 
     const nomFichier = this.nettoyerNomFichier(
       dto.nom_fichier || fichier.originalname,
@@ -231,12 +231,14 @@ export class DocumentsService {
 
   async remove(
     id: string,
-    utilisateur?: ContexteUtilisateur | null,
+    utilisateur: ContexteUtilisateur,
   ): Promise<{ message: string }> {
     const document = await this.findOne(id);
     if (document.est_archive) {
       throw new BadRequestException('Ce document est déjà archivé');
     }
+
+    await this.verifierGestionDocument(document, utilisateur);
 
     // L'archivage logique conserve le fichier, son nom et toutes ses versions.
     await this.documentRepo.update(id, { est_archive: true });
@@ -256,7 +258,7 @@ export class DocumentsService {
     id: string,
     utilisateur: ContexteUtilisateur,
   ): Promise<{ id: string; supprime: boolean }> {
-    if (utilisateur.role !== Role.PRESIDENCE) {
+    if (utilisateur?.role !== Role.PRESIDENCE) {
       throw new ForbiddenException('Suppression réservée à la Présidence');
     }
     return this.documentRepo.manager.transaction(async (manager) => {
@@ -281,7 +283,7 @@ export class DocumentsService {
           'Suppression disponible pour les documents des projets, partenariats, conventions et partenaires uniquement',
         );
       }
-      await this.verifierParent(parent, manager);
+      await this.verifierGestionDocument(document, utilisateur, manager);
       if (
         await repo.exists({
           where: { url_fichier: document.url_fichier, id: Not(id) },
@@ -317,12 +319,16 @@ export class DocumentsService {
   async modifierMetadonnees(
     id: string,
     dto: UpdateDocumentDto,
-    utilisateur?: ContexteUtilisateur | null,
+    utilisateur: ContexteUtilisateur,
   ): Promise<DocumentResponseDto> {
     const document = await this.documentRepo.findOne({
       where: { id, est_archive: false },
     });
     if (!document) throw new NotFoundException('Document non trouve');
+
+    // Vérifier même une requête sans changement : aucun endpoint de mutation
+    // ne doit accepter une donnée en lecture seule.
+    await this.verifierGestionDocument(document, utilisateur);
 
     const nouveauNom =
       dto.nom_fichier !== undefined
@@ -378,6 +384,21 @@ export class DocumentsService {
     return this.findOne(id);
   }
 
+  /** Contrôle partagé avec la restauration d'archives, qui peut remplacer une
+   * version active. Toujours vérifier avant de modifier une version ou un fichier.
+   */
+  async verifierGestionDocument(
+    document: Partial<Record<ParentDocument['cle'], string | null>>,
+    utilisateur: ContexteUtilisateur | undefined,
+    manager?: EntityManager,
+  ): Promise<void> {
+    await this.verifierParent(
+      this.extraireParent(document),
+      utilisateur,
+      manager,
+    );
+  }
+
   private extraireParent(
     dto: Partial<Record<ParentDocument['cle'], string | null>>,
   ): ParentDocument | null {
@@ -399,10 +420,22 @@ export class DocumentsService {
   }
 
   private async verifierParent(
-    parent: ParentDocument,
+    parent: ParentDocument | null,
+    utilisateur: ContexteUtilisateur | undefined,
     manager?: EntityManager,
   ): Promise<void> {
-    let existant: unknown;
+    // Le contrôleur fournit l'acteur issu du JWT, jamais un rôle fourni dans
+    // le body. Garder aussi le contrôle de rôle au niveau service (défense en profondeur).
+    if (utilisateur?.role !== Role.PRESIDENCE) {
+      throw new ForbiddenException(
+        'Gestion documentaire réservée à la Présidence',
+      );
+    }
+    if (!parent) {
+      throw new BadRequestException('Document sans entité parente');
+    }
+    let existant:
+      Projet | Convention | CotutelleThese | Partenariat | Partenaire | null;
     let intituleManquant = 'Entite liee non trouvee';
 
     switch (parent.cle) {
@@ -450,6 +483,23 @@ export class DocumentsService {
 
     if (!existant) {
       throw new NotFoundException(intituleManquant);
+    }
+
+    // L'origine, et non le rattachement à un établissement, définit la propriété.
+    // Les conventions et cotutelles n'ont pas de cree_par_role : leur création
+    // est réservée à la Présidence dans leurs contrôleurs ; ne pas leur inventer
+    // un propriétaire à partir des projets/établissements liés.
+    const porteUneOrigine = [
+      'projet_id',
+      'partenariat_id',
+      'partenaire_id',
+    ].includes(parent.cle);
+    const origine = 'cree_par_role' in existant ? existant.cree_par_role : null;
+    if (porteUneOrigine && origine !== Role.PRESIDENCE) {
+      // Refus par défaut, y compris une origine historique inconnue (null).
+      throw new ForbiddenException(
+        'Action non autorisée : donnée en lecture seule',
+      );
     }
   }
 
