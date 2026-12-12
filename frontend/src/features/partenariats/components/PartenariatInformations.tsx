@@ -1,7 +1,7 @@
 // src/features/partenariats/components/PartenariatInformations.tsx
 
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { LienDetailContextuel } from '@/components/shared/LienDetailContextuel';
 import { LogoMedia } from '@/components/shared/ImageMedia';
 import { formaterDate } from '@/lib/format';
 import { LIBELLES_DOMAINE_PARTENARIAT } from '@/lib/status-mappings';
@@ -86,7 +86,7 @@ export function PartenariatInformations({ partenariat, cheminBase }: Partenariat
             <ul className="flex flex-col gap-2 text-[13.5px]">
               {partenariat.partenaires.map((partenaire) => (
                 <li key={partenaire.id}>
-                  <Link
+                  <LienDetailContextuel
                     to={`${cheminBase}/partenaires-partenariats/partenaires/${partenaire.id}`}
                     className="flex items-center gap-2.5 font-semibold text-[var(--color-brand)] hover:underline"
                   >
@@ -97,7 +97,7 @@ export function PartenariatInformations({ partenariat, cheminBase }: Partenariat
                       loading="lazy"
                     />
                     {partenaire.nom}
-                  </Link>
+                  </LienDetailContextuel>
                 </li>
               ))}
             </ul>

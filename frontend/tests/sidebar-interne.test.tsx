@@ -208,3 +208,14 @@ describe.each(['PRESIDENCE', 'DECIDEUR'])('contexte du menu pour %s', (role) => 
     expect(actifs[0].getAttribute('href')).toBe(`${base}/${fiche.substring(0, fiche.lastIndexOf('/'))}`);
   });
 });
+
+describe('priorité absolue de la provenance dans le menu', () => {
+  it.each(['/presidence/projets', '/presidence/projets/projet-1/modifier', '/presidence/partenaires-partenariats/partenaires'])('garde uniquement Établissements actif si le state accompagne %s', async (pathname) => {
+    await act(async () => racine.render(createElement(MemoryRouter, {
+      initialEntries: [{ pathname, state: { fromEstablishment: { id: 'fds', name: 'FDS' } } }],
+    }, createElement(SidebarInterne))));
+    const actifs = conteneur.querySelectorAll('nav a[aria-current="page"]');
+    expect(actifs).toHaveLength(1);
+    expect(actifs[0].getAttribute('href')).toBe('/presidence/etablissements');
+  });
+});
