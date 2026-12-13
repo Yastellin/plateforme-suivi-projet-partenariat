@@ -58,7 +58,7 @@ export function ConventionsPrioritaires() {
           {conventions.length} priorité{conventions.length > 1 ? 's' : ''} · défilement horizontal
         </p>
         <div className="flex items-center gap-1" aria-label="Parcourir les conventions prioritaires">
-          <button
+          <button title="Voir les conventions précédentes"
             type="button"
             onClick={() => defiler(-1)}
             aria-label="Voir les conventions précédentes"
@@ -66,7 +66,7 @@ export function ConventionsPrioritaires() {
           >
             <ArrowLeft className="h-3.5 w-3.5" />
           </button>
-          <button
+          <button title="Voir les conventions suivantes"
             type="button"
             onClick={() => defiler(1)}
             aria-label="Voir les conventions suivantes"

@@ -258,7 +258,11 @@ export function PublicationsListePage() {
                     return (
                       <tr key={publication.id} className="hover:bg-[var(--color-page-bg)]">
                         <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
-                          <Link
+                          <Link title={
+                              estPubliee
+                                ? `Ouvrir le détail de la publication ${publication.titre}`
+                                : `Ouvrir l'éditeur de la publication ${publication.titre}`
+                            }
                             to={cheminDetail}
                             aria-label={
                               estPubliee

@@ -21,6 +21,7 @@ interface ContactFormProps {
 
 // Formulaire d'ajout ou de modification d'un contact rattache a un
 // partenaire (RG28) : validation temps reel via Zod + react-hook-form.
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: ContactFormProps) {
   const creation = useCreerContact(partenaireId)
   const modification = useModifierContact(partenaireId)
@@ -119,10 +120,10 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onAnnuler} disabled={enCours}>
+        <Button type="button" variant="secondary" onClick={onAnnuler} disabled={enCours}>
           Annuler
         </Button>
-        <Button type="submit" disabled={enCours || !isValid}>
+        <Button variant="primary" type="submit" disabled={enCours || !isValid}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {contact ? "Enregistrer" : "Ajouter le contact"}
         </Button>

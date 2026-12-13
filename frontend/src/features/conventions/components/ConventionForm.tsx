@@ -57,6 +57,7 @@ function traduireErreurConvention(message: string): string {
   return message
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFormProps) {
   const [documentsEnAttente, setDocumentsEnAttente] = useState<DocumentEnAttente[]>([])
   const creation = useCreateConvention()
@@ -147,7 +148,7 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
     dateSignatureAtteinte &&
     (statut === "BROUILLON" || statut === "EN_ATTENTE_SIGNATURE" || statut === "SIGNEE")
 
-  const onSubmit = (valeurs: ConventionFormValues) => { 
+  const onSubmit = (valeurs: ConventionFormValues) => {
     // Conversion explicite de la sentinelle "Aucun" en "" (puis null via
     // normaliserPayload) : le backend attend un UUID ou une valeur absente.
     const valeursEnvoyees: ConventionFormValues = {
@@ -360,16 +361,15 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
       ) : null}
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-border)] pt-5">
-        <Button type="submit" disabled={enCours}>
+        <Button variant="primary" type="submit" disabled={enCours}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {convention ? "Enregistrer les modifications" : "Créer la convention"}
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={onAnnuler}
           disabled={enCours}
-          className="border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)]"
         >
           Annuler
         </Button>

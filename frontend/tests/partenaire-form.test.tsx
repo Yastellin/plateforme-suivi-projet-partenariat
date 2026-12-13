@@ -61,8 +61,9 @@ describe('formulaire de partenaire', () => {
     expect(enregistrer?.parentElement?.className).toContain('gap-3');
     expect(annuler?.type).toBe('button');
     expect(boutons.indexOf(annuler!)).toBe(boutons.indexOf(enregistrer!) + 1);
-    expect(annuler?.className).toContain('border-[var(--color-border)]');
-    expect(annuler?.className).toContain('text-[var(--color-text-secondary)]');
+    expect(annuler?.getAttribute('data-variant')).toBe('secondary');
+    expect(annuler?.className).toContain('border-gray-300');
+    expect(annuler?.className).toContain('text-gray-900');
 
     await act(async () => annuler?.click());
 

@@ -203,7 +203,9 @@ function LigneDocument({
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Bleu : consulter/modifier ; rouge : suppression avec confirmation existante.
+          Isoler les clics sans changer les permissions de gestion documentaire. */}
+      <div className="flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
         {document.est_archive ? (
           <Badge variant="outline">Archivée</Badge>
         ) : (
@@ -211,8 +213,8 @@ function LigneDocument({
         )}
         {peutAgir ? (
           <>
-            <Button
-              variant="ghost"
+            <Button type="button"
+              variant="info"
               size="icon"
               onClick={() => setModifierOuvert(true)}
               aria-label={`Modifier ${document.nom_fichier}`}
@@ -228,8 +230,8 @@ function LigneDocument({
               onChange={onFichierChoisi}
               aria-label={`Fichier de la nouvelle version de ${document.nom_fichier}`}
             />
-            <Button
-              variant="ghost"
+            <Button type="button" title={`Nouvelle version de ${document.nom_fichier}`}
+              variant="info"
               size="sm"
               onClick={() => fichierRef.current?.click()}
               disabled={nouvelleVersion.isPending}
@@ -241,19 +243,20 @@ function LigneDocument({
           </>
         ) : null}
         {onSupprimer ? (
-          <button
+          <Button
             type="button"
+            variant="dangerGhost"
+            size="icon"
             onClick={onSupprimer}
             disabled={suppressionEnCours || nouvelleVersion.isPending}
             aria-label={`Supprimer ${document.nom_fichier}`}
             title={`Supprimer ${document.nom_fichier}`}
-            className="rounded-md p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-red-950/40"
           >
             <Trash2 size={16} aria-hidden="true" />
-          </button>
+          </Button>
         ) : null}
-        <Button
-          variant="ghost"
+        <Button type="button"
+          variant="info"
           size="icon"
           onClick={onTelecharger}
           aria-label={`Télécharger ${document.nom_fichier}`}

@@ -51,6 +51,7 @@ function valeursFormulaire(projet?: Projet): ProjetFormValues {
     };
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
   const creation = useCreateProjet()
   const modification = useUpdateProjet(projet?.id ?? "")
@@ -192,8 +193,8 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onAnnuler} disabled={enCours}>Annuler</Button>
-        <Button type="submit" disabled={enCours || !isValid}>
+        <Button type="button" variant="secondary" onClick={onAnnuler} disabled={enCours}>Annuler</Button>
+        <Button variant="primary" type="submit" disabled={enCours || !isValid}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {projet ? "Enregistrer les modifications" : "Créer le projet"}
         </Button>

@@ -111,7 +111,7 @@ export function PhotosSelection({
                 <span className="truncate text-xs text-muted-foreground">
                   {fichier.name}
                 </span>
-                <Button
+                <Button title={`Retirer ${fichier.name}`}
                   type="button"
                   variant="ghost"
                   size="icon"

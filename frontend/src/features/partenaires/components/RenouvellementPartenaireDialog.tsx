@@ -67,6 +67,7 @@ function initialiser(elements: ElementRenouvelable[]): Record<string, EtatLigne>
 }
 
 /** Formulaire de renouvellement groupé : choix des éléments, date de fin et modifications. */
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props) {
   const { data, isLoading, isError, error } = useRenouvellementPartenaire(partenaireId, true);
   const renouvellement = useRenouvelerPartenaire(partenaireId);
@@ -243,10 +244,10 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
           })}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onFermer}>
+            <Button type="button" variant="secondary" onClick={onFermer}>
               Annuler
             </Button>
-            <Button type="submit" disabled={renouvellement.isPending || elementsRenouvelables.length === 0}>
+            <Button variant="primary" type="submit" disabled={renouvellement.isPending || elementsRenouvelables.length === 0}>
               {renouvellement.isPending ? "Enregistrement…" : "Renouveler"}
             </Button>
           </DialogFooter>

@@ -1,5 +1,6 @@
 // src/features/auth/pages/ResetPasswordPage.tsx
 
+import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useSearchParams } from "react-router-dom"
@@ -44,6 +45,7 @@ function Panneau({ ton, titre, message }: { ton: "succes" | "erreur"; titre: str
   )
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ResetPasswordPage() {
   const [parametres] = useSearchParams()
   const token = parametres.get("token") ?? ""
@@ -169,14 +171,14 @@ export function ResetPasswordPage() {
           />
         </div>
 
-        <button type="submit" disabled={boutonBloque} className={`${CLASSE_BOUTON_PRIMAIRE} mb-4`}>
+        <Button variant="primary" type="submit" disabled={boutonBloque} className="mb-4 w-full">
           {reinitialisation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
           {secondesRestantes > 0
             ? `Réessayez dans ${secondesRestantes}s`
             : reinitialisation.isPending
               ? "Enregistrement en cours…"
               : "Définir le mot de passe"}
-        </button>
+        </Button>
 
         <Link to="/connexion" className={CLASSE_LIEN_RETOUR}>
           Retour à la connexion

@@ -28,10 +28,10 @@ function ActionsDocument({ document, cheminBase }: { document: DocumentFichier; 
 
   return (
     <div className="flex items-center gap-1">
-      <Link to={`${cheminBase}/documents/${document.id}`} className="rounded p-1 text-[var(--color-text-secondary)] hover:bg-[var(--color-active-zone)] hover:text-[var(--color-brand-deep)]" aria-label="Ouvrir le document">
+      <Link title="Ouvrir le document" to={`${cheminBase}/documents/${document.id}`} className="rounded p-1 text-[var(--color-text-secondary)] hover:bg-[var(--color-active-zone)] hover:text-[var(--color-brand-deep)]" aria-label="Ouvrir le document">
         <ExternalLink size={14} />
       </Link>
-      <button
+      <button title={`Télécharger ${document.nom_fichier}`}
         type="button"
         onClick={() => telechargement.mutate({ id: document.id, nomFichier: document.nom_fichier })}
         disabled={telechargement.isPending}

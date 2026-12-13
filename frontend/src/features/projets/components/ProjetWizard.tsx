@@ -84,6 +84,7 @@ function valeursInitialesProjet(): ProjetFormValues {
 // Wizard multi-etapes pour la creation d'un projet (section 7.2 :
 // "wizard de creation"). L'etablissement cree toujours en BROUILLON
 // (section 5). Etapes numerotees, barre de progression, recapitulatif.
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
   const [cleDocuments, setCleDocuments] = useState(0);
   const [etapeActive, setEtapeActive] = useState(0);
@@ -565,7 +566,7 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
       <div className="flex justify-between">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={precedent}
           disabled={etapeActive === 0 || creation.isPending}
         >
@@ -573,6 +574,7 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
         </Button>
         <div className="flex gap-2">
           <Button
+            variant="primary"
             type="button"
             onClick={suivant}
             disabled={creation.isPending || uploadDocument.isPending}
@@ -582,10 +584,9 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={handleCancel}
             disabled={creation.isPending || uploadDocument.isPending}
-            className="border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)]"
           >
             Annuler
           </Button>

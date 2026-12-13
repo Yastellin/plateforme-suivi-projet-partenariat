@@ -238,7 +238,7 @@ function LayoutInterne() {
               aria-hidden="true"
             />
             <div className="absolute left-0 top-0 h-full w-[248px] max-w-[85vw]">
-              <button
+              <button title="Fermer la navigation"
                 type="button"
                 onClick={() => setMenuMobileOuvert(false)}
                 aria-label="Fermer la navigation"

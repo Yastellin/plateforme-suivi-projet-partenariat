@@ -1,5 +1,6 @@
 // src/features/auth/components/LoginForm.tsx
 
+import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -13,6 +14,7 @@ import { useLogin } from "../api/useLogin";
 import { useAuth } from "@/hooks/useAuth";
 import { cheminTableauDeBord } from "@/router";
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function LoginForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -104,10 +106,12 @@ export function LoginForm() {
         </Link>
       </div>
 
-      <button
+      <Button
+
+        variant="primary"
         type="submit"
         disabled={boutonBloque}
-        className="flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-3.5 py-[11px] text-[13.5px] font-semibold text-white transition-colors hover:border-[var(--color-brand-hover)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-70"
+        className="w-full"
       >
         {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
         {secondesRestantes > 0
@@ -115,7 +119,7 @@ export function LoginForm() {
           : isPending
             ? 'Connexion en cours…'
             : 'Se connecter'}
-      </button>
+      </Button>
     </form>
   );
 }

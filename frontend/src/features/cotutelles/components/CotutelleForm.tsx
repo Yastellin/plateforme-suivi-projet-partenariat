@@ -24,6 +24,7 @@ const TYPES = [
   { value: "COENCADREMENT", label: "Co-encadrement" },
 ]
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function CotutelleForm({ cotutelle, onSucces, onAnnuler }: CotutelleFormProps) {
   const creation = useCreateCotutelle()
   const modification = useUpdateCotutelle(cotutelle?.id ?? "")
@@ -168,16 +169,15 @@ export function CotutelleForm({ cotutelle, onSucces, onAnnuler }: CotutelleFormP
       </div>
 
       <div className="flex flex-wrap justify-end gap-2">
-        <Button type="submit" disabled={enCours || !isValid}>
+        <Button variant="primary" type="submit" disabled={enCours || !isValid}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {cotutelle ? "Enregistrer les modifications" : "Creer la cotutelle"}
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={onAnnuler}
           disabled={enCours}
-          className="border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)]"
         >
           Annuler
         </Button>

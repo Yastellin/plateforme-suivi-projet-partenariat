@@ -206,7 +206,7 @@ export function TableauDeBordEtablissement() {
                           <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />
                         </td>
                         <td className="border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
-                          <Link
+                          <Link title="Ouvrir le projet"
                             to={`/etablissement/projets/${projet.id}`}
                             aria-label="Ouvrir le projet"
                             className="inline-flex rounded-md p-1 text-[var(--color-text-secondary)] hover:bg-[var(--color-active-zone)] hover:text-[var(--color-brand-deep)]"

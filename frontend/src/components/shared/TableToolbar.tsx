@@ -30,7 +30,7 @@ export function TableToolbar({
           className="w-full min-w-0 flex-1 bg-transparent text-[13px] text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-secondary)]"
         />
         {valeurRecherche ? (
-          <button
+          <button title="Effacer la recherche"
             type="button"
             onClick={() => onRechercheChange('')}
             aria-label="Effacer la recherche"
