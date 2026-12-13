@@ -146,7 +146,7 @@ export function SidebarInterne() {
       style={{ fontFamily: POLICE_SIDEBAR }}
       className="relative flex h-full flex-shrink-0 flex-col overflow-visible bg-[#111827] text-[#9ca3af]"
     >
-      <button
+      <button title={reduit ? 'Déplier la barre latérale' : 'Réduire la barre latérale'}
         type="button"
         onClick={() => setReduit((valeur) => !valeur)}
         aria-label={reduit ? 'Déplier la barre latérale' : 'Réduire la barre latérale'}
@@ -211,7 +211,8 @@ export function SidebarInterne() {
                           type="button"
                           onClick={() => basculerGroupe(item.cle)}
                           aria-expanded={ouvert}
-                          title={reduit ? item.libelle : undefined}
+                          aria-label={item.libelle}
+                          title={item.libelle}
                           className={classeItem(actif && !reduit)}
                         >
                           <Icone className="h-[18px] w-[18px] flex-shrink-0" />
@@ -254,7 +255,8 @@ export function SidebarInterne() {
                     <Link
                       key={item.cle}
                       to={item.chemin ?? '#'}
-                      title={reduit ? item.libelle : undefined}
+                      aria-label={item.libelle}
+                          title={item.libelle}
                       aria-current={actif ? 'page' : undefined}
                       className={classeItem(actif)}
                     >

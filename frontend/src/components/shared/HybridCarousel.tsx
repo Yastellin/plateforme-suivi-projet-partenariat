@@ -88,6 +88,7 @@ export function HybridCarousel<T>({
             className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full shadow-md"
             onClick={precedent}
             aria-label="Élément précédent"
+            title="Élément précédent"
           >
             <ChevronLeft size={18} />
           </Button>
@@ -98,6 +99,7 @@ export function HybridCarousel<T>({
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full shadow-md"
             onClick={suivant}
             aria-label="Élément suivant"
+            title="Élément suivant"
           >
             <ChevronRight size={18} />
           </Button>
@@ -111,6 +113,7 @@ export function HybridCarousel<T>({
               key={cleItem(item, i)}
               type="button"
               aria-label={`Aller à l'élément ${i + 1}`}
+                title={`Aller à l'élément ${i + 1}`}
               onClick={() => aller(i)}
               className={cn(
                 "h-1.5 w-1.5 rounded-full bg-background/60 transition-all",

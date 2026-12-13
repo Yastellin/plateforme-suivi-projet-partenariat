@@ -129,6 +129,7 @@ function ResultatsVerification({
   );
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function PartenaireCreatePage() {
   const navigate = useNavigate();
   const [parametresRecherche] = useSearchParams();
@@ -290,12 +291,12 @@ export function PartenaireCreatePage() {
                 Vérifiez d’abord si ce partenaire est déjà enregistré.
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={() => setDialogueOuvert(true)}>
+                <Button variant="primary" type="button" onClick={() => setDialogueOuvert(true)}>
                   Vérifier le nom
                 </Button>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={annulerCreation}
                 >
                   Annuler
@@ -309,7 +310,7 @@ export function PartenaireCreatePage() {
       <Dialog open={dialogueOuvert} onOpenChange={setDialogueOuvert}>
         <DialogContent className="sm:max-w-[560px]" showCloseButton={false}>
           <DialogClose asChild>
-            <button
+            <button title="Fermer la vérification du partenaire"
               type="button"
               aria-label="Fermer la vérification du partenaire"
               className="absolute right-3 top-3 rounded-md p-2 text-muted-foreground hover:bg-muted"
@@ -376,12 +377,13 @@ export function PartenaireCreatePage() {
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => setDialogueOuvert(false)}
             >
               Annuler
             </Button>
             <Button
+              variant="primary"
               type="button"
               onClick={continuerVersFormulaire}
               disabled={!peutContinuer}

@@ -198,7 +198,7 @@ export function DocumentDropzone({
             </p>
             <div className="flex items-center gap-2">
               <input {...getInputProps({ className: "sr-only" })} />
-              <Button type="button" variant="outline" size="sm" onClick={open} disabled={envoiEnCours}>
+              <Button type="button" variant="secondary" size="sm" onClick={open} disabled={envoiEnCours}>
                 Ajouter des documents
               </Button>
             </div>
@@ -229,7 +229,7 @@ export function DocumentDropzone({
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
+                <Button title={`Retirer ${document.fichier.name}`}
                   type="button"
                   variant="ghost"
                   size="icon-sm"
@@ -257,7 +257,7 @@ export function DocumentDropzone({
               Ces documents seront téléversés après la création de l’entité.
             </p>
           ) : (
-            <Button type="button" onClick={handleEnvoyer} disabled={envoiEnCours}>
+            <Button type="button" variant="primary" onClick={handleEnvoyer} disabled={envoiEnCours}>
               {envoiEnCours
                 ? `Téléversement en cours… ${progression}%`
                 : `Téléverser ${documentsSelectionnes.length === 1 ? "le document" : "les documents"}`}

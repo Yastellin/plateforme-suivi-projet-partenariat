@@ -40,7 +40,7 @@ export function TopbarInterne({ onOuvrirRecherche, onOuvrirNotifications, onOuvr
   return (
     <header className="flex h-[58px] flex-shrink-0 items-center gap-4 border-b border-[var(--color-chrome-border)] bg-[var(--color-chrome-bg)] px-6">
       {onOuvrirMenu ? (
-        <button
+        <button title="Ouvrir la navigation"
           type="button"
           onClick={onOuvrirMenu}
           aria-label="Ouvrir la navigation"
@@ -51,7 +51,7 @@ export function TopbarInterne({ onOuvrirRecherche, onOuvrirNotifications, onOuvr
       ) : null}
 
       <div className="ml-auto flex items-center gap-2.5">
-        <button
+        <button type="button"
           onClick={onOuvrirRecherche}
           className="hidden h-9 min-w-[320px] items-center gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] bg-[var(--color-page-bg)] px-3 text-left text-[13px] text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] md:flex"
         >
@@ -62,7 +62,7 @@ export function TopbarInterne({ onOuvrirRecherche, onOuvrirNotifications, onOuvr
           </kbd>
         </button>
 
-        <button
+        <button type="button" title="Rechercher"
           onClick={onOuvrirRecherche}
           aria-label="Rechercher"
           className="grid h-9 w-9 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] hover:text-[var(--color-brand)] md:hidden"
@@ -73,7 +73,7 @@ export function TopbarInterne({ onOuvrirRecherche, onOuvrirNotifications, onOuvr
         <ThemeToggle />
 
         {peutAfficherCloche ? (
-          <button
+          <button type="button" title="Ouvrir les notifications"
             onClick={onOuvrirNotifications}
             aria-label="Ouvrir les notifications"
             className="relative grid h-9 w-9 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] hover:text-[var(--color-brand)]"
@@ -84,7 +84,7 @@ export function TopbarInterne({ onOuvrirRecherche, onOuvrirNotifications, onOuvr
         ) : null}
 
         {peutAfficherNouveauProjet ? (
-          <button className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)]">
+          <button type="button" className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)]">
             <Plus className="h-3.5 w-3.5" />
             Nouveau projet
           </button>

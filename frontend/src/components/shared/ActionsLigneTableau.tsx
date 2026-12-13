@@ -1,5 +1,6 @@
 import { Archive, Eye, Pencil } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { lireProvenanceEtablissement } from '@/lib/navigation-etablissement';
 
 interface Props {
@@ -8,8 +9,6 @@ interface Props {
   versModification?: string;
   onArchiver?: () => void;
 }
-
-const CLASSE_ACTION = 'grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)]';
 
 /** Actions identiques dans les listes : Voir consulte, Modifier ouvre une route
  * dédiée, Archiver conserve sa confirmation (ce n'est pas une suppression).
@@ -27,18 +26,24 @@ export function ActionsLigneTableau({ nom, versDetail, versModification, onArchi
       onAuxClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <Link state={state} to={versDetail} aria-label={`Voir ${nom}`} title="Voir" className={`${CLASSE_ACTION} hover:text-[var(--color-brand)]`}>
-        <Eye className="h-4 w-4" aria-hidden="true" />
-      </Link>
-      {versModification ? (
-        <Link state={state} to={versModification} aria-label={`Modifier ${nom}`} title="Modifier" className={`${CLASSE_ACTION} hover:text-[var(--color-brand)]`}>
-          <Pencil className="h-4 w-4" aria-hidden="true" />
+      {/* De vrais liens bleus préservent navigation native et provenance. */}
+      <Button asChild variant="info" size="icon">
+        <Link state={state} to={versDetail} aria-label={`Voir ${nom}`} title="Voir">
+          <Eye className="h-4 w-4" aria-hidden="true" />
         </Link>
+      </Button>
+      {versModification ? (
+        <Button asChild variant="info" size="icon">
+          <Link state={state} to={versModification} aria-label={`Modifier ${nom}`} title="Modifier">
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </Button>
       ) : null}
       {onArchiver ? (
-        <button type="button" onClick={onArchiver} aria-label={`Archiver ${nom}`} title="Archiver" className={`${CLASSE_ACTION} hover:text-[var(--status-expire-fg)]`}>
+        // Le rouge annonce le risque ; la confirmation métier reste chez l'appelant.
+        <Button type="button" variant="dangerGhost" size="icon" onClick={onArchiver} aria-label={`Archiver ${nom}`} title="Archiver">
           <Archive className="h-4 w-4" aria-hidden="true" />
-        </button>
+        </Button>
       ) : null}
     </div>
   );

@@ -1,4 +1,5 @@
 // src/features/comptes/components/FormulaireMotDePasse.tsx
+import { Button } from "@/components/ui/button";
 import { useId, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -49,6 +50,7 @@ const REGLES = [
 const CLASSE_CHAMP =
   "h-10 w-full rounded-xl border bg-white px-3.5 pr-11 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 disabled:opacity-60 dark:bg-white/5 dark:text-slate-100"
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function FormulaireMotDePasse() {
   const [secousse, setSecousse] = useState(false)
   const [visibilite, setVisibilite] = useState<
@@ -125,7 +127,9 @@ export function FormulaireMotDePasse() {
     const Icone = visible ? EyeOff : Eye
 
     return (
-      <button
+      <button title={
+          visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
+        }
         type="button"
         aria-label={
           visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
@@ -360,16 +364,16 @@ export function FormulaireMotDePasse() {
       </div>
 
       <div>
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={changement.isPending || !isValid}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {changement.isPending && (
             <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
           Modifier le mot de passe
-        </button>
+        </Button>
       </div>
     </motion.form>
   )

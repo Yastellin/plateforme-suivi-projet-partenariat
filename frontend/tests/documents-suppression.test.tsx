@@ -64,6 +64,9 @@ describe('suppression définitive depuis la liste documentaire partagée', () =>
     await afficher(cible);
     const telechargement = conteneur.querySelector('[aria-label="Télécharger export_tout.pdf"]');
     expect(corbeille().nextElementSibling).toBe(telechargement);
+    expect(corbeille().dataset.variant).toBe('dangerGhost');
+    expect(corbeille().dataset.size).toBe('icon');
+    expect(telechargement?.getAttribute('data-variant')).toBe('info');
     await cliquer(corbeille());
     expect(etat.supprimer).not.toHaveBeenCalled();
     const dialogue = document.querySelector('[role="dialog"]')!;
@@ -73,7 +76,8 @@ describe('suppression définitive depuis la liste documentaire partagée', () =>
     expect(etat.supprimer).not.toHaveBeenCalled();
     expect(conteneur.textContent).toContain('export_tout.pdf');
     await cliquer(corbeille());
-    expect(bouton('Supprimer').className).toContain('bg-[var(--status-expire-fg)]');
+    expect(bouton('Supprimer').getAttribute('data-variant')).toBe('danger');
+    expect(bouton('Supprimer').className).toContain('bg-red-600');
     await cliquer(bouton('Supprimer'));
     await attendre(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
     expect(etat.supprimer).toHaveBeenCalledExactlyOnceWith('/documents/doc-1/definitif');

@@ -236,7 +236,7 @@ function LigneEtablissement({
         </span>
       </td>
       <td data-actions className="px-6 py-4 text-right">
-        <Link
+        <Link title={`Ouvrir ${etablissement.nom}`}
           to={lien}
           aria-label={`Ouvrir ${etablissement.nom}`}
           className="inline-grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-page-bg)] hover:text-[var(--color-brand)]"

@@ -1,5 +1,6 @@
 // src/features/partenariats/components/PartenariatWizard.tsx
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm, type FieldPath, type DefaultValues } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -85,6 +86,7 @@ function valeursInitialesPartenariat(): DefaultValues<PartenariatFormValues> {
   };
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function PartenariatWizard() {
   const navigate = useNavigate();
   const { utilisateur } = useAuth();
@@ -234,46 +236,46 @@ export function PartenariatWizard() {
           {etape.cle === 'recapitulatif' ? <Recapitulatif valeurs={valeurs} libelles={libelles} /> : null}
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-            <button
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => setIndex((courant) => Math.max(courant - 1, 0))}
               disabled={index === 0 || isPending}
-              className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold hover:bg-[var(--color-chrome-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Précédent
-            </button>
+            </Button>
 
             <div className="flex flex-wrap items-center justify-end gap-2">
               {estDerniereEtape ? (
-                <button
+                <Button
+                  variant="primary"
                   type="button"
                   onClick={handleSubmit(creerPartenariat, signalerFormulaireIncomplet)}
                   disabled={isPending || !isValid}
-                  className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-70"
                 >
                   {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Créer le partenariat
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
+                  variant="primary"
                   type="button"
                   onClick={allerEtapeSuivante}
                   disabled={isPending || !etapeValide}
-                  className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Suivant
                   <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 onClick={handleCancel}
                 disabled={isPending}
-                className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Annuler
-              </button>
+              </Button>
             </div>
           </div>
         </form>

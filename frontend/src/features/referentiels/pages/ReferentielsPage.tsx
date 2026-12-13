@@ -1,5 +1,6 @@
 // src/features/referentiels/pages/ReferentielsPage.tsx
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react"
 import { Plus, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
@@ -148,7 +149,7 @@ function TableauReferentiel({
                     )}
                     <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
                       <div className="flex items-center gap-1">
-                        <button
+                        <button title={`Modifier ${element.nom}`}
                           type="button"
                           onClick={() => ouvrirModification(element)}
                           aria-label={`Modifier ${element.nom}`}
@@ -156,7 +157,7 @@ function TableauReferentiel({
                         >
                           <Pencil size={14} />
                         </button>
-                        <button
+                        <button title={`Supprimer ${element.nom}`}
                           type="button"
                           onClick={() => setSuppressionId(element.id)}
                           aria-label={`Supprimer ${element.nom}`}
@@ -191,22 +192,22 @@ function TableauReferentiel({
               </div>
             )}
             <div className="flex flex-wrap justify-end gap-2">
-              <button
+              <Button
+                variant="primary"
                 type="button"
                 onClick={gererSoumission}
                 disabled={!nomForm.trim() || soumissionEnCours}
-                className="rounded-[var(--radius-sm)] bg-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-deep)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {elementSelectionne ? "Enregistrer" : "Créer"}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 type="button"
                 onClick={() => setDialogueOuvert(false)}
                 disabled={soumissionEnCours}
-                className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Annuler
-              </button>
+              </Button>
             </div>
           </div>
         </DialogContent>
@@ -317,6 +318,7 @@ function SitesTab() {
   )
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ReferentielsPage() {
   return (
     <div>

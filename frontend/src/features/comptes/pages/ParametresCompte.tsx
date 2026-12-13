@@ -1,5 +1,6 @@
 // src/features/comptes/pages/ParametresCompte.tsx
 
+import { Button } from "@/components/ui/button";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Loader2, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -61,6 +62,7 @@ const DROITS: Record<RoleUtilisateur, string[]> = {
   DECIDEUR: ["Consulter les données et statistiques", "Accès en lecture seule"],
 };
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ParametresCompte() {
   const { utilisateur } = useAuth();
   const { definirTheme } = useTheme();
@@ -700,24 +702,24 @@ export function ParametresCompte() {
                   <span />
                 )}
                 <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-                  <button
+                  <Button
+                    variant="primary"
                     type="submit"
                     disabled={
                       creerUtilisateur.isPending || !nouveauCompteValide
                     }
-                    className="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {creerUtilisateur.isPending
                       ? "Création…"
                       : "Créer le compte"}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="secondary"
                     type="button"
                     onClick={() => setCreationOuverte(false)}
-                    className="inline-flex h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-black/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
                   >
                     Annuler
-                  </button>
+                  </Button>
                 </div>
               </form>
             ) : null}
@@ -1034,7 +1036,7 @@ function Interrupteur({
   onChange: (valeur: boolean) => void;
 }) {
   return (
-    <button
+    <button title={libelle}
       type="button"
       role="switch"
       aria-checked={coche}

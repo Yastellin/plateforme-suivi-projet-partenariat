@@ -150,7 +150,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
 
               {peutGerer ? (
                 <div className="flex flex-shrink-0 gap-1">
-                  <button
+                  <button title={`Modifier ${contact.nom}`}
                     type="button"
                     onClick={() => ouvrirEdition(contact)}
                     aria-label={`Modifier ${contact.nom}`}
@@ -158,7 +158,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button
+                  <button title={`Supprimer ${contact.nom}`}
                     type="button"
                     onClick={() => setContactASupprimer(contact)}
                     aria-label={`Supprimer ${contact.nom}`}

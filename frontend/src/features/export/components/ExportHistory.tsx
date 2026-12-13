@@ -117,7 +117,7 @@ export function ExportHistory() {
               {meta?.totalPages ? ` · Page ${meta.page} sur ${meta.totalPages}` : ''}
             </p>
             <div className="flex gap-2">
-              <Button
+              <Button title="Page précédente de l’historique"
                 type="button"
                 variant="outline"
                 size="sm"
@@ -127,7 +127,7 @@ export function ExportHistory() {
               >
                 <ChevronLeft aria-hidden="true" /> Précédent
               </Button>
-              <Button
+              <Button title="Page suivante de l’historique"
                 type="button"
                 variant="outline"
                 size="sm"

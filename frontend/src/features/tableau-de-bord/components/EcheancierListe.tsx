@@ -178,7 +178,7 @@ export function EcheancierListe({ compact = false }: EcheancierListeProps) {
                     <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />
                   </td>
                   <td className="border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
-                    <Link
+                    <Link title="Ouvrir la convention"
                       to={`${base}/conventions/${convention.id}`}
                       aria-label="Ouvrir la convention"
                       className="inline-flex rounded-md p-1 text-[var(--color-text-secondary)] hover:bg-[var(--color-active-zone)] hover:text-[var(--color-brand-deep)]"

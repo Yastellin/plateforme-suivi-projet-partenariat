@@ -22,7 +22,7 @@ export function TablePagination({ meta, onChangerPage }: TablePaginationProps) {
         {debut}–{fin} sur {meta.total}
       </span>
       <div className="flex items-center gap-1.5">
-        <button
+        <button title="Page précédente"
           type="button"
           onClick={() => onChangerPage(meta.page - 1)}
           disabled={meta.page <= 1}
@@ -34,7 +34,7 @@ export function TablePagination({ meta, onChangerPage }: TablePaginationProps) {
         <span className="min-w-[70px] text-center font-mono">
           {meta.page} / {meta.totalPages}
         </span>
-        <button
+        <button title="Page suivante"
           type="button"
           onClick={() => onChangerPage(meta.page + 1)}
           disabled={meta.page >= meta.totalPages}

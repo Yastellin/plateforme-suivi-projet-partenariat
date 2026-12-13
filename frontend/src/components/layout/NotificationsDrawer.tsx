@@ -40,7 +40,7 @@ export function NotificationsDrawer({ ouvert, onFermer }: NotificationsDrawerPro
             <Bell className="h-4 w-4 text-[var(--color-brand)]" />
             <h3 className="text-[15px] font-bold">Notifications</h3>
           </div>
-          <button
+          <button type="button" title="Fermer le panneau de notifications"
             onClick={onFermer}
             aria-label="Fermer le panneau de notifications"
             className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] hover:text-[var(--color-brand)]"

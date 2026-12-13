@@ -86,7 +86,7 @@ export function ChecklistSelection({
               className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-active-zone)] px-2.5 py-1 text-[12px] font-semibold text-[var(--color-brand-deep)]"
             >
               {libelles[id] ?? id}
-              <button
+              <button title={`Retirer ${libelles[id] ?? id}`}
                 type="button"
                 onClick={() => retirer(id)}
                 aria-label={`Retirer ${libelles[id] ?? id}`}

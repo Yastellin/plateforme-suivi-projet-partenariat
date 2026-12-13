@@ -17,7 +17,7 @@ export function ExportButton({ ressource, filtres, className }: ExportButtonProp
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setModalOuvert(true)} className={className}>
+      <Button type="button" variant="outline" size="sm" onClick={() => setModalOuvert(true)} className={className}>
         <Download size={16} />
         Exporter
       </Button>

@@ -41,9 +41,11 @@ export function DocumentVersionsListe({ documentId }: { documentId: string }) {
                 </p>
               </div>
             </div>
-            <Button
-              variant="ghost"
+            <Button type="button"
+              variant="info"
               size="icon"
+              aria-label={`Télécharger ${doc.nom_fichier}, version ${doc.version}`}
+              title={`Télécharger ${doc.nom_fichier}, version ${doc.version}`}
               onClick={() =>
                 telechargement.mutate({
                   id: doc.id,
@@ -52,7 +54,7 @@ export function DocumentVersionsListe({ documentId }: { documentId: string }) {
                 })
               }
             >
-              <Download size={16} />
+              <Download size={16} aria-hidden="true" />
             </Button>
           </div>
         ))}

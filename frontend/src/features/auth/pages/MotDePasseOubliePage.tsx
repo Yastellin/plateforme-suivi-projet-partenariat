@@ -1,5 +1,6 @@
 // src/features/auth/pages/MotDePasseOubliePage.tsx
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -22,6 +23,7 @@ const MESSAGE_CONFIRMATION =
 const CLASSE_BOUTON_PRIMAIRE =
   "flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-3.5 py-[11px] text-[13.5px] font-semibold text-white transition-colors hover:border-[var(--color-brand-hover)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-70"
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function MotDePasseOubliePage() {
   const demande = useMotDePasseOublie()
   const { secondesRestantes, bloque, bloquer, estTropDeRequetes } = useBlocageTemporaire()
@@ -126,14 +128,14 @@ export function MotDePasseOubliePage() {
             {...register("email")}
           />
 
-          <button type="submit" disabled={boutonBloque} className={`${CLASSE_BOUTON_PRIMAIRE} mb-4`}>
+          <Button variant="primary" type="submit" disabled={boutonBloque} className="mb-4 w-full">
             {demande.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
             {secondesRestantes > 0
               ? `Réessayez dans ${secondesRestantes}s`
               : demande.isPending
                 ? "Envoi en cours…"
                 : "Envoyer le lien"}
-          </button>
+          </Button>
 
           <Link
             to="/connexion"

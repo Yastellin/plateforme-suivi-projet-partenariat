@@ -19,7 +19,9 @@ it.each(['Voir', 'Modifier'])('isole %s de la ligne sans bloquer le lien, et con
   await act(async () => racine.render(createElement(MemoryRouter, { initialEntries: [{ pathname: '/liste', state: { ...provenance, ancienBrouillon: true } }] },
     createElement('table', null, createElement('tbody', null, createElement('tr', { onClick: clicLigne, onKeyDown: toucheLigne }, createElement('td', null,
       createElement(ActionsLigneTableau, { nom: 'Accord test', versDetail: '/fiche', versModification: '/fiche/modifier' }))))), createElement(Position))));
-  const lien = conteneur.querySelector(`a[title="${action}"]`)!;
+  const lien = conteneur.querySelector<HTMLElement>(`a[title="${action}"]`)!;
+  expect(lien.dataset.variant).toBe('info');
+  expect(lien.dataset.size).toBe('icon');
   await act(async () => {
     lien.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     lien.querySelector('svg')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -35,7 +37,12 @@ it('déclenche Archiver une seule fois sans déclencher la ligne', async () => {
   await act(async () => racine.render(createElement(MemoryRouter, null,
     createElement('table', null, createElement('tbody', null, createElement('tr', { onClick: clicLigne }, createElement('td', null,
       createElement(ActionsLigneTableau, { nom: 'Accord test', versDetail: '/fiche', onArchiver: archiver }))))))));
-  await act(async () => conteneur.querySelector('button')!.click());
+  const bouton = conteneur.querySelector('button')!;
+  expect(bouton.dataset.variant).toBe('dangerGhost');
+  expect(bouton.dataset.size).toBe('icon');
+  expect(bouton.getAttribute('aria-label')).toBe('Archiver Accord test');
+  expect(bouton.getAttribute('title')).toBe('Archiver');
+  await act(async () => bouton.click());
   expect(archiver).toHaveBeenCalledOnce();
   expect(clicLigne).not.toHaveBeenCalled();
   expect(conteneur.querySelector('a[title="Modifier"]')).toBeNull();

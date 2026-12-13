@@ -54,7 +54,7 @@ export function FacetedFilters({ facettes, selection, onChangement, children }: 
       ))}
       {children}
       {auMoinsUnFiltre && (
-        <Button
+        <Button type="button"
           variant="ghost"
           size="sm"
           className="justify-start px-2 text-muted-foreground"

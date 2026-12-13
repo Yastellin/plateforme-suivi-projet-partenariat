@@ -21,6 +21,7 @@ const LIBELLES_ENTITES = [
   { cle: 'partenaires', libelle: 'Partenaires' },
 ] as const;
 
+// Palette sémantique partagée ; confirmations et callbacks métier conservés.
 export function ExportPreview({
   apercu,
   filtres,
@@ -151,10 +152,12 @@ export function ExportPreview({
           </div>
 
           <Button
+
+            variant="primary"
             type="button"
             onClick={onTelecharger}
             disabled={!peutTelecharger}
-            className="h-11 w-full gap-2 rounded-lg bg-[var(--color-brand)] text-[var(--color-brand-text)] hover:bg-[var(--color-brand-hover)]"
+            className="w-full"
           >
             {telechargementEnCours ? (
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />

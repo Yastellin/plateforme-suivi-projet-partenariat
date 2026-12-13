@@ -1,5 +1,6 @@
 // src/features/partenariats/components/PartenariatForm.tsx
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -61,6 +62,7 @@ function Bloc({ titre, children }: { titre: string; children: ReactNode }) {
   );
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnnuler, enCours }: PartenariatFormProps) {
   const [libelles, setLibelles] = useState<Record<string, string>>(() => libellesInitiaux(partenariat));
   const premierRendu = useRef(true);
@@ -176,15 +178,16 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={enCours || !isValid}
-          className="flex items-center justify-center gap-2 self-start rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-70"
         >
           {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Enregistrer
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="secondary"
           type="button"
           onClick={() => {
             navigationAutorisee.current = true;
@@ -192,10 +195,9 @@ export function PartenariatForm({ partenariat, estPresidence, onSoumettre, onAnn
             onAnnuler();
           }}
           disabled={enCours}
-          className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           Annuler
-        </button>
+        </Button>
       </div>
     </form>
   );
