@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/documents/pages/DocumentsListePage.tsx
 
 import { useState } from "react"
@@ -112,7 +113,7 @@ export function DocumentsListePage() {
       />
 
       {cibleDocuments ? (
-        <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-page-bg)] px-4 py-3 text-[13px]">
+        <AlertMessage variant="info" className="mb-4">
           <span>
             Filtre actif : documents liés {cibleDocuments.formulation}.
           </span>
@@ -130,7 +131,7 @@ export function DocumentsListePage() {
               Afficher tous les documents
             </Link>
           </div>
-        </div>
+        </AlertMessage>
       ) : null}
 
       <Panel>

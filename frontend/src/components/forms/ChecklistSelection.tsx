@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/components/forms/ChecklistSelection.tsx
 
 import type { ReactNode } from 'react';
@@ -140,9 +141,9 @@ export function ChecklistSelection({
       </div>
 
       {erreur ? (
-        <p role="alert" className="mt-1.5 px-0.5 text-[11.5px] font-medium text-[var(--status-expire-fg)]">
+        <FieldMessage as="p" className="mt-1.5">
           {erreur}
-        </p>
+        </FieldMessage>
       ) : null}
     </div>
   );

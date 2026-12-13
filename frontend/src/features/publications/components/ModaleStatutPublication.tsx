@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/components/ModaleStatutPublication.tsx
 
 import { Button } from "@/components/ui/button";
@@ -90,12 +91,9 @@ export function ModaleStatutPublication({
         </p>
 
         {erreur ? (
-          <p
-            role="alert"
-            className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-400/10 dark:text-red-300"
-          >
+          <AlertMessage variant="error" as="p" className="mt-4">
             {erreur}
-          </p>
+          </AlertMessage>
         ) : null}
 
         <div className="mt-6 flex justify-end gap-2">

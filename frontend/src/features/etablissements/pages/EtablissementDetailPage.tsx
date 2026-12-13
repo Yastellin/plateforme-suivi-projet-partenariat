@@ -77,7 +77,7 @@ export function EtablissementDetailPage() {
   }
   if (!etablissement) {
     return (
-      <EmptyState
+      <EmptyState variant="error"
         icone={Building2}
         titre="Établissement introuvable"
         description="Cet établissement n'existe pas ou a été supprimé."

@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/components/PublicationEditeur.tsx
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -148,7 +149,7 @@ export function PublicationEditeur({ projetId }: { projetId: string }) {
             {...register("titre")}
           />
           {errors.titre && (
-            <p className="text-sm text-destructive">{errors.titre.message}</p>
+            <FieldMessage as="p">{errors.titre.message}</FieldMessage>
           )}
         </div>
         <div className="flex flex-col gap-1.5">

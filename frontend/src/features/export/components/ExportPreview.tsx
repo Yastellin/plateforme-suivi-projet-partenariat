@@ -1,4 +1,5 @@
-import { AlertCircle, CalendarClock, CheckCircle2, Download, FileArchive, FileSpreadsheet, FileText, LoaderCircle, ShieldCheck, UserRound } from 'lucide-react';
+import { AlertMessage } from '@/components/shared/AlertMessage';
+import { CalendarClock, CheckCircle2, Download, FileArchive, FileSpreadsheet, FileText, LoaderCircle, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ApercuExport, FiltresExport } from '../types/export.types';
 import { formaterDateHeure, LIBELLES_FORMAT, LIBELLES_PORTEE, resumeFiltres } from '../lib/export.utils';
@@ -75,17 +76,17 @@ export function ExportPreview({
 
         <div className="space-y-5 p-4 sm:p-5">
           {erreur ? (
-            <div role="alert" className="flex items-start gap-2 rounded-lg border border-[var(--chart-error)]/30 bg-[var(--color-page-bg)] p-3 text-sm text-[var(--color-text-primary)]">
-              <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--chart-error)]" />
+            <AlertMessage variant="error">
+
               <span>{erreur}</span>
-            </div>
+            </AlertMessage>
           ) : null}
 
           <div aria-live="polite" aria-atomic="true" className="rounded-xl bg-[var(--color-page-bg)] p-4 text-center">
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
               Total estimé
             </p>
-            <p className="mt-1 text-4xl font-bold tabular-nums text-[var(--color-brand)]">
+            <p data-preserve-typography className="mt-1 text-4xl font-bold tabular-nums text-[var(--color-brand)]">
               {apercu ? apercu.total_lignes.toLocaleString('fr-FR') : chargement ? '…' : '—'}
             </p>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
@@ -171,10 +172,9 @@ export function ExportPreview({
               Aucune ligne ne correspond aux filtres sélectionnés.
             </p>
           ) : null}
-          <p className="flex items-center justify-center gap-1 text-center text-xs text-[var(--color-text-secondary)]">
-            <ShieldCheck aria-hidden="true" className="size-3.5" />
+          <AlertMessage variant="info" as="p" compact>
             Accès réservé à l’espace Présidence
-          </p>
+          </AlertMessage>
         </div>
       </section>
     </aside>

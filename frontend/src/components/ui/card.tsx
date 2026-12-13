@@ -1,3 +1,4 @@
+import { typographyClasses } from '@/lib/typography';
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +38,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
+        typographyClasses.cardTitle,
         className
       )}
       {...props}

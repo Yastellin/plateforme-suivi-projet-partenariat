@@ -1,3 +1,5 @@
+import { PageDescription } from '@/components/shared/typography';
+import { typographyClasses } from '@/lib/typography';
 // src/features/partenaires/components/PartenaireCoordonnees.tsx
 
 import type { LucideIcon } from 'lucide-react';
@@ -40,9 +42,9 @@ export function PartenaireCoordonnees({ partenaire }: PartenaireCoordonneesProps
   return (
     <Panel>
       <PanelHeader titre="Coordonnées" />
-      <PanelBody className="flex flex-col gap-3 text-[13px]">
+      <PanelBody className={`flex flex-col gap-4 ${typographyClasses.value}`}>
         {lignes.length === 0 ? (
-          <p className="text-[var(--color-text-secondary)]">Aucune coordonnée renseignée.</p>
+          <PageDescription>Aucune coordonnée renseignée.</PageDescription>
         ) : (
           lignes.map((ligne) => {
             const Icone = ligne.icone;

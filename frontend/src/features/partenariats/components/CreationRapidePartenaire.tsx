@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -60,7 +61,7 @@ export function CreationRapidePartenaire({ nomInitial, onFermer, onCreation }: C
             Renseignez la fiche complète du partenaire. Il sera automatiquement sélectionné après l’enregistrement.
           </DialogDescription>
         </DialogHeader>
-        {erreur ? <p role="alert" className="text-sm text-[var(--status-expire-fg)]">{erreur}</p> : null}
+        {erreur ? <AlertMessage variant="error" as="p">{erreur}</AlertMessage> : null}
         <fieldset disabled={isPending} className="min-w-0">
           <PartenaireForm
             nomInitial={nomInitial}

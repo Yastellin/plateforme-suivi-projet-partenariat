@@ -70,10 +70,10 @@ const partenariat = {
   etablissements: [], partenaires: [{ id: 'partenaire-1', nom: 'Université partenaire', logo_url: null }],
 } as unknown as Partenariat;
 const fiches = [
-  ['partenaires-partenariats/partenariats/accord-1', 'Partenariat', 'partenaires-partenariats/partenariats'],
-  ['partenaires-partenariats/partenaires/partenaire-1', 'Partenaire', 'partenaires-partenariats/partenaires'],
-  ['projets/projet-1', 'Projet', 'projets'],
-  ['conventions/convention-1', 'Convention', 'conventions'],
+  ['partenaires-partenariats/partenariats/accord-1', 'Détail du partenariat', 'partenaires-partenariats/partenariats'],
+  ['partenaires-partenariats/partenaires/partenaire-1', 'Détail du partenaire', 'partenaires-partenariats/partenaires'],
+  ['projets/projet-1', 'Détail du projet', 'projets'],
+  ['conventions/convention-1', 'Détail de la convention', 'conventions'],
 ] as const;
 
 // Le premier saut utilise le vrai lien « Partenaires concernés ». Les suivants

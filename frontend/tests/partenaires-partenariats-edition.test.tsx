@@ -75,7 +75,7 @@ describe.each([['partenaires', PartenaireEditPage], ['partenariats', Partenariat
     etat.role = role; etat.origine = origine;
     await afficher(Page, entite);
     expect(conteneur.querySelector('form')).toBeNull();
-    expect(conteneur.querySelector('[role="alert"]')?.textContent).toContain('non autorisée');
+    expect(conteneur.querySelector('[data-feedback="info"][role="status"]')?.textContent).toContain('non autorisée');
     expect(etat.mutate).not.toHaveBeenCalled();
   });
 

@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 import { useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -96,7 +97,7 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="nom" requis>Nom du projet</Label>
           <Input id="nom" aria-invalid={!!errors.nom} {...register("nom")} />
-          {errors.nom && <p className="text-sm text-destructive">{errors.nom.message}</p>}
+          {errors.nom && <FieldMessage as="p">{errors.nom.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="intitule_officiel">Intitulé officiel</Label>
@@ -108,7 +109,7 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="type" requis>Type</Label>
           <Input id="type" aria-invalid={!!errors.type} {...register("type")} />
-          {errors.type && <p className="text-sm text-destructive">{errors.type.message}</p>}
+          {errors.type && <FieldMessage as="p">{errors.type.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="domaine">Domaine</Label>
@@ -124,12 +125,12 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="date_debut" requis>Date de début</Label>
           <Input id="date_debut" type="date" aria-invalid={!!errors.date_debut} {...register("date_debut")} />
-          {errors.date_debut && <p className="text-sm text-destructive">{errors.date_debut.message}</p>}
+          {errors.date_debut && <FieldMessage as="p">{errors.date_debut.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="date_fin_prevue" requis>Date de fin prévue</Label>
           <Input id="date_fin_prevue" type="date" min={dateDebut || undefined} aria-invalid={!!errors.date_fin_prevue} {...register("date_fin_prevue")} />
-          {errors.date_fin_prevue && <p className="text-sm text-destructive">{errors.date_fin_prevue.message}</p>}
+          {errors.date_fin_prevue && <FieldMessage as="p">{errors.date_fin_prevue.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label>Statut</Label>
@@ -162,7 +163,7 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
             />
           )}
         />
-        {errors.porteur ? <p className="text-sm text-destructive">Le porteur du projet est obligatoire.</p> : null}
+        {errors.porteur ? <FieldMessage as="p">Le porteur du projet est obligatoire.</FieldMessage> : null}
       </div>
 
       <div className="flex flex-col gap-1.5">

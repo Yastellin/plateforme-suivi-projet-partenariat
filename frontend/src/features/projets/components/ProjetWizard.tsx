@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/projets/components/ProjetWizard.tsx
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -249,7 +250,7 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
             {...register("nom")}
           />
           {errors.nom && (
-            <p className="text-sm text-destructive">{errors.nom.message}</p>
+            <FieldMessage as="p">{errors.nom.message}</FieldMessage>
           )}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -274,7 +275,7 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
             {...register("type")}
           />
           {errors.type && (
-            <p className="text-sm text-destructive">{errors.type.message}</p>
+            <FieldMessage as="p">{errors.type.message}</FieldMessage>
           )}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -324,9 +325,9 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
             {...register("date_debut")}
           />
           {errors.date_debut && (
-            <p className="text-sm text-destructive">
+            <FieldMessage as="p">
               {errors.date_debut.message}
-            </p>
+            </FieldMessage>
           )}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -341,9 +342,9 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
             {...register("date_fin_prevue")}
           />
           {errors.date_fin_prevue && (
-            <p className="text-sm text-destructive">
+            <FieldMessage as="p">
               {errors.date_fin_prevue.message}
-            </p>
+            </FieldMessage>
           )}
         </div>
         {estPresidence ? (
@@ -396,10 +397,10 @@ export function ProjetWizard({ onSucces, onAnnuler }: ProjetWizardProps) {
           )}
         />
         {errors.porteur && (
-          <p className="text-sm text-destructive">
+          <FieldMessage as="p">
             {messageErreurPorteur(errors.porteur) ??
               "Le porteur du projet est obligatoire."}
-          </p>
+          </FieldMessage>
         )}
       </div>
       {estPresidence ? (

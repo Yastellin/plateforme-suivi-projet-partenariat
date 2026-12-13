@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { usePartenariat } from '../api/usePartenariat';
@@ -36,8 +37,8 @@ export function PartenariatEditPage() {
   }
 
   if (isLoading) return <Skeleton className="h-64 w-full" />;
-  if (!donnee) return <p>Partenariat introuvable.</p>;
-  if (!peutModifier) return <p role="alert">Modification non autorisée : cette donnée est en lecture seule.</p>;
+  if (!donnee) return <AlertMessage variant="error" as="p">Partenariat introuvable.</AlertMessage>;
+  if (!peutModifier) return <AlertMessage variant="info" as="p">Modification non autorisée : cette donnée est en lecture seule.</AlertMessage>;
 
   return (
     <div className="w-full min-w-0">

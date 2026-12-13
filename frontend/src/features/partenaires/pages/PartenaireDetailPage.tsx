@@ -1,9 +1,14 @@
+import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
+import { PublicationBadge } from "@/components/shared/PublicationBadge";
+import { PageDescription } from "@/components/shared/typography";
+import { Button } from "@/components/ui/button";
+import { AlertMessage } from "@/components/shared/AlertMessage";
 // src/features/partenaires/pages/PartenaireDetailPage.tsx
 
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Archive, Check, Globe, RefreshCw } from "lucide-react";
+import { Archive, Globe, RefreshCw } from "lucide-react";
 import { usePartenaire } from "../api/usePartenaire";
 import { useArchiverPartenaire } from "../api/useArchiverPartenaire";
 import { PartenaireInformations } from "../components/PartenaireInformations";
@@ -12,7 +17,6 @@ import { ContactsSection } from "../components/ContactsSection";
 import { SectionDocumentsEntite } from "@/features/documents/components/SectionDocumentsEntite";
 import { RenouvellementPartenaireDialog } from "../components/RenouvellementPartenaireDialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,20 +36,16 @@ export function PartenaireDetailPage() {
   const permissions = usePermissions();
   const [dialogueArchivageOuvert, setDialogueArchivageOuvert] = useState(false);
   const [renouvellementOuvert, setRenouvellementOuvert] = useState(false);
-  const [actionWorkflow, setActionWorkflow] = useState<
-    "rendre-visible" | null
-  >(null);
+  const [actionWorkflow, setActionWorkflow] = useState<"rendre-visible" | null>(
+    null,
+  );
 
   const { data: partenaire, isLoading } = usePartenaire(id ?? "");
   useTitreBreadcrumb(partenaire?.nom);
   const { mutate: archiver, isPending: enCoursArchivage } =
     useArchiverPartenaire();
 
-  const miseEnVitrine = useActionWorkflow(
-    "partenaires",
-    id ?? "",
-    "publier",
-  );
+  const miseEnVitrine = useActionWorkflow("partenaires", id ?? "", "publier");
 
   const role = utilisateur?.role;
   const cheminBase =
@@ -90,9 +90,9 @@ export function PartenaireDetailPage() {
 
   if (!partenaire) {
     return (
-      <p className="text-[13.5px] text-[var(--color-text-secondary)]">
+      <AlertMessage variant="error" as="p">
         Partenaire introuvable.
-      </p>
+      </AlertMessage>
     );
   }
 
@@ -101,92 +101,134 @@ export function PartenaireDetailPage() {
   const peutModifierPartenaire =
     !lectureSeule &&
     ((permissions.estPresidence && partenaire.cree_par_role === "PRESIDENCE") ||
-      (permissions.estEtablissement && partenaire.cree_par_role === "ETABLISSEMENT"));
+      (permissions.estEtablissement &&
+        partenaire.cree_par_role === "ETABLISSEMENT"));
   const presenceVitrine = partenaire.visibilite === "PUBLIC";
   const visibleSurVitrine = presenceVitrine && partenaire.statut === "ACTIF";
 
+  const peutPublier =
+    permissions.estPresidence &&
+    !lectureSeule &&
+    Boolean(
+      partenaire.soumis_le || partenaire.cree_par_role === "PRESIDENCE",
+    ) &&
+    !presenceVitrine;
+
   return (
-    <div className="w-full min-w-0">
-      <PageHeader
-        titre={partenaire.nom}
-        description={`${partenaire.type} — ${partenaire.pays}`}
-        badge={
+    <DetailPageLayout
+      title={partenaire.nom}
+      description={`${partenaire.type} — ${partenaire.pays}`}
+      badge={
+        <PublicationBadge
+          published={presenceVitrine}
+          suspended={presenceVitrine && !visibleSurVitrine}
+        />
+      }
+      notice={
+        <PageDescription>
+          Transmission :{" "}
+          {partenaire.soumis_le
+            ? "transmis automatiquement à la Présidence"
+            : partenaire.cree_par_role === "PRESIDENCE"
+              ? "donnée de la Présidence"
+              : "consultable par la Présidence"}
+          {" · "}
+          Présence sur la vitrine :{" "}
+          {visibleSurVitrine
+            ? "visible"
+            : presenceVitrine
+              ? "suspendue car le partenaire n’est pas actif"
+              : "privée"}
+        </PageDescription>
+      }
+      information={
+        <Panel>
+          <PanelHeader
+            titre="Informations générales"
+            sousTitre="Fiche du partenaire"
+          />
+          <PanelBody>
+            <PartenaireInformations partenaire={partenaire} />
+          </PanelBody>
+        </Panel>
+      }
+      documents={
+        <>
+          {permissions.estPresidence ? (
+            <Panel>
+              <PanelHeader
+                titre="Documents associés"
+                sousTitre={
+                  peutGererDocuments
+                    ? "Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version."
+                    : "Documents associés au partenaire, disponibles en consultation."
+                }
+              />
+              <PanelBody>
+                <SectionDocumentsEntite
+                  partenaireId={partenaire.id}
+                  peutModifier={peutGererDocuments}
+                  peutSupprimer={peutGererDocuments}
+                />
+              </PanelBody>
+            </Panel>
+          ) : null}
+        </>
+      }
+      status={
+        <>
           <StatusBadge
             libelle={partenaire.statut === "ACTIF" ? "Actif" : "Suspendu"}
             tonalite={partenaire.statut === "ACTIF" ? "actif" : "attente"}
           />
-        }
-        actions={
-          <div className="flex flex-wrap gap-2">
-            {peutModifierPartenaire ? (
-              <button
+          {visibleSurVitrine ? (
+            <Button asChild variant="secondary" className="w-full">
+              <Link to={`/partenaires/${partenaire.id}`}>
+                <Globe aria-hidden="true" />
+                Voir la page publique
+              </Link>
+            </Button>
+          ) : null}
+          {peutPublier ? (
+            <Button
+              type="button"
+              variant="primary"
+              className="w-full"
+              onClick={() => setActionWorkflow("rendre-visible")}
+            >
+              <Globe aria-hidden="true" />
+              Publier
+            </Button>
+          ) : null}
+        </>
+      }
+      actions={
+        peutModifierPartenaire ? (
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setRenouvellementOuvert(true)}
+            >
+              <RefreshCw aria-hidden="true" />
+              Renouveler
+            </Button>
+            {permissions.peutArchiver ? (
+              <Button
                 type="button"
-                onClick={() => setRenouvellementOuvert(true)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-text-primary)]"
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> Renouveler
-              </button>
-            ) : null}
-
-            {permissions.estPresidence && !lectureSeule &&
-            (partenaire.soumis_le ||
-              partenaire.cree_par_role === "PRESIDENCE") &&
-            !presenceVitrine ? (
-              <button
-                type="button"
-                onClick={() => setActionWorkflow("rendre-visible")}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-brand)]"
-              >
-                <Globe className="h-3.5 w-3.5" /> Rendre visible
-              </button>
-            ) : null}
-            {permissions.estPresidence && presenceVitrine ? (
-              <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
-                <Check className="h-3.5 w-3.5" />
-                {visibleSurVitrine
-                  ? "Visible sur la vitrine"
-                  : "Visibilité suspendue"}
-              </span>
-            ) : null}
-            {permissions.peutArchiver && peutModifierPartenaire ? (
-              <button
-                type="button"
+                variant="danger"
                 onClick={() => setDialogueArchivageOuvert(true)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--status-expire-fg)] hover:text-[var(--status-expire-fg)]"
               >
-                <Archive className="h-3.5 w-3.5" /> Archiver
-              </button>
+                <Archive aria-hidden="true" />
+                Archiver
+              </Button>
             ) : null}
-          </div>
-        }
-      />
-
-      <p className="mb-4 text-xs font-medium text-[var(--color-text-secondary)]">
-        Transmission :{" "}
-        {partenaire.soumis_le
-          ? "transmis automatiquement à la Présidence"
-          : partenaire.cree_par_role === "PRESIDENCE"
-            ? "donnée de la Présidence"
-            : "consultable par la Présidence"}
-        {" · "}
-        Présence sur la vitrine :{" "}
-        {visibleSurVitrine
-          ? "visible"
-          : presenceVitrine
-            ? "suspendue car le partenaire n’est pas actif"
-            : "privée"}
-      </p>
-
-      <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <Panel className="min-w-0 lg:col-span-2">
-          <PanelHeader titre="Informations" sousTitre="Fiche du partenaire" />
-          <PanelBody>
-            {/* La fiche consulte ; l'édition complète est réservée à /modifier. */}
-            <PartenaireInformations partenaire={partenaire} />
-          </PanelBody>
-        </Panel>
-
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-1">
+          </>
+        ) : null
+      }
+      extra={
+        <>
+          {" "}
           <Panel>
             <PanelHeader titre="Identité visuelle" />
             <PanelBody>
@@ -213,25 +255,14 @@ export function PartenaireDetailPage() {
             contacts={partenaire.contacts}
             peutGerer={peutModifierPartenaire}
           />
-        </div>
-      </div>
-
-      {permissions.estPresidence ? (
-        <Panel className="mt-6">
-          <PanelHeader
-            titre="Documents"
-            sousTitre={peutGererDocuments
-              ? "Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version."
-              : "Documents associés au partenaire, disponibles en consultation."}
-          />
-          <PanelBody>
-            <SectionDocumentsEntite partenaireId={partenaire.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} />
-          </PanelBody>
-        </Panel>
-      ) : null}
-
+        </>
+      }
+    >
       {peutModifierPartenaire && renouvellementOuvert ? (
-        <RenouvellementPartenaireDialog partenaireId={partenaire.id} onFermer={() => setRenouvellementOuvert(false)} />
+        <RenouvellementPartenaireDialog
+          partenaireId={partenaire.id}
+          onFermer={() => setRenouvellementOuvert(false)}
+        />
       ) : null}
 
       {!lectureSeule && actionWorkflow ? (
@@ -258,6 +289,6 @@ export function PartenaireDetailPage() {
           enCours={enCoursArchivage}
         />
       ) : null}
-    </div>
+    </DetailPageLayout>
   );
 }

@@ -1,10 +1,11 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/components/ContactDialog.tsx
 
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Briefcase, Loader2, Mail, Plus, Save, TriangleAlert, User, X } from 'lucide-react';
+import { Briefcase, Loader2, Mail, Plus, Save, User, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -142,10 +143,9 @@ export function ContactDialog({ ouvert, onFermer, onSoumettre, enCours, partenai
               {...register('email')}
             />
             {doublonEmail ? (
-              <div className="mb-4 -mt-2.5 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-                <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+              <AlertMessage variant="warning" className="mb-4">
                 Cet e-mail appartient déjà à {doublonEmail.proprietaire_nom} ({doublonEmail.proprietaire_type === 'CONTACT' ? 'contact' : 'partenaire'}).
-              </div>
+              </AlertMessage>
             ) : null}
             {emailsSupplementaires.map((_, index) => (
               <div key={`email-${index}`} className="mb-3 flex items-start gap-2">
@@ -167,10 +167,9 @@ export function ContactDialog({ ouvert, onFermer, onSoumettre, enCours, partenai
 
             <PhoneInputSanitized erreur={errors.telephone?.message} {...register('telephone')} />
             {doublonTelephone ? (
-              <div className="mb-4 -mt-2.5 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-                <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+              <AlertMessage variant="warning" className="mb-4">
                 Ce numéro appartient déjà à {doublonTelephone.proprietaire_nom} ({doublonTelephone.proprietaire_type === 'CONTACT' ? 'contact' : 'partenaire'}).
-              </div>
+              </AlertMessage>
             ) : null}
             {telephonesSupplementaires.map((_, index) => (
               <div key={`telephone-${index}`} className="mb-3 flex items-start gap-2">
@@ -184,10 +183,9 @@ export function ContactDialog({ ouvert, onFermer, onSoumettre, enCours, partenai
               <button type="button" className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brand)]" onClick={() => setValue('telephones', [...telephonesSupplementaires, ''], { shouldDirty: true })}><Plus className="h-3.5 w-3.5" /> Ajouter un numéro</button>
             ) : null}
             {doublonSupplementaire ? (
-              <div className="mb-4 flex items-center gap-2 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-                <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+              <AlertMessage variant="warning" className="mb-4">
                 Une coordonnée additionnelle appartient déjà à {doublonSupplementaire.proprietaire_nom}.
-              </div>
+              </AlertMessage>
             ) : null}
 
             <div className="mt-2 flex justify-end gap-2.5">

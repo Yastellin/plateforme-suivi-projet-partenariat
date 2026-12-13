@@ -1,3 +1,4 @@
+import { AlertMessage, FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/comptes/components/FormulaireMotDePasse.tsx
 import { Button } from "@/components/ui/button";
 import { useId, useState } from "react"
@@ -201,12 +202,9 @@ export function FormulaireMotDePasse() {
           Mot de passe oublié ?
         </Link>
         {errors.mot_de_passe_actuel && (
-          <p
-            id={idErreurActuel}
-            className="text-xs text-red-600 dark:text-red-400"
-          >
+          <FieldMessage as="p" id={idErreurActuel}>
             {errors.mot_de_passe_actuel.message}
-          </p>
+          </FieldMessage>
         )}
       </div>
 
@@ -295,12 +293,9 @@ export function FormulaireMotDePasse() {
           Au moins 8 caractères, une majuscule, une minuscule et un chiffre.
         </p>
         {errors.nouveau_mot_de_passe && (
-          <p
-            id={idErreurNouveau}
-            className="text-xs text-red-600 dark:text-red-400"
-          >
+          <FieldMessage as="p" id={idErreurNouveau}>
             {errors.nouveau_mot_de_passe.message}
-          </p>
+          </FieldMessage>
         )}
       </div>
 
@@ -335,23 +330,13 @@ export function FormulaireMotDePasse() {
           {boutonVisibilite("confirmation")}
         </div>
 
-        <p
-          role="status"
-          className={cn(
-            "text-xs",
-            correspondance === "identiques" &&
-              "text-emerald-700 dark:text-emerald-300",
-            correspondance === "differents" &&
-              "text-red-600 dark:text-red-400",
-            correspondance === "vide" && "text-slate-500 dark:text-slate-400",
-          )}
-        >
+        <AlertMessage as="p" compact variant={correspondance === "identiques" ? "success" : correspondance === "differents" ? "error" : "info"}>
           {correspondance === "identiques"
             ? "Les mots de passe correspondent."
             : correspondance === "differents"
               ? "Les mots de passe ne correspondent pas."
               : "Les deux mots de passe doivent être identiques."}
-        </p>
+        </AlertMessage>
         {/* Message d'erreur du schéma : lu par les lecteurs d'écran, sans doublon visuel */}
         <p id={idAideConfirmation} className="sr-only">
           Les deux mots de passe doivent être identiques.

@@ -23,7 +23,7 @@ export function ConventionEditPage() {
 
   if (!convention) {
     return (
-      <EmptyState
+      <EmptyState variant="error"
         icone={FileText}
         titre="Convention introuvable"
         description="Cette convention n'existe pas ou a été supprimée."

@@ -61,7 +61,7 @@ export function CotutelleDetailPage() {
 
   if (!cotutelle) {
     return (
-      <EmptyState
+      <EmptyState variant="error"
         icone={GraduationCap}
         titre="Cotutelle introuvable"
         description="Cette cotutelle n'existe pas ou a été supprimée."

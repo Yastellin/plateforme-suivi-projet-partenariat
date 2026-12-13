@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/components/shared/Dropzone.tsx
 import { useCallback, useState } from "react"
 import { useDropzone } from "react-dropzone"
@@ -97,7 +98,7 @@ export function Dropzone({
           <span>{libelle}</span>
         </div>
       )}
-      {erreur && <p className="text-sm text-destructive">{erreur}</p>}
+      {erreur && <FieldMessage as="p">{erreur}</FieldMessage>}
     </div>
   )
 }

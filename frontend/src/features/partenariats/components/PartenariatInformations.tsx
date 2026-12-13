@@ -1,3 +1,5 @@
+import { Panel, PanelHeader, PanelBody } from '@/components/shared/Panel';
+import { DataLabel, DataValue } from '@/components/shared/typography';
 // src/features/partenariats/components/PartenariatInformations.tsx
 
 import type { ReactNode } from 'react';
@@ -14,21 +16,14 @@ interface PartenariatInformationsProps {
 }
 
 function Section({ titre, children }: { titre: string; children: ReactNode }) {
-  return (
-    <section className="overflow-hidden rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
-      <div className="border-b border-[var(--color-border)] px-5 py-4">
-        <h3 className="text-[15px] font-bold">{titre}</h3>
-      </div>
-      <div className="p-5">{children}</div>
-    </section>
-  );
+  return <Panel><PanelHeader titre={titre} /><PanelBody>{children}</PanelBody></Panel>;
 }
 
 function Champ({ libelle, children }: { libelle: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[11.5px] font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">{libelle}</dt>
-      <dd className="mt-1 whitespace-pre-line text-[13.5px]">{children}</dd>
+      <DataLabel>{libelle}</DataLabel>
+      <DataValue className="whitespace-pre-line">{children}</DataValue>
     </div>
   );
 }
@@ -37,12 +32,12 @@ export function PartenariatInformations({ partenariat, cheminBase }: Partenariat
   const champsSuiviRenseignes = CHAMPS_SUIVI.filter((champ) => partenariat[champ.cle]);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Section titre="Informations générales">
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Champ libelle="Domaine">{LIBELLES_DOMAINE_PARTENARIAT[partenariat.domaine]}</Champ>
           <Champ libelle="Période">
-            <span className="font-mono text-[12.5px]">
+            <span className="font-mono">
               {formaterDate(partenariat.date_debut)}
               {partenariat.date_fin ? ` au ${formaterDate(partenariat.date_fin)}` : ' (sans date de fin)'}
             </span>
@@ -53,7 +48,7 @@ export function PartenariatInformations({ partenariat, cheminBase }: Partenariat
         </dl>
       </Section>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Section titre="Établissements concernés">
           {partenariat.etablissements.length === 0 ? (
             <p className="text-[13px] text-[var(--color-text-secondary)]">Aucun établissement associé.</p>

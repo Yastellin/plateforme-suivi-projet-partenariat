@@ -81,7 +81,7 @@ describe('fiche convention : vue unique et documents intégrés', () => {
     await afficher();
     expect(conteneur.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]')).toBeNull();
     for (const titre of ['Informations générales', 'Dates', 'Liens', 'Description', 'Documents associés']) {
-      expect(Array.from(conteneur.querySelectorAll('h3')).filter((h) => h.textContent === titre)).toHaveLength(1);
+      expect(Array.from(conteneur.querySelectorAll('h2')).filter((h) => h.textContent === titre)).toHaveLength(1);
     }
     const liste = conteneur.querySelector('[aria-label="Fichiers existants"]')!;
     const depot = conteneur.querySelector('input[type="file"]')!;
@@ -91,6 +91,16 @@ describe('fiche convention : vue unique et documents intégrés', () => {
     expect(conteneur.querySelectorAll('input[type="file"]')).toHaveLength(1);
     expect(conteneur.querySelectorAll('[aria-label="Fichiers existants"]')).toHaveLength(1);
     expect(etat.cibleListe).toHaveBeenCalledWith('convention-test');
+    expect(conteneur.querySelector('a[href$="/modifier"]')).toBeNull();
+    expect(Array.from(conteneur.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Modifier')).toBe(false);
+  });
+
+  it('partage la structure 2/3–1/3 sans inventer une publication de convention', async () => {
+    await afficher();
+    expect(conteneur.querySelector('[data-detail-grid]')?.classList.contains('lg:grid-cols-3')).toBe(true);
+    expect(conteneur.querySelector('[data-detail-main]')?.classList.contains('lg:col-span-2')).toBe(true);
+    expect(conteneur.querySelector('[data-detail-sidebar]')?.textContent).toContain('ne dispose pas de page publique');
+    expect(Array.from(conteneur.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Publier')).toBe(false);
   });
 
   it('permet un téléversement depuis la fiche avec le bon rattachement convention', async () => {

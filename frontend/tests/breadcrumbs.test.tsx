@@ -54,10 +54,10 @@ describe("fil d’Ariane des partenaires", () => {
 
 const idDonnee = '12345678-1234-1234-1234-123456789abc';
 const fiches = [
-  ['projets', 'Projet recherche', 'Projet'],
-  ['partenaires-partenariats/partenariats', 'Accord recherche', 'Partenariat'],
-  ['partenaires-partenariats/partenaires', 'Université partenaire', 'Partenaire'],
-  ['conventions', 'Convention recherche', 'Convention'],
+  ['projets', 'Projet recherche', 'Détail du projet'],
+  ['partenaires-partenariats/partenariats', 'Accord recherche', 'Détail du partenariat'],
+  ['partenaires-partenariats/partenaires', 'Université partenaire', 'Détail du partenaire'],
+  ['conventions', 'Convention recherche', 'Détail de la convention'],
 ] as const;
 
 function PositionBreadcrumb() {

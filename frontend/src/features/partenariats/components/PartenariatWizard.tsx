@@ -193,7 +193,7 @@ export function PartenariatWizard() {
   }
 
   function signalerFormulaireIncomplet() {
-    toast.error('Certaines informations sont incomplètes', {
+    toast.warning('Certaines informations sont incomplètes', {
       description: 'Revenez aux étapes précédentes pour les compléter.',
     });
   }
