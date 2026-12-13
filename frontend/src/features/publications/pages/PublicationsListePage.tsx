@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/pages/PublicationsListePage.tsx
 
@@ -152,11 +153,7 @@ export function PublicationsListePage() {
     <div>
       <PageHeader
         titre="Publications"
-        description={
-          compteurs
-            ? `${totalToutes} ${pluriel(totalToutes, "publication", "publications")} ${pluriel(totalToutes, "enregistrée", "enregistrées")}`
-            : "Chargement…"
-        }
+        description={<CompteurListe donnees={listeQuery.data} entite="publication" chargement={listeQuery.isLoading} />}
       />
 
       <Panel>

@@ -1,4 +1,5 @@
-﻿import { useState } from "react"
+import { CompteurListe } from '@/components/shared/CompteurListe';
+import { useState } from "react"
 import { Archive } from "lucide-react"
 import { Link } from "react-router-dom"
 
@@ -61,7 +62,7 @@ export function ArchivesPage() {
     <div>
       <PageHeader
         titre="Archives"
-        description="Consultez les éléments archivés de la plateforme."
+        description={<CompteurListe donnees={data} entite="archive" chargement={isLoading} />}
       />
 
       <Panel>

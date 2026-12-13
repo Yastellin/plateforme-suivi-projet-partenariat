@@ -41,7 +41,7 @@ export function DataLabel({
     <Tag
       {...props}
       data-typography="label"
-      className={cn(typographyClasses.label, className)}
+      className={cn(Tag === "label" ? typographyClasses.formLabel : typographyClasses.label, className)}
     />
   );
 }

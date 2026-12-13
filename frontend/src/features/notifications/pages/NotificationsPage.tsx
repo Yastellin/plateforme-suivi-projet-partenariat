@@ -1,4 +1,5 @@
-﻿// src/features/notifications/pages/NotificationsPage.tsx
+import { CompteurListe } from '@/components/shared/CompteurListe';
+// src/features/notifications/pages/NotificationsPage.tsx
 
 import { Bell } from "lucide-react"
 import { EmptyState } from "@/components/shared/EmptyState"
@@ -18,7 +19,7 @@ export function NotificationsPage() {
     <div>
       <PageHeader
         titre="Notifications"
-        description="Vos notifications récentes."
+        description={<CompteurListe donnees={notifications} entite="notification" chargement={isLoading} />}
         actions={
           listeNotifications.some((n) => !n.est_lue) ? (
             <button

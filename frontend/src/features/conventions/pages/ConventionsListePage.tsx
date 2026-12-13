@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 // src/features/conventions/pages/ConventionsListePage.tsx
 
 import { ActionsLigneTableau } from "@/components/shared/ActionsLigneTableau";
@@ -74,7 +75,7 @@ export function ConventionsListePage() {
     <div>
       <PageHeader
         titre="Conventions"
-        description={data ? `${data.meta.total} convention${data.meta.total > 1 ? "s" : ""} enregistrée${data.meta.total > 1 ? "s" : ""}` : "Chargement…"}
+        description={<CompteurListe donnees={data} entite="convention" chargement={isLoading} />}
         actions={
           permissions.peutCreer ? (
             <Link

@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/documents/pages/DocumentsListePage.tsx
 
@@ -88,17 +89,12 @@ export function DocumentsListePage() {
     },
   })
 
-  const description = cibleDocuments
-    ? `${data?.meta.total ?? 0} document${(data?.meta.total ?? 0) === 1 ? "" : "s"} lié${(data?.meta.total ?? 0) === 1 ? "" : "s"} ${cibleDocuments.formulation}`
-    : data
-      ? `${data.meta.total} document${data.meta.total > 1 ? "s" : ""} enregistré${data.meta.total > 1 ? "s" : ""}`
-      : "Chargement…"
 
   return (
     <div>
       <PageHeader
         titre="Documents"
-        description={description}
+        description={<CompteurListe donnees={data} entite="document" chargement={isLoading} />}
         actions={
           permissions.peutTeleverser ? (
             <Link

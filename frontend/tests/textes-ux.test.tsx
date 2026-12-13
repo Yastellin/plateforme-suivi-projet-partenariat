@@ -18,6 +18,9 @@ function sources(directory: string): string[] {
 const contents = sources(sourceRoot).map((file) => ({ file, text: readFileSync(file, 'utf8').replace(/\s+/g, ' ') }));
 
 it.each([
+  'Vos données Présidence uniquement. Les données des établissements sont accessibles dans leurs vues dédiées.',
+  'Données de la Présidence',
+  'Consultable dans les vues dédiées',
   'Renseignez les informations et, si nécessaire, ajoutez un document.',
   'Vous pouvez lier facultativement cette convention à un partenariat, un projet ou une cotutelle, ou la laisser indépendante.',
   'Projets créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées.',

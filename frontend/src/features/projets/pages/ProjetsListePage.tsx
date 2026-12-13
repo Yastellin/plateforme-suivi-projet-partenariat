@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 // src/features/projets/pages/ProjetsListePage.tsx
 
 import { ActionsLigneTableau } from "@/components/shared/ActionsLigneTableau";
@@ -88,14 +89,10 @@ export function ProjetsListePage() {
 
   return (
     <div>
-      {/* UX : pas de sous-titre permanent expliquant le périmètre Présidence ; les filtres restent inchangés. */}
+      {/* UX : compteur API concis à la place du texte de périmètre ; filtres et droits inchangés. */}
       <PageHeader
         titre="Projets"
-        description={
-          role === "PRESIDENCE"
-            ? undefined
-            : "Projets accessibles dans votre périmètre."
-        }
+        description={<CompteurListe donnees={data} entite="projet" chargement={isLoading} />}
         actions={
           <>
             {permissions.peutCreer ? (

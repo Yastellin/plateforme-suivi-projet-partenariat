@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 import { useState } from "react";
 import { History, Search } from "lucide-react";
 
@@ -88,11 +89,7 @@ export function HistoriquePage() {
     <div>
       <PageHeader
         titre={estEtablissement ? "Historique de l’établissement" : "Historique"}
-        description={
-          estEtablissement
-            ? "Consultez les activités réalisées par les comptes de votre établissement."
-            : "Consultez les créations, modifications, soumissions, publications, archivages et restaurations."
-        }
+        description={<CompteurListe donnees={data} entite="activite" chargement={isLoading} />}
       />
 
       <Panel>
