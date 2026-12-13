@@ -1,6 +1,5 @@
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
 import { PublicationBadge } from "@/components/shared/PublicationBadge";
-import { PageDescription } from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { AlertMessage } from "@/components/shared/AlertMessage";
 // src/features/partenaires/pages/PartenaireDetailPage.tsx
@@ -114,6 +113,7 @@ export function PartenaireDetailPage() {
     ) &&
     !presenceVitrine;
 
+  // UX : les métadonnées de transmission sont retirées de la fiche principale, sans changer le workflow.
   return (
     <DetailPageLayout
       title={partenaire.nom}
@@ -124,29 +124,10 @@ export function PartenaireDetailPage() {
           suspended={presenceVitrine && !visibleSurVitrine}
         />
       }
-      notice={
-        <PageDescription>
-          Transmission :{" "}
-          {partenaire.soumis_le
-            ? "transmis automatiquement à la Présidence"
-            : partenaire.cree_par_role === "PRESIDENCE"
-              ? "donnée de la Présidence"
-              : "consultable par la Présidence"}
-          {" · "}
-          Présence sur la vitrine :{" "}
-          {visibleSurVitrine
-            ? "visible"
-            : presenceVitrine
-              ? "suspendue car le partenaire n’est pas actif"
-              : "privée"}
-        </PageDescription>
-      }
       information={
         <Panel>
-          <PanelHeader
-            titre="Informations générales"
-            sousTitre="Fiche du partenaire"
-          />
+          {/* UX : le titre suffit à identifier les informations du partenaire. */}
+          <PanelHeader titre="Informations générales" />
           <PanelBody>
             <PartenaireInformations partenaire={partenaire} />
           </PanelBody>

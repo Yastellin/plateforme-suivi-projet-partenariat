@@ -33,6 +33,9 @@ describe('liste des partenaires', () => {
     await act(async () => racine.render(createElement(MemoryRouter, { initialEntries: ['/etablissement/partenaires?statut=ACTIF'] }, createElement(PartenairesListePage))));
     expect(conteneur.querySelector('a[href$="/partenaires/nouveau"]')).toBeNull();
     expect(conteneur.textContent).not.toContain('Nouveau partenaire');
+    if (role === 'PRESIDENCE') {
+      expect(conteneur.querySelector('h1')?.parentElement?.parentElement?.querySelector('p')).toBeNull();
+    }
     expect(conteneur.textContent).not.toContain('Soumettre');
     const boutons = Array.from(conteneur.querySelectorAll('button'));
     expect(boutons.find((b) => b.textContent === 'Actifs')?.getAttribute('aria-pressed')).toBe('true');

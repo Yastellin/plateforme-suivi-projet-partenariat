@@ -96,6 +96,7 @@ describe('fiche projet en pleine largeur', () => {
     expect(droite.classList.contains('lg:col-span-1')).toBe(true);
     expect(cartes[0].parentElement).toBe(gauche);
     expect(cartes[1].parentElement).toBe(gauche);
+    expect(cartes[1].querySelector('header p')).toBeNull();
     expect(cartes[2].parentElement).toBe(droite);
     expect(cartes[3].parentElement).toBe(droite);
     expect(conteneur.querySelector('a[href="/presidence/publications/projet-test"]')).not.toBeNull();

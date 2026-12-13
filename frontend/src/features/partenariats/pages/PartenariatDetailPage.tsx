@@ -1,6 +1,5 @@
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
 import { PublicationBadge } from "@/components/shared/PublicationBadge";
-import { PageDescription } from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { AlertMessage } from "@/components/shared/AlertMessage";
 // src/features/partenariats/pages/PartenariatDetailPage.tsx
@@ -105,24 +104,12 @@ export function PartenariatDetailPage() {
     ) &&
     !partenariat.publie_le;
 
+  // UX : les métadonnées de transmission sont retirées de la fiche principale, sans changer le workflow.
   return (
     <DetailPageLayout
       title={partenariat.intitule}
       description={LIBELLES_DOMAINE_PARTENARIAT[partenariat.domaine]}
       badge={<PublicationBadge published={Boolean(partenariat.publie_le)} />}
-      notice={
-        <PageDescription>
-          Transmission :{" "}
-          {partenariat.soumis_le
-            ? "transmis automatiquement à la Présidence"
-            : partenariat.cree_par_role === "PRESIDENCE"
-              ? "donnée de la Présidence"
-              : "consultable par la Présidence"}
-          {" · "}
-          Présence sur la vitrine :{" "}
-          {partenariat.publie_le ? "visible" : "non visible"}
-        </PageDescription>
-      }
       information={
         <PartenariatInformations
           partenariat={partenariat}

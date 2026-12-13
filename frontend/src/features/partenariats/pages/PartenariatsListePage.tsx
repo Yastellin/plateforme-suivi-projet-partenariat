@@ -121,11 +121,12 @@ export function PartenariatsListePage() {
 
   return (
     <div>
+      {/* UX : pas de sous-titre permanent expliquant le périmètre Présidence ; les filtres restent inchangés. */}
       <PageHeader
         titre="Partenariats"
         description={
           role === "PRESIDENCE"
-            ? "Partenariats créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées."
+            ? undefined
             : "Partenariats accessibles dans votre périmètre."
         }
         actions={

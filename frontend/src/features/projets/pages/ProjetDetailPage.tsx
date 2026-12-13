@@ -77,19 +77,12 @@ export function ProjetDetailPage() {
   const info =
     LIBELLES_STATUT_PROJET[projet.statut] ?? LIBELLES_STATUT_PROJET.BROUILLON;
 
+  // UX : les métadonnées de transmission sont retirées de la fiche principale, sans changer le workflow.
   return (
     <DetailPageLayout
       title={projet.nom}
       description={projet.type}
       badge={<PublicationBadge published={estPublie} />}
-      notice={
-        projet.soumis_le ? (
-          <PageDescription>
-            Transmis automatiquement à la Présidence le{" "}
-            {new Date(projet.soumis_le).toLocaleDateString("fr-FR")}
-          </PageDescription>
-        ) : null
-      }
       information={
         <Panel>
           <PanelHeader titre="Informations générales" />
@@ -100,10 +93,8 @@ export function ProjetDetailPage() {
       }
       documents={
         <Panel>
-          <PanelHeader
-            titre="Documents associés"
-            sousTitre="Fichiers liés au projet, téléchargeables depuis cette fiche"
-          />
+          {/* UX : le titre identifie déjà les documents ; aucun sous-titre redondant. */}
+          <PanelHeader titre="Documents associés" />
           <PanelBody className="space-y-6">
             {permissions.estEtablissement ? (
               <PageDescription>

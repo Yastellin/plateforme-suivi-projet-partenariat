@@ -88,11 +88,12 @@ export function ProjetsListePage() {
 
   return (
     <div>
+      {/* UX : pas de sous-titre permanent expliquant le périmètre Présidence ; les filtres restent inchangés. */}
       <PageHeader
         titre="Projets"
         description={
           role === "PRESIDENCE"
-            ? "Projets créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées."
+            ? undefined
             : "Projets accessibles dans votre périmètre."
         }
         actions={
