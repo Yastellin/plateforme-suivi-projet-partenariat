@@ -97,7 +97,7 @@ async function soumettre() {
   });
 }
 
-it('garde les labels visibles et associés, avec des placeholders en casse normale', async () => {
+it('rétablit les labels flottants du login sans perdre leur association ni la casse normale', async () => {
   await monter();
   for (const [nom, label, placeholder] of [
     ['email', 'Adresse e-mail', 'prenom.nom@univ-fianarantsoa.mg'],
@@ -108,7 +108,11 @@ it('garde les labels visibles et associés, avec des placeholders en casse norma
     expect(libelle.textContent).toContain(label);
     expect(libelle.className).toContain('normal-case');
     expect(libelle.className).not.toContain('uppercase');
-    expect(libelle.className).toContain('top-[-8px]');
+    expect(libelle.classList.contains('top-[14px]')).toBe(true);
+    expect(libelle.classList.contains('top-[-8px]')).toBe(false);
+    expect(libelle.classList.contains('peer-focus:top-[-8px]')).toBe(true);
+    expect(libelle.classList.contains('peer-[&:not(:placeholder-shown)]:top-[-8px]')).toBe(true);
+    expect(input.classList.contains('placeholder:text-transparent')).toBe(true);
     expect(input.placeholder).toBe(placeholder);
     expect(input.className).toContain('placeholder:normal-case');
     await saisir(nom, nom === 'email' ? 'Test@univ-fianarantsoa.mg' : 'AbcD1234!');
