@@ -5,13 +5,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Archive, Check, Globe, RefreshCw } from "lucide-react";
 import { usePartenariat } from "../api/usePartenariat";
-import { useUpdatePartenariat } from "../api/useUpdatePartenariat";
 import { useArchiverPartenariat } from "../api/useArchiverPartenariat";
 import {
   useRenouvelerPartenariat,
   peutRenouvelerPartenariat,
 } from "../api/useRenouvelerPartenariat";
-import { PartenariatForm } from "../components/PartenariatForm";
 import { PartenariatInformations } from "../components/PartenariatInformations";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -23,7 +21,6 @@ import {
   LIBELLES_DOMAINE_PARTENARIAT,
   LIBELLES_STATUT_PARTENARIAT,
 } from "@/lib/status-mappings";
-import type { PartenariatFormValues } from "@/lib/validators/partenariat.schema";
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext";
 import { useActionWorkflow } from "@/features/soumissions/api/useActionWorkflow";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -43,8 +40,6 @@ export function PartenariatDetailPage() {
 
   const { data: partenariat, isLoading } = usePartenariat(id ?? "");
   useTitreBreadcrumb(partenariat?.intitule);
-  const { mutate: mettreAJour, isPending: enCoursMiseAJour } =
-    useUpdatePartenariat();
   const { mutate: archiver, isPending: enCoursArchivage } =
     useArchiverPartenariat();
   const { mutate: renouveler, isPending: enCoursRenouvellement } =
@@ -62,23 +57,6 @@ export function PartenariatDetailPage() {
     : role === "ETABLISSEMENT"
       ? "/etablissement"
       : "/decideur";
-
-  function onSoumettre(valeurs: PartenariatFormValues, apresSucces: () => void) {
-    if (!id) {
-      return;
-    }
-    mettreAJour(
-      { id, valeurs },
-      {
-        onSuccess: () => {
-          toast.success("Partenariat mis à jour");
-          apresSucces();
-          navigate(`${cheminBase}/partenaires-partenariats/partenariats`);
-        },
-        onError: (erreur) => toast.error(erreur.message),
-      },
-    );
-  }
 
   function onConfirmerArchivage() {
     if (!id) {
@@ -179,30 +157,13 @@ export function PartenariatDetailPage() {
         {partenariat.publie_le ? "visible" : "non visible"}
       </p>
 
-      {peutModifier ? (
-        <Panel>
-          <PanelHeader titre="Modifier le partenariat" />
-          <PanelBody>
-            <PartenariatForm
-              partenariat={partenariat}
-              estPresidence={estPresidence}
-              onSoumettre={onSoumettre}
-              onAnnuler={() => navigate(`${cheminBase}/partenaires-partenariats/partenariats`)}
-              enCours={enCoursMiseAJour}
-            />
-          </PanelBody>
-        </Panel>
-      ) : (
-        <Panel>
-          <PanelHeader titre="Informations" sousTitre="Fiche du partenariat" />
-          <PanelBody>
-            <PartenariatInformations
-              partenariat={partenariat}
-              cheminBase={cheminBase}
-            />
-          </PanelBody>
-        </Panel>
-      )}
+      {/* Une ligne / un œil ouvre la consultation, jamais le formulaire /modifier. */}
+      <Panel>
+        <PanelHeader titre="Informations" sousTitre="Fiche du partenariat" />
+        <PanelBody>
+          <PartenariatInformations partenariat={partenariat} cheminBase={cheminBase} />
+        </PanelBody>
+      </Panel>
 
       {role === "PRESIDENCE" || role === "DECIDEUR" ? (
         <Panel className="mt-4">

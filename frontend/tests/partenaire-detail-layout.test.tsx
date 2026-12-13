@@ -62,10 +62,10 @@ describe('fiche partenaire : grille responsive équilibrée', () => {
     }
   });
 
-  it('conserve la grille et la largeur du formulaire pendant l’édition', async () => {
+  it('consulte les informations sans bouton Modifier ni formulaire dans la fiche', async () => {
     await afficher();
-    await act(async () => Array.from(conteneur.querySelectorAll('button')).find((b) => b.textContent?.includes('Modifier'))!.click());
-    expect(carte('Informations').querySelector('form')).not.toBeNull();
+    expect(Array.from(conteneur.querySelectorAll('button')).some((b) => b.textContent?.includes('Modifier'))).toBe(false);
+    expect(carte('Informations').querySelector('form')).toBeNull();
     expect(carte('Informations').classList.contains('lg:col-span-2')).toBe(true);
     expect(carte('Identité visuelle')).not.toBeNull();
   });
