@@ -104,7 +104,7 @@ export function PartenariatDetailPage() {
     ) &&
     !partenariat.publie_le;
 
-  // UX : les métadonnées de transmission sont retirées de la fiche principale, sans changer le workflow.
+  // Audit : les valeurs de transmission figurent dans les informations ; droits et workflow inchangés.
   return (
     <DetailPageLayout
       title={partenariat.intitule}

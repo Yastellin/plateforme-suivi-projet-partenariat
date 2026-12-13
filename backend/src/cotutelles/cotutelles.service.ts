@@ -115,6 +115,9 @@ export class CotutellesService {
     etablissementId?: string,
   ): Promise<CotutelleResponseDto> {
     const cotutelle = await this.cotutelleRepo.findOne({
+      // La fiche a besoin des noms, pas uniquement des clés étrangères.
+      // La projection de réponse ci-dessous n'expose aucun compte utilisateur.
+      relations: { etablissement: true, partenaire: true, convention: true },
       where: {
         id,
         archive: false,
@@ -250,6 +253,23 @@ export class CotutellesService {
       perspectives: data.perspectives,
       archive: data.archive,
       etablissement_id: data.etablissement_id,
+      etablissement: data.etablissement
+        ? {
+            id: data.etablissement.id,
+            nom: data.etablissement.nom,
+            sigle: data.etablissement.sigle,
+          }
+        : null,
+      partenaire: data.partenaire
+        ? { id: data.partenaire.id, nom: data.partenaire.nom }
+        : null,
+      convention: data.convention
+        ? {
+            id: data.convention.id,
+            titre: data.convention.titre,
+            reference: data.convention.reference,
+          }
+        : null,
       partenaire_id: data.partenaire_id,
       convention_id: data.convention_id,
       created_at: data.created_at,

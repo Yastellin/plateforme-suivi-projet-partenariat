@@ -1,4 +1,3 @@
-import { CompteurListe } from '@/components/shared/CompteurListe';
 import { useState } from "react";
 import { History, Search } from "lucide-react";
 
@@ -87,9 +86,9 @@ export function HistoriquePage() {
 
   return (
     <div>
+      {/* UX : un flux chronologique ne nécessite pas de compteur global. */}
       <PageHeader
         titre={estEtablissement ? "Historique de l’établissement" : "Historique"}
-        description={<CompteurListe donnees={data} entite="activite" chargement={isLoading} />}
       />
 
       <Panel>

@@ -1,3 +1,4 @@
+import { MetadonneesEntite } from '@/components/shared/ChampInformation';
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
 import { PageDescription } from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
@@ -37,14 +38,14 @@ interface ChampDetail {
 }
 
 // Grille libellé / valeur ; une valeur vide s'affiche « — ».
-function DetailChamps({ elements }: { elements: ChampDetail[] }) {
+function DetailChamps({ elements, metadonnees }: { elements: ChampDetail[]; metadonnees?: ReactNode }) {
   return (
     <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
       {elements.map((champ) => (
         <div key={champ.libelle} className="min-w-0">
           <DataLabel>{champ.libelle}</DataLabel>
           <DataValue className={champ.mono ? "font-mono" : undefined}>
-            {champ.valeur ?? "—"}
+            {champ.valeur == null || champ.valeur === "" ? "Non renseigné" : champ.valeur}
             {champ.sousValeur ? (
               <PageDescription className="mt-1">
                 {champ.sousValeur}
@@ -53,6 +54,7 @@ function DetailChamps({ elements }: { elements: ChampDetail[] }) {
           </DataValue>
         </div>
       ))}
+      {metadonnees}
     </dl>
   );
 }
@@ -104,8 +106,11 @@ export function ConventionDetailPage() {
           <Panel>
             <PanelHeader titre="Informations générales" />
             <PanelBody>
+              {/* Audit : compléter l'identité et la traçabilité depuis l'API. */}
               <DetailChamps
+                metadonnees={<MetadonneesEntite entite={convention} />}
                 elements={[
+                  { libelle: "Titre", valeur: convention.titre },
                   {
                     libelle: "Référence",
                     valeur: convention.reference,

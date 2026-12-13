@@ -35,6 +35,17 @@ afterEach(async () => {
 });
 
 describe('pages pleine largeur', () => {
+  it('affiche les attributs de l’établissement et les valeurs absentes avec DataLabel/DataValue', async () => {
+    await act(async () => racine.render(createElement(MemoryRouter, null, createElement(EtablissementDetailPage))));
+    const labels = new Map(Array.from(conteneur.querySelectorAll('dt')).map(dt => [dt.textContent, dt.nextElementSibling]));
+    expect(labels.get('Nom')?.textContent).toBe('Faculté des Sciences');
+    expect(labels.get('Sigle')?.textContent).toBe('FDS');
+    for (const label of ['Description', 'Logo', 'Créé le', 'Modifié le']) {
+      expect(labels.get(label)?.textContent).toBe('Non renseigné');
+      expect(labels.get(label)?.getAttribute('data-typography')).toBe('value');
+    }
+  });
+
   it.each([
     ['création convention', ConventionCreatePage],
     ['modification convention', ConventionEditPage],

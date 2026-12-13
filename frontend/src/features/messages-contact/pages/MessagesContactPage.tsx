@@ -1,4 +1,3 @@
-import { CompteurListe } from '@/components/shared/CompteurListe';
 // src/features/messages-contact/pages/MessagesContactPage.tsx
 import { useEffect, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
@@ -89,9 +88,9 @@ export function MessagesContactPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* UX : un flux chronologique ne nécessite pas de compteur global. */}
       <PageHeader
         titre="Messages de contact"
-        description={<CompteurListe donnees={data} entite="message" chargement={isLoading} />}
       />
 
       <section className="grid h-[calc(100dvh-220px)] min-h-[560px] overflow-hidden rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)] lg:grid-cols-[360px_1fr]">

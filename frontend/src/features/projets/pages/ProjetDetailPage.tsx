@@ -77,7 +77,7 @@ export function ProjetDetailPage() {
   const info =
     LIBELLES_STATUT_PROJET[projet.statut] ?? LIBELLES_STATUT_PROJET.BROUILLON;
 
-  // UX : les métadonnées de transmission sont retirées de la fiche principale, sans changer le workflow.
+  // Audit : les valeurs de transmission figurent dans les informations ; droits et workflow inchangés.
   return (
     <DetailPageLayout
       title={projet.nom}

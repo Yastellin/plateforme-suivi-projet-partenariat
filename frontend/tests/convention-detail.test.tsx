@@ -77,6 +77,18 @@ afterEach(async () => {
 });
 
 describe('fiche convention : vue unique et documents intégrés', () => {
+  it('complète les attributs de traçabilité dans Informations générales', async () => {
+    Object.assign(etat.convention!, { archive: false, nombre_renouvellements: 0, created_at: '2026-01-01', updated_at: '2026-12-01' });
+    await afficher();
+    const champs = new Map(Array.from(conteneur.querySelectorAll('dt')).map(dt => [dt.textContent, dt.nextElementSibling?.textContent]));
+    expect(champs.get('Titre')).toBe('Convention de recherche');
+    expect(champs.get('Identifiant')).toBe('convention-test');
+    expect(champs.get('Créé le')).toContain('2026');
+    expect(champs.get('Modifié le')).toContain('2026');
+    expect(champs.get('Renouvellements')).toBe('0');
+    for (const libelle of ['Date de signature', 'Date de début', 'Date de fin', 'Partenariat', 'Projet', 'Cotutelle']) expect(champs.get(libelle)).toBe('Non renseigné');
+  });
+
   it('affiche toutes les informations sans onglets et le dépôt juste avant les documents dans la même carte', async () => {
     await afficher();
     expect(conteneur.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]')).toBeNull();

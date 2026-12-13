@@ -1,3 +1,4 @@
+import { MetadonneesEntite } from '@/components/shared/ChampInformation';
 import { Panel, PanelHeader, PanelBody } from '@/components/shared/Panel';
 import { DataLabel, DataValue } from '@/components/shared/typography';
 // src/features/partenariats/components/PartenariatInformations.tsx
@@ -5,8 +6,8 @@ import { DataLabel, DataValue } from '@/components/shared/typography';
 import type { ReactNode } from 'react';
 import { LienDetailContextuel } from '@/components/shared/LienDetailContextuel';
 import { LogoMedia } from '@/components/shared/ImageMedia';
-import { formaterDate } from '@/lib/format';
-import { LIBELLES_DOMAINE_PARTENARIAT } from '@/lib/status-mappings';
+import { dateInformation } from '@/lib/detail-information';
+import { LIBELLES_STATUT_PARTENARIAT, LIBELLES_DOMAINE_PARTENARIAT } from '@/lib/status-mappings';
 import type { Partenariat } from '@/types/api';
 import { CHAMPS_SUIVI } from '../lib/champs-suivi';
 
@@ -23,23 +24,27 @@ function Champ({ libelle, children }: { libelle: string; children: ReactNode }) 
   return (
     <div>
       <DataLabel>{libelle}</DataLabel>
-      <DataValue className="whitespace-pre-line">{children}</DataValue>
+      <DataValue className="whitespace-pre-line">{children == null || children === '' ? 'Non renseigné' : children}</DataValue>
     </div>
   );
 }
 
 export function PartenariatInformations({ partenariat, cheminBase }: PartenariatInformationsProps) {
-  const champsSuiviRenseignes = CHAMPS_SUIVI.filter((champ) => partenariat[champ.cle]);
+  // Audit : garder aussi les champs de suivi non renseignés, sans carte masquée.
+  const champsSuiviRenseignes = CHAMPS_SUIVI;
 
   return (
     <div className="flex flex-col gap-6">
       <Section titre="Informations générales">
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Champ libelle="Intitulé">{partenariat.intitule}</Champ>
+          <Champ libelle="Statut">{LIBELLES_STATUT_PARTENARIAT[partenariat.statut]?.libelle ?? partenariat.statut}</Champ>
+          <MetadonneesEntite entite={partenariat} />
           <Champ libelle="Domaine">{LIBELLES_DOMAINE_PARTENARIAT[partenariat.domaine]}</Champ>
           <Champ libelle="Période">
             <span className="font-mono">
-              {formaterDate(partenariat.date_debut)}
-              {partenariat.date_fin ? ` au ${formaterDate(partenariat.date_fin)}` : ' (sans date de fin)'}
+              {dateInformation(partenariat.date_debut) ?? 'Non renseigné'}
+              {partenariat.date_fin ? ` au ${dateInformation(partenariat.date_fin) ?? 'Non renseigné'}` : ' (sans date de fin)'}
             </span>
           </Champ>
           <div className="sm:col-span-2">

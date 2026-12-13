@@ -21,6 +21,10 @@ afterEach(async () => {
 });
 
 describe('compteurs des listes', () => {
+  it.each(['notifications/pages/NotificationsPage', 'historique/pages/HistoriquePage', 'messages-contact/pages/MessagesContactPage'])('ne réintroduit pas de compteur global dans le flux %s', (page) => {
+    const source = readFileSync(path.resolve(import.meta.dirname, `../src/features/${page}.tsx`), 'utf8');
+    expect(source).not.toContain('CompteurListe');
+  });
   it.each([
     [0, 'projet', '0 projet enregistré'],
     [1, 'projet', '1 projet enregistré'],
@@ -64,8 +68,7 @@ describe('compteurs des listes', () => {
     'partenariats/pages/PartenariatsListePage', 'conventions/pages/ConventionsListePage',
     'etablissements/pages/EtablissementsListePage', 'documents/pages/DocumentsListePage',
     'cotutelles/pages/CotutellesListePage', 'publications/pages/PublicationsListePage',
-    'archives/pages/ArchivesPage', 'historique/pages/HistoriquePage',
-    'notifications/pages/NotificationsPage', 'messages-contact/pages/MessagesContactPage',
+    'archives/pages/ArchivesPage',
     'referentiels/pages/ReferentielsPage', 'comptes/pages/ParametresCompte', 'recherche/pages/RecherchePage',
   ])('conserve le compteur partagé dans %s', (page) => {
     const source = readFileSync(path.resolve(import.meta.dirname, `../src/features/${page}.tsx`), 'utf8');

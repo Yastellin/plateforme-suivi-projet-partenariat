@@ -1,4 +1,3 @@
-import { CompteurListe } from '@/components/shared/CompteurListe';
 // src/features/notifications/pages/NotificationsPage.tsx
 
 import { Bell } from "lucide-react"
@@ -17,9 +16,9 @@ export function NotificationsPage() {
 
   return (
     <div>
+      {/* UX : un flux chronologique ne nécessite pas de compteur global. */}
       <PageHeader
         titre="Notifications"
-        description={<CompteurListe donnees={notifications} entite="notification" chargement={isLoading} />}
         actions={
           listeNotifications.some((n) => !n.est_lue) ? (
             <button
