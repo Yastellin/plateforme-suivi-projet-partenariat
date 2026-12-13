@@ -1,3 +1,4 @@
+import { AlertMessage, FieldMessage } from '@/components/shared/AlertMessage';
 import { Check, ChevronDown } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
@@ -218,12 +219,9 @@ export function ExportFilters() {
                 ))}
               </select>
               {errors.periode?.annee?.message ? (
-                <p
-                  role="alert"
-                  className="mt-1 text-xs text-[var(--chart-error)]"
-                >
+                <FieldMessage as="p" className="mt-1">
                   {errors.periode.annee.message}
-                </p>
+                </FieldMessage>
               ) : null}
             </div>
             {valeurs.periode.mode === "MOIS" ? (
@@ -243,12 +241,9 @@ export function ExportFilters() {
                   ))}
                 </select>
                 {errors.periode?.mois?.message ? (
-                  <p
-                    role="alert"
-                    className="mt-1 text-xs text-[var(--chart-error)]"
-                  >
+                  <FieldMessage as="p" className="mt-1">
                     {errors.periode.mois.message}
-                  </p>
+                  </FieldMessage>
                 ) : null}
               </div>
             ) : null}
@@ -268,12 +263,9 @@ export function ExportFilters() {
                 {...register("periode.du")}
               />
               {errors.periode?.du?.message ? (
-                <p
-                  role="alert"
-                  className="mt-1 text-xs text-[var(--chart-error)]"
-                >
+                <FieldMessage as="p" className="mt-1">
                   {errors.periode.du.message}
-                </p>
+                </FieldMessage>
               ) : null}
             </div>
             <div>
@@ -287,12 +279,9 @@ export function ExportFilters() {
                 {...register("periode.au")}
               />
               {errors.periode?.au?.message ? (
-                <p
-                  role="alert"
-                  className="mt-1 text-xs text-[var(--chart-error)]"
-                >
+                <FieldMessage as="p" className="mt-1">
                   {errors.periode.au.message}
-                </p>
+                </FieldMessage>
               ) : null}
             </div>
           </div>
@@ -303,7 +292,7 @@ export function ExportFilters() {
         <legend className="px-1 text-base font-bold text-[var(--color-text-primary)]">
           Statuts
         </legend>
-        <div className="mb-3 rounded-lg border border-[var(--status-attente-fg)]/30 bg-[var(--status-attente-bg)] p-3 text-xs leading-relaxed text-[var(--status-attente-fg)]">
+        <AlertMessage variant="info" className="mb-3">
           <p className="font-semibold">Calcul du filtre « En retard »</p>
           <p className="mt-1">
             Conventions : statut « Expirée » ou date de fin antérieure à
@@ -313,12 +302,12 @@ export function ExportFilters() {
             Partenariats : aucun calcul « En retard » n’existe actuellement, ce
             filtre n’ajoute donc aucune ligne.
           </p>
-        </div>
+        </AlertMessage>
         {seulementPartenaires ? (
-          <p className="mb-3 rounded-lg bg-[var(--color-page-bg)] p-3 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+          <AlertMessage variant="info" as="p" className="mb-3">
             Les partenaires ne sont pas filtrés par statut. Les options sont
             donc sans effet pour cette portée.
-          </p>
+          </AlertMessage>
         ) : (
           <>
             <div className="mb-3 flex flex-wrap gap-2">

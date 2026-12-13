@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/projets/pages/ProjetDetailPage.tsx
 
 import { useState } from "react"
@@ -6,7 +7,6 @@ import { toast } from "sonner"
 import {
   Archive,
   Send,
-  Pencil,
   Newspaper,
   Globe,
   Check,
@@ -28,7 +28,6 @@ import { useAuth } from "@/hooks/useAuth"
 import { usePermissions } from "@/hooks/usePermissions"
 import { LIBELLES_STATUT_PROJET } from "@/lib/status-mappings"
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext"
-import { peutModifierProjet } from "@/features/projets/lib/permissions-projet"
 
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
@@ -97,9 +96,9 @@ export function ProjetDetailPage() {
 
   if (!projet) {
     return (
-      <p className="text-[13.5px] text-[var(--color-text-secondary)]">
+      <AlertMessage variant="error" as="p">
         Projet introuvable.
-      </p>
+      </AlertMessage>
     )
   }
 
@@ -107,7 +106,6 @@ export function ProjetDetailPage() {
     LIBELLES_STATUT_PROJET[projet.statut] ?? LIBELLES_STATUT_PROJET.BROUILLON
   const lectureSeule = estLectureSeulePourPresidence(projet, role)
   const peutGererDocuments = permissions.peutTeleverser && !lectureSeule
-  const modificationAutorisee = !lectureSeule && peutModifierProjet(projet, role)
 
   return (
     <div className="w-full min-w-0">
@@ -117,15 +115,7 @@ export function ProjetDetailPage() {
         badge={<StatusBadge libelle={info.libelle} tonalite={info.tonalite} />}
         actions={
           <div className="flex flex-wrap gap-2">
-            {modificationAutorisee ? (
-              <Link
-                to={`${cheminBase}/projets/${projet.id}/modifier`}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                Modifier
-              </Link>
-            ) : null}
+            {/* Consultation des informations : l'édition s'ouvre depuis le crayon de la liste. */}
 
             {!lectureSeule && peutPublier && !estPublie && permissions.estPresidence ? (
               <button

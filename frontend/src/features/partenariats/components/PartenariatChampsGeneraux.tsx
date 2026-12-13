@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/partenariats/components/PartenariatChampsGeneraux.tsx
 
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
@@ -45,9 +46,9 @@ export function PartenariatChampsGeneraux({ register, errors, autoFocus = false 
           ))}
         </select>
         {errors.domaine ? (
-          <p role="alert" className="mt-1 px-0.5 text-[11.5px] font-medium text-[var(--status-expire-fg)]">
+          <FieldMessage as="p" className="mt-1">
             {errors.domaine.message}
-          </p>
+          </FieldMessage>
         ) : null}
       </div>
 

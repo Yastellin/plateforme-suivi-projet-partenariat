@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/synthese/components/SyntheseNarratif.tsx
 import { Button } from "@/components/ui/button";
 import { useMemo, useState, type FormEvent } from "react";
@@ -199,12 +200,9 @@ export function SyntheseNarratif({
                   }`}
                 />
                 {erreurSaisie ? (
-                  <p
-                    role="alert"
-                    className="text-[11.5px] font-medium text-[var(--status-expire-fg)]"
-                  >
+                  <FieldMessage as="p">
                     {erreurSaisie}
-                  </p>
+                  </FieldMessage>
                 ) : null}
 
                 <div className="flex flex-wrap gap-2">

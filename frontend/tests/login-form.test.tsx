@@ -19,6 +19,8 @@ const etat = vi.hoisted(() => ({
   mutate: vi.fn(),
   connecter: vi.fn(),
   erreurToast: vi.fn(),
+  infoToast: vi.fn(),
+  warningToast: vi.fn(),
 }));
 
 vi.mock('@/features/auth/api/useLogin', () => ({
@@ -39,7 +41,7 @@ vi.mock('@/hooks/useBlocageTemporaire', () => ({
 }));
 
 vi.mock('sonner', () => ({
-  toast: { error: etat.erreurToast },
+  toast: { error: etat.erreurToast, info: etat.infoToast, warning: etat.warningToast },
 }));
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -99,6 +101,8 @@ beforeEach(() => {
   etat.mutate.mockReset();
   etat.connecter.mockReset();
   etat.erreurToast.mockReset();
+  etat.infoToast.mockReset();
+  etat.warningToast.mockReset();
 });
 
 afterEach(async () => {
@@ -150,7 +154,7 @@ describe('formulaire de connexion', () => {
     await saisir('motDePasse', 'password123');
     await soumettre();
 
-    expect(etat.erreurToast).toHaveBeenCalledWith('Compte désactivé', {
+    expect(etat.infoToast).toHaveBeenCalledWith('Compte désactivé', {
       description: message,
     });
     expect(etat.erreurToast).not.toHaveBeenCalledWith(

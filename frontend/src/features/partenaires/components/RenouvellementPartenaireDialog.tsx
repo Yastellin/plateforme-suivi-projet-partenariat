@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/components/RenouvellementPartenaireDialog.tsx
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -145,7 +146,7 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
       return;
     }
     if (!payload.projets && !payload.partenariats) {
-      toast.error("Sélectionnez au moins un projet ou un partenariat à renouveler.");
+      toast.warning("Sélectionnez au moins un projet ou un partenariat à renouveler.");
       return;
     }
     try {
@@ -171,7 +172,7 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
 
           {isLoading ? <p className="text-sm text-muted-foreground">Chargement…</p> : null}
           {isError ? (
-            <p className="text-sm text-muted-foreground">{(error as Error)?.message ?? "Impossible de charger les éléments."}</p>
+            <AlertMessage variant="error" as="p">{(error as Error)?.message ?? "Impossible de charger les éléments."}</AlertMessage>
           ) : null}
           {data && elements.length === 0 ? (
             <p className="text-sm text-muted-foreground">Aucun projet ni partenariat rattaché à ce partenaire.</p>
@@ -199,7 +200,7 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
                       {element.date_fin ? ` · fin actuelle : ${element.date_fin.slice(0, 10)}` : ""}
                     </p>
                     {!element.peut_renouveler ? (
-                      <p className="text-xs text-destructive">Non renouvelable : {element.raison}</p>
+                      <AlertMessage variant="info" as="p">Non renouvelable : {element.raison}</AlertMessage>
                     ) : null}
                   </div>
                 </div>

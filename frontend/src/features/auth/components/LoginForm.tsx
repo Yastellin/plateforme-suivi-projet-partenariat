@@ -50,13 +50,13 @@ export function LoginForm() {
         onError: (erreur) => {
           if (estTropDeRequetes(erreur.message)) {
             bloquer();
-            toast.error('Trop de tentatives', {
+            toast.warning('Trop de tentatives', {
               description: 'Veuillez patienter avant de réessayer.',
             });
             return;
           }
           if (erreur.message.toLocaleLowerCase('fr').includes('désactivé')) {
-            toast.error('Compte désactivé', {
+            toast.info('Compte désactivé', {
               description: erreur.message,
             });
             return;

@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/pages/PartenaireDetailPage.tsx
 
 import { useState } from "react";
@@ -90,9 +91,9 @@ export function PartenaireDetailPage() {
 
   if (!partenaire) {
     return (
-      <p className="text-[13.5px] text-[var(--color-text-secondary)]">
+      <AlertMessage variant="error" as="p">
         Partenaire introuvable.
-      </p>
+      </AlertMessage>
     );
   }
 

@@ -16,7 +16,7 @@ function App() {
           <ThemeProvider>
             <AuthProvider>
               <AppRouter />
-              <Toaster richColors position="top-right" />
+              <Toaster position="top-right" />
             </AuthProvider>
           </ThemeProvider>
         </IdentiteVisuelleProvider>

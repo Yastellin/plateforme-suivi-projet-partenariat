@@ -117,7 +117,7 @@ export function SynthesePage() {
       <div>
         <PageHeader titre="Synthèse annuelle" description="Vue consolidée de l’activité des établissements." />
         <Panel>
-          <EmptyState
+          <EmptyState variant="error"
             icone={BarChart3}
             titre="Impossible de charger la synthèse"
             description="La synthèse de l’année n’a pas pu être récupérée. Vérifiez votre connexion puis réessayez."

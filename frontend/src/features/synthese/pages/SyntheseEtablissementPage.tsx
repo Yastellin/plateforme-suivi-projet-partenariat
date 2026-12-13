@@ -55,7 +55,7 @@ export function SyntheseEtablissementPage() {
           actions={<SyntheseAnneeSelecteur annee={annee} onAnneeChange={setAnnee} />}
         />
         <Panel>
-          <EmptyState
+          <EmptyState variant="error"
             icone={Building2}
             titre="Synthèse introuvable"
             description="Cet établissement n’existe pas ou sa synthèse n’a pas pu être chargée."

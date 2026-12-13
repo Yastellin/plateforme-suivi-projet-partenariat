@@ -1,8 +1,8 @@
 // src/features/conventions/pages/ConventionDetailPage.tsx
 
 import { useState, type ReactNode } from "react"
-import { useNavigate, useParams } from "react-router-dom"
-import { FileText, Archive, Pencil, RefreshCw } from "lucide-react"
+import { useParams } from "react-router-dom"
+import { FileText, Archive, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 
 import { EmptyState } from "@/components/shared/EmptyState"
@@ -50,7 +50,6 @@ function DetailChamps({ elements }: { elements: ChampDetail[] }) {
 export function ConventionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const permissions = usePermissions()
-  const navigate = useNavigate()
   const [archivageOuvert, setArchivageOuvert] = useState(false)
   const [renouvellementOuvert, setRenouvellementOuvert] = useState(false)
   const { data: convention, isLoading } = useConvention(id)
@@ -69,7 +68,7 @@ export function ConventionDetailPage() {
 
   if (!convention) {
     return (
-      <EmptyState icone={FileText} titre="Convention introuvable" description="Cette convention n'existe pas ou a été supprimée." />
+      <EmptyState variant="error" icone={FileText} titre="Convention introuvable" description="Cette convention n'existe pas ou a été supprimée." />
     )
   }
 
@@ -83,16 +82,7 @@ export function ConventionDetailPage() {
         badge={<StatusBadge libelle={info.libelle} tonalite={info.tonalite} />}
         actions={
           <div className="flex gap-2">
-            {permissions.peutModifier ? (
-              <button
-                type="button"
-                onClick={() => navigate(`/presidence/conventions/${convention.id}/modifier`)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                Modifier
-              </button>
-            ) : null}
+            {/* L'édition reste accessible uniquement depuis les actions de la liste. */}
             {permissions.peutRenouveler && peutRenouvelerConvention(convention) ? (
               <button
                 type="button"

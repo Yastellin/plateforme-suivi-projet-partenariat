@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/components/ContactForm.tsx
 import { useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -81,7 +82,7 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
           aria-invalid={!!errors.nom}
           {...register("nom")}
         />
-        {errors.nom && <p className="text-sm text-destructive">{errors.nom.message}</p>}
+        {errors.nom && <FieldMessage as="p">{errors.nom.message}</FieldMessage>}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -92,14 +93,14 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
           aria-invalid={!!errors.fonction}
           {...register("fonction")}
         />
-        {errors.fonction && <p className="text-sm text-destructive">{errors.fonction.message}</p>}
+        {errors.fonction && <FieldMessage as="p">{errors.fonction.message}</FieldMessage>}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="contact-email">Email</Label>
           <EmailInput id="contact-email" aria-invalid={!!errors.email} {...register("email")} />
-          {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+          {errors.email && <FieldMessage as="p">{errors.email.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="contact-telephone">Telephone</Label>
@@ -115,7 +116,7 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
               />
             )}
           />
-          {errors.telephone && <p className="text-sm text-destructive">{errors.telephone.message}</p>}
+          {errors.telephone && <FieldMessage as="p">{errors.telephone.message}</FieldMessage>}
         </div>
       </div>
 

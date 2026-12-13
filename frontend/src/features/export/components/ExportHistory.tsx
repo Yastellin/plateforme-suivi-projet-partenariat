@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, History, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -59,9 +60,9 @@ export function ExportHistory() {
       </div>
 
       {isError ? (
-        <div role="alert" className="p-5 text-sm text-[var(--chart-error)]">
+        <AlertMessage variant="error">
           Impossible de charger l’historique des exports. Actualisez la page pour réessayer.
-        </div>
+        </AlertMessage>
       ) : isPending ? (
         <div className="flex items-center gap-2 p-5 text-sm text-[var(--color-text-secondary)]" aria-live="polite">
           <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> Chargement de l’historique…

@@ -84,7 +84,7 @@ describe.each(pages)('lecture seule de la fiche %s', (_nom, Page) => {
   it('ne confond pas rattachement à un établissement et propriété établissement', async () => {
     etat.origine = 'PRESIDENCE'; etat.contexte = true;
     await afficher(Page);
-    expect(editionDisponible()).toBe(_nom === 'projet');
+    expect(editionDisponible()).toBe(false);
     expect(conteneur.querySelector('input[type="file"]')).not.toBeNull();
     expect(conteneur.querySelector('[data-documents-suppression="true"]')).not.toBeNull();
     expect(conteneur.textContent).toContain('Archiver');
@@ -99,7 +99,7 @@ describe.each(pages)('lecture seule de la fiche %s', (_nom, Page) => {
   it('ne donne aucun droit documentaire à l’établissement propriétaire et réserve les formulaires à l’édition', async () => {
     etat.role = 'ETABLISSEMENT';
     await afficher(Page);
-    expect(editionDisponible()).toBe(_nom === 'projet');
+    expect(editionDisponible()).toBe(false);
     expect(conteneur.querySelector('input[type="file"]')).toBeNull();
   });
 

@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/auth/pages/MotDePasseOubliePage.tsx
 
 import { Button } from "@/components/ui/button";
@@ -5,7 +6,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "react-router-dom"
-import { ArrowLeft, Loader2, Mail, MailCheck } from "lucide-react"
+import { ArrowLeft, Loader2, Mail } from "lucide-react"
 import { toast } from "sonner"
 
 import { FloatingLabelInput } from "@/components/forms/inputs/FloatingLabelInput"
@@ -47,7 +48,7 @@ export function MotDePasseOubliePage() {
       onError: (erreur) => {
         if (estTropDeRequetes(erreur.message)) {
           bloquer()
-          toast.error("Trop de demandes", {
+          toast.warning("Trop de demandes", {
             description: "Veuillez patienter avant de demander un nouveau lien.",
           })
           return
@@ -75,15 +76,9 @@ export function MotDePasseOubliePage() {
     >
       {adresseConfirmee ? (
         <div>
-          <div className="flex items-start gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--status-actif-bg)] px-4 py-3.5">
-            <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-actif-fg)]" />
-            <div>
-              <p className="text-[13px] font-semibold text-[var(--status-actif-fg)]">Demande enregistrée</p>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                {MESSAGE_CONFIRMATION}
-              </p>
-            </div>
-          </div>
+          <AlertMessage variant="success" title="Demande enregistrée">
+            {MESSAGE_CONFIRMATION}
+          </AlertMessage>
 
           <p className="mt-4 text-[12.5px] leading-relaxed text-[var(--color-text-secondary)]">
             Adresse utilisée : <span className="font-medium text-[var(--color-text-primary)]">{adresseConfirmee}</span>

@@ -91,6 +91,8 @@ describe('fiche convention : vue unique et documents intégrés', () => {
     expect(conteneur.querySelectorAll('input[type="file"]')).toHaveLength(1);
     expect(conteneur.querySelectorAll('[aria-label="Fichiers existants"]')).toHaveLength(1);
     expect(etat.cibleListe).toHaveBeenCalledWith('convention-test');
+    expect(conteneur.querySelector('a[href$="/modifier"]')).toBeNull();
+    expect(Array.from(conteneur.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Modifier')).toBe(false);
   });
 
   it('permet un téléversement depuis la fiche avec le bon rattachement convention', async () => {

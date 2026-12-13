@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/components/forms/inputs/FloatingLabelInput.tsx
 
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
@@ -89,9 +90,9 @@ export const FloatingLabelInput = forwardRef<HTMLInputElement, FloatingLabelInpu
         </div>
 
         {erreur ? (
-          <p role="alert" id={`${inputId}-aide`} className="mt-1 px-0.5 text-[11.5px] font-medium text-[var(--status-expire-fg)]">
+          <FieldMessage as="p" id={`${inputId}-aide`} className="mt-1">
             {erreur}
-          </p>
+          </FieldMessage>
         ) : aide ? (
           <p id={`${inputId}-aide`} className="mt-1 px-0.5 text-[11.5px] text-[var(--color-text-secondary)]">
             {aide}

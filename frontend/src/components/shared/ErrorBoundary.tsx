@@ -1,3 +1,4 @@
+import { AlertMessage } from './AlertMessage';
 // src/components/shared/ErrorBoundary.tsx
 import {
   Component,
@@ -5,7 +6,7 @@ import {
   type ErrorInfo,
   type ReactNode,
 } from "react"
-import { House, RotateCcw, TriangleAlert } from "lucide-react"
+import { House, RotateCcw } from "lucide-react"
 import { isRouteErrorResponse, useRouteError } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 
@@ -25,19 +26,10 @@ interface EcranErreurProps {
 function EcranErreur({ titre, description }: EcranErreurProps) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--color-page-bg)] px-4 text-center">
-      <div className="grid h-14 w-14 place-items-center rounded-full bg-[var(--status-expire-bg)]">
-        <TriangleAlert
-          className="h-7 w-7 text-[var(--status-expire-fg)]"
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-      </div>
-      <div>
-        <h1 className="font-heading text-xl font-semibold">{titre}</h1>
-        <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          {description}
-        </p>
-      </div>
+      <h1 className="font-heading text-xl font-semibold">{titre}</h1>
+      <AlertMessage variant="error" className="max-w-lg text-left">
+        {description}
+      </AlertMessage>
       <div className="flex flex-wrap justify-center gap-2">
         <Button type="button" onClick={() => window.location.reload()}>
           <RotateCcw aria-hidden="true" />

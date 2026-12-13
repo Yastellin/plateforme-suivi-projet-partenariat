@@ -1,3 +1,4 @@
+import { AlertMessage, FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/conventions/components/ConventionForm.tsx
 import { useEffect, useRef, useState } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -199,7 +200,7 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="titre" requis>Titre</Label>
             <Input id="titre" aria-invalid={!!errors.titre} {...register("titre")} />
-            {errors.titre && <p className="text-sm text-destructive">{errors.titre.message}</p>}
+            {errors.titre && <FieldMessage as="p">{errors.titre.message}</FieldMessage>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -215,17 +216,17 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="date_debut">Date de début</Label>
               <Input id="date_debut" type="date" aria-invalid={!!errors.date_debut} {...register("date_debut")} />
-              {errors.date_debut && <p className="text-sm text-destructive">{errors.date_debut.message}</p>}
+              {errors.date_debut && <FieldMessage as="p">{errors.date_debut.message}</FieldMessage>}
               {dateSignature && dateDebut && dateSignature > dateDebut ? (
-                <p role="status" className="rounded-[var(--radius-sm)] border border-[var(--status-attente-fg)]/30 bg-[var(--status-attente-bg)] px-3 py-2 text-sm text-[var(--status-attente-fg)]">
+                <AlertMessage variant="warning" as="p">
                   Attention : la date de début est antérieure à la date de signature. Vérifiez qu’une prise d’effet rétroactive est bien prévue.
-                </p>
+                </AlertMessage>
               ) : null}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="date_fin">Date de fin</Label>
               <Input id="date_fin" type="date" min={dateDebut || undefined} aria-invalid={!!errors.date_fin} {...register("date_fin")} />
-              {errors.date_fin && <p className="text-sm text-destructive">{errors.date_fin.message}</p>}
+              {errors.date_fin && <FieldMessage as="p">{errors.date_fin.message}</FieldMessage>}
             </div>
           </div>
 
@@ -255,9 +256,9 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
               )}
             />
             {afficherMentionStatutAutomatique ? (
-              <p role="status" className="text-sm text-muted-foreground">
+              <AlertMessage variant="info" as="p">
                 À la création, le statut passera automatiquement à « Signée », car la date de signature est aujourd’hui ou déjà passée. Vous pouvez choisir un statut manuellement pour conserver votre choix.
-              </p>
+              </AlertMessage>
             ) : null}
           </div>
         </section>

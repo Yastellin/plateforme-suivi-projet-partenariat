@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/comptes/pages/ParametresCompte.tsx
 
 import { Button } from "@/components/ui/button";
@@ -567,14 +568,11 @@ export function ParametresCompte() {
                     )}
                   />
                   {nouveauCompte.email && !emailNouveauCompteValide ? (
-                    <span
-                      id="erreur-nouvel-email"
-                      className="text-xs font-normal text-red-600 dark:text-red-400"
-                    >
+                    <FieldMessage as="span" id="erreur-nouvel-email">
                       {emailDuplique
                         ? messageEmailDuplique
                         : "Saisissez une adresse e-mail valide."}
-                    </span>
+                    </FieldMessage>
                   ) : null}
                 </label>
                 <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -604,9 +602,9 @@ export function ParametresCompte() {
                   />
                   {nouveauCompte.mot_de_passe &&
                   !motDePasseNouveauCompteValide ? (
-                    <span className="text-xs font-normal text-red-600 dark:text-red-400">
+                    <FieldMessage as="span">
                       Utilisez au moins 8 caractères.
-                    </span>
+                    </FieldMessage>
                   ) : null}
                 </label>
                 <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -688,14 +686,11 @@ export function ParametresCompte() {
                     </span>
                     {nouveauCompte.etablissement_nom &&
                     !etablissementNouveauCompteValide ? (
-                      <span
-                        id="erreur-nouvel-etablissement"
-                        className="text-xs font-normal text-red-600 dark:text-red-400"
-                      >
+                      <FieldMessage as="span" id="erreur-nouvel-etablissement">
                         {nomEtablissementDejaPris
                           ? ERREUR_ETABLISSEMENT_EXISTANT
                           : "Saisissez un nom d’établissement valide."}
-                      </span>
+                      </FieldMessage>
                     ) : null}
                   </label>
                 ) : (

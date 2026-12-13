@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/documents/components/ListeDocumentsEntite.tsx
 import { useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
@@ -88,9 +89,9 @@ export function ListeDocumentsEntite({
   // affichée explicitement plutôt que présentée comme une liste vide.
   if (isError) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <AlertMessage variant="error" as="p">
         {error?.message ?? "Impossible de charger les documents."}
-      </p>
+      </AlertMessage>
     );
   }
 

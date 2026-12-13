@@ -1,10 +1,11 @@
+import { AlertMessage, FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/components/PartenaireForm.tsx
 
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ImagePlus, Loader2, Plus, Save, TriangleAlert, X } from 'lucide-react';
+import { ImagePlus, Loader2, Plus, Save, X } from 'lucide-react';
 import { creerSchemaPartenaire, type PartenaireFormValues } from '@/lib/validators/partenaire.schema';
 import { FloatingLabelInput } from '@/components/forms/inputs/FloatingLabelInput';
 import { PhoneInputSanitized } from '@/components/forms/inputs/PhoneInputSanitized';
@@ -218,9 +219,9 @@ export function PartenaireForm({
                 JPEG, PNG ou WebP — 2 Mo maximum
               </p>
               {erreurLogo ? (
-                <p role="alert" className="mt-1 text-xs text-[var(--status-expire-fg)]">
+                <FieldMessage as="p" className="mt-1">
                   {erreurLogo}
-                </p>
+                </FieldMessage>
               ) : null}
             </div>
           </div>
@@ -245,10 +246,9 @@ export function PartenaireForm({
         />
       </div>
       {doublonIdentite ? (
-        <div className="mb-4 -mt-2 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-          <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+        <AlertMessage variant="warning" className="mb-4">
           Une fiche avec le même nom existe déjà.
-        </div>
+        </AlertMessage>
       ) : null}
 
       </SectionFormulaire>
@@ -274,10 +274,9 @@ export function PartenaireForm({
         <div>
           <PhoneInputSanitized erreur={errors.telephone?.message} {...register('telephone')} />
           {doublonTelephone ? (
-            <div className="mb-4 -mt-3 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-              <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+            <AlertMessage variant="warning" className="mb-4">
               Ce numéro appartient déjà à une autre personne ou un autre partenaire.
-            </div>
+            </AlertMessage>
           ) : null}
         </div>
         <div>
@@ -289,10 +288,9 @@ export function PartenaireForm({
             {...register('email')}
           />
           {doublonEmail ? (
-            <div className="mb-4 -mt-3 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-              <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+            <AlertMessage variant="warning" className="mb-4">
               Cet e-mail appartient déjà à une autre personne ou un autre partenaire.
-            </div>
+            </AlertMessage>
           ) : null}
         </div>
       </div>
@@ -318,7 +316,7 @@ export function PartenaireForm({
         </div>
       </div>
       {doublonSupplementaire ? (
-        <div className="mb-4 flex items-center gap-2 text-[11.5px] font-medium text-[var(--status-attente-fg)]"><TriangleAlert className="h-3.5 w-3.5 shrink-0" /> Une coordonnée additionnelle appartient déjà à une autre personne ou un autre partenaire.</div>
+        <AlertMessage variant="warning" className="mb-4"> Une coordonnée additionnelle appartient déjà à une autre personne ou un autre partenaire.</AlertMessage>
       ) : null}
 
       </SectionFormulaire>

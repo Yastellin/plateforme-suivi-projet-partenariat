@@ -338,11 +338,11 @@ describe("formulaire de convention", () => {
       dateSignature.dispatchEvent(new Event("input", { bubbles: true }))
     })
 
-    const avertissement = conteneur.querySelector('[role="status"]')
+    const avertissement = conteneur.querySelector('[data-feedback="warning"][role="alert"]')
     expect(avertissement?.textContent).toContain(
       "Attention : la date de début est antérieure à la date de signature.",
     )
-    expect(avertissement?.className).toContain("status-attente")
+    expect(avertissement?.className).toContain("bg-amber-50")
     expect(dateDebut.getAttribute("aria-invalid")).not.toBe("true")
   })
 })

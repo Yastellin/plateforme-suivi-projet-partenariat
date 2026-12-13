@@ -92,7 +92,7 @@ describe('fiche projet en pleine largeur', () => {
     expect(conteneurCartes.className).not.toContain('grid-cols');
     cartes.forEach((carte) => expect(carte.parentElement).toBe(conteneurCartes));
     expect(conteneur.querySelector('a[href="/presidence/publications/projet-test"]')).not.toBeNull();
-    expect(conteneur.querySelector('a[href="/presidence/projets/projet-test/modifier"]')).not.toBeNull();
+    expect(conteneur.querySelector('a[href="/presidence/projets/projet-test/modifier"]')).toBeNull();
     const liste = conteneur.querySelector('[aria-label="Fichiers existants"]')!;
     const depot = conteneur.querySelector('input[type="file"]')!;
     expect(liste.closest('section')).toBe(cartes[2]);
@@ -122,14 +122,14 @@ describe('fiche projet en pleine largeur', () => {
     expect(conteneur.textContent).not.toContain('Gérer la publication');
   });
 
-  it('préserve le message documentaire et l’édition métier pour l’établissement propriétaire', async () => {
+  it('préserve le message documentaire sans édition dans la fiche pour l’établissement propriétaire', async () => {
     etat.role = 'ETABLISSEMENT';
     etat.projet!.cree_par_role = 'ETABLISSEMENT';
     await afficher();
     expect(conteneur.textContent).toContain('Les documents officiels sont gérés par la Présidence.');
     expect(conteneur.querySelector('input[type="file"]')).toBeNull();
     expect(etat.cibleListe).not.toHaveBeenCalled();
-    expect(conteneur.querySelector('a[href="/etablissement/projets/projet-test/modifier"]')).not.toBeNull();
+    expect(conteneur.querySelector('a[href="/etablissement/projets/projet-test/modifier"]')).toBeNull();
   });
 
   it('gère un projet introuvable sans afficher les documents', async () => {

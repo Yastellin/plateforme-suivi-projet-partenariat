@@ -184,7 +184,7 @@ export function HistoriquePage() {
               ))}
             </div>
           ) : isError ? (
-            <EmptyState
+            <EmptyState variant="error"
               icone={History}
               titre="Historique indisponible"
               description="La consultation de l'historique a échoué. Vérifiez votre connexion, puis réessayez."
