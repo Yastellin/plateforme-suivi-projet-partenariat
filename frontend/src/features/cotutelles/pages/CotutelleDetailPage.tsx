@@ -95,7 +95,8 @@ export function CotutelleDetailPage() {
             sousTitre="Pièces rattachées à cette cotutelle"
           />
           <PanelBody>
-            <ListeDocumentsEntite cotutelleId={cotutelle.id} />
+            {/* Même barre documentaire, avec mutations réservées à la Présidence. */}
+            <ListeDocumentsEntite cotutelleId={cotutelle.id} peutModifier={permissions.estPresidence} peutSupprimer={permissions.estPresidence} />
           </PanelBody>
         </Panel>
       ) : null}

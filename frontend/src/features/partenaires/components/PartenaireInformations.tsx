@@ -1,44 +1,48 @@
-import { MetadonneesEntite } from '@/components/shared/ChampInformation';
-import { DataLabel, DataValue } from '@/components/shared/typography';
-// src/features/partenaires/components/PartenaireInformations.tsx
+import {
+  DetailBlock,
+  DetailField as Champ,
+} from "@/components/shared/DetailBlock";
+import type { Partenaire } from "@/types/api";
 
-import type { Partenaire } from '@/types/api';
-
-interface PartenaireInformationsProps {
+export function PartenaireInformations({
+  partenaire,
+}: {
   partenaire: Partenaire;
-}
-
-interface LigneInformation {
-  libelle: string;
-  valeur: string;
-}
-
-export function PartenaireInformations({ partenaire }: PartenaireInformationsProps) {
-  const lignes: LigneInformation[] = [
-    // Audit : identité et statut explicites, même hors de l'en-tête.
-    { libelle: 'Nom', valeur: partenaire.nom },
-    { libelle: 'Statut', valeur: partenaire.statut === 'ACTIF' ? 'Actif' : 'Suspendu' },
-    { libelle: 'Établissement de rattachement (identifiant)', valeur: partenaire.etablissement_id ?? 'Non renseigné' },
-    { libelle: 'Type', valeur: partenaire.type },
-    { libelle: 'Pays', valeur: partenaire.pays },
-    { libelle: 'Adresse', valeur: partenaire.adresse ?? '—' },
-    { libelle: 'Visibilité', valeur: partenaire.visibilite === 'PUBLIC' ? 'Publique' : 'Privée' },
-    { libelle: 'Partenaire stratégique', valeur: partenaire.est_strategique == null ? 'Non renseigné' : partenaire.est_strategique ? 'Oui' : 'Non' },
-    { libelle: 'Description', valeur: partenaire.description ?? '—' },
-  ];
-
+}) {
+  // Identité métier uniquement : ni ID ni dates techniques ; le statut reste à droite.
   return (
-    <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-      {lignes.map((ligne) => (
-        <div key={ligne.libelle}>
-          <DataLabel>
-            {ligne.libelle}
-          </DataLabel>
-          <DataValue>{ligne.valeur?.trim() || 'Non renseigné'}</DataValue>
-        </div>
-      ))}
-      {/* Dates, archivage et transmission proviennent de la réponse API. */}
-      <MetadonneesEntite entite={partenaire} />
-    </dl>
+    <div className="space-y-6">
+      <DetailBlock titre="Informations générales">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Champ libelle="Nom">{partenaire.nom}</Champ>
+          <Champ libelle="Type">{partenaire.type}</Champ>
+          <Champ libelle="Pays">{partenaire.pays}</Champ>
+          <Champ libelle="Adresse">{partenaire.adresse}</Champ>
+          <div className="sm:col-span-2">
+            <Champ libelle="Description" description>
+              {partenaire.description}
+            </Champ>
+          </div>
+        </dl>
+      </DetailBlock>
+      <DetailBlock titre="Profil du partenaire">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Champ libelle="Visibilité">
+            {partenaire.visibilite
+              ? partenaire.visibilite === "PUBLIC"
+                ? "Publique"
+                : "Privée"
+              : undefined}
+          </Champ>
+          <Champ libelle="Partenaire stratégique">
+            {partenaire.est_strategique == null
+              ? undefined
+              : partenaire.est_strategique
+                ? "Oui"
+                : "Non"}
+          </Champ>
+        </dl>
+      </DetailBlock>
+    </div>
   );
 }

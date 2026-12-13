@@ -1,11 +1,12 @@
 ﻿// src/features/projets/components/ProjetOngletsFiche.tsx
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ProjetForm } from "@/features/projets/components/ProjetForm"
-import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
-import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
+import { SectionDocumentsEntite } from "@/features/documents/components/SectionDocumentsEntite"
+import { usePermissions } from "@/hooks/usePermissions"
 import type { Projet } from "@/types/api"
 
 export function ProjetOngletsFiche({ projet, onModifie }: { projet: Projet; onModifie: (p: Projet) => void }) {
+  const permissions = usePermissions()
   return (
     <Tabs defaultValue="informations">
       <TabsList>
@@ -18,11 +19,8 @@ export function ProjetOngletsFiche({ projet, onModifie }: { projet: Projet; onMo
       </TabsContent>
 
       <TabsContent value="documents" className="mt-4 flex flex-col gap-4">
-        <DocumentDropzone projetId={projet.id} />
-        <div>
-          <h3 className="mb-2 font-heading text-sm font-semibold">Documents existants</h3>
-          <ListeDocumentsEntite projetId={projet.id} />
-        </div>
+        {/* Le composant historique réutilise aussi la section, sans double titre. */}
+        <SectionDocumentsEntite projetId={projet.id} peutModifier={permissions.estPresidence} peutSupprimer={permissions.estPresidence} />
       </TabsContent>
     </Tabs>
   )

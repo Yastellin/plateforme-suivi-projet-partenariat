@@ -77,22 +77,19 @@ afterEach(async () => {
 });
 
 describe('fiche convention : vue unique et documents intégrés', () => {
-  it('complète les attributs de traçabilité dans Informations générales', async () => {
+  it('retire la traçabilité technique et garde les attributs métier', async () => {
     Object.assign(etat.convention!, { archive: false, nombre_renouvellements: 0, created_at: '2026-01-01', updated_at: '2026-12-01' });
     await afficher();
     const champs = new Map(Array.from(conteneur.querySelectorAll('dt')).map(dt => [dt.textContent, dt.nextElementSibling?.textContent]));
     expect(champs.get('Titre')).toBe('Convention de recherche');
-    expect(champs.get('Identifiant')).toBe('convention-test');
-    expect(champs.get('Créé le')).toContain('2026');
-    expect(champs.get('Modifié le')).toContain('2026');
-    expect(champs.get('Renouvellements')).toBe('0');
-    for (const libelle of ['Date de signature', 'Date de début', 'Date de fin', 'Partenariat', 'Projet', 'Cotutelle']) expect(champs.get(libelle)).toBe('Non renseigné');
+    for (const label of ['Identifiant', 'Créé le', 'Modifié le', 'Renouvellements']) expect(champs.has(label)).toBe(false);
+    for (const libelle of ['Date de signature', 'Date de début', 'Date de fin', 'Partenariat', 'Projet', 'Cotutelle']) expect(champs.get(libelle)).toBe('–');
   });
 
   it('affiche toutes les informations sans onglets et le dépôt juste avant les documents dans la même carte', async () => {
     await afficher();
     expect(conteneur.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]')).toBeNull();
-    for (const titre of ['Informations générales', 'Dates', 'Liens', 'Description', 'Documents associés']) {
+    for (const titre of ['Informations générales', 'Période', 'Rattachements', 'Documents associés']) {
       expect(Array.from(conteneur.querySelectorAll('h2')).filter((h) => h.textContent === titre)).toHaveLength(1);
     }
     const liste = conteneur.querySelector('[aria-label="Fichiers existants"]')!;

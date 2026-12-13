@@ -85,7 +85,7 @@ describe('fiche projet en pleine largeur', () => {
     expect(page.classList.contains('min-w-0')).toBe(true);
     const cartes = Array.from(page.querySelectorAll('section'));
     expect(cartes.map((carte) => carte.querySelector('h2')?.textContent)).toEqual([
-      'Informations générales', 'Documents associés', 'Statut & Publication', 'Actions',
+      'Informations générales', 'Financement', 'Période', 'Porteur du projet', 'Relations du projet', 'Documents associés', 'Statut & Publication', 'Actions',
     ]);
     const gauche = conteneur.querySelector('[data-detail-main]')!;
     const droite = conteneur.querySelector('[data-detail-sidebar]')!;
@@ -94,17 +94,18 @@ describe('fiche projet en pleine largeur', () => {
     expect(grille.classList.contains('gap-6')).toBe(true);
     expect(gauche.classList.contains('lg:col-span-2')).toBe(true);
     expect(droite.classList.contains('lg:col-span-1')).toBe(true);
-    expect(cartes[0].parentElement).toBe(gauche);
-    expect(cartes[1].parentElement).toBe(gauche);
-    expect(cartes[1].querySelector('header p')).toBeNull();
-    expect(cartes[2].parentElement).toBe(droite);
-    expect(cartes[3].parentElement).toBe(droite);
+    expect(cartes[0].closest('[data-detail-main]')).toBe(gauche);
+    const documents = cartes.find(c => c.querySelector('h2')?.textContent === 'Documents associés')!;
+    expect(documents.parentElement).toBe(gauche);
+    expect(documents.querySelector('header p')).toBeNull();
+    expect(cartes[6].parentElement).toBe(droite);
+    expect(cartes[7].parentElement).toBe(droite);
     expect(conteneur.querySelector('a[href="/presidence/publications/projet-test"]')).not.toBeNull();
     expect(conteneur.querySelector('a[href="/presidence/projets/projet-test/modifier"]')).toBeNull();
     const liste = conteneur.querySelector('[aria-label="Fichiers existants"]')!;
     const depot = conteneur.querySelector('input[type="file"]')!;
-    expect(liste.closest('section')).toBe(cartes[1]);
-    expect(depot.closest('section')).toBe(cartes[1]);
+    expect(liste.closest('section')).toBe(documents);
+    expect(depot.closest('section')).toBe(documents);
     expect(liste.previousElementSibling?.contains(depot)).toBe(true);
     expect(depot.parentElement?.classList.contains('border-dashed')).toBe(true);
     expect(etat.cibleListe).toHaveBeenCalledWith({ projetId: 'projet-test', peutModifier: true, peutSupprimer: true });

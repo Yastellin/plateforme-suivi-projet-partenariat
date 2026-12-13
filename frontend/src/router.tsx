@@ -257,11 +257,15 @@ function LayoutInterne() {
             onOuvrirNotifications={() => setDrawerNotifs(true)}
             onOuvrirMenu={() => setMenuMobileOuvert(true)}
           />
-          <main className="typographie-interne w-full min-w-0 flex-1 overflow-y-auto p-4 md:p-[22px_28px_44px]">
-            <div className="mb-3">
+          <main className="typographie-interne w-full min-w-0 flex-1 overflow-y-auto">
+            {/* Le fil reste dans le même conteneur de défilement que les fiches,
+                au-dessus du contenu, sans se superposer à la topbar extérieure. */}
+            <div className="sticky top-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm py-4 px-4 md:px-8 border-b border-gray-200 dark:border-gray-800" data-sticky-breadcrumb>
               <Breadcrumbs />
             </div>
-            <Outlet />
+            <div className="w-full min-w-0 p-4 md:p-[22px_28px_44px]">
+              <Outlet />
+            </div>
           </main>
         </div>
         <NotificationsDrawer ouvert={drawerNotifs} onFermer={() => setDrawerNotifs(false)} />

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PageHeader } from "./PageHeader";
-import { Panel, PanelBody, PanelHeader } from "./Panel";
+import { DetailBlock } from "./DetailBlock";
 import { PageDescription } from "./typography";
 
 interface DetailPageLayoutProps {
@@ -35,7 +35,7 @@ export function DetailPageLayout({
   children,
 }: DetailPageLayoutProps) {
   return (
-    <div className="w-full min-w-0" data-detail-page>
+    <div className="detail-dashboard w-full min-w-0" data-detail-page>
       <PageHeader
         titre={title}
         description={description}
@@ -56,20 +56,19 @@ export function DetailPageLayout({
           aria-label="Statut et actions"
           data-detail-sidebar
         >
-          <Panel>
-            <PanelHeader titre="Statut & Publication" />
-            <PanelBody className="space-y-4">{status}</PanelBody>
-          </Panel>
-          <Panel>
-            <PanelHeader titre="Actions" />
-            <PanelBody className="flex flex-col items-stretch gap-4">
+          {/* Les cartes latérales partagent les bordures neutres des blocs métier. */}
+          <DetailBlock titre="Statut & Publication">
+            <div className="space-y-4">{status}</div>
+          </DetailBlock>
+          <DetailBlock titre="Actions">
+            <div className="flex flex-col items-stretch gap-4">
               {actions || (
                 <PageDescription>
                   Aucune action disponible pour cette fiche.
                 </PageDescription>
               )}
-            </PanelBody>
-          </Panel>
+            </div>
+          </DetailBlock>
           {extra}
         </aside>
       </div>

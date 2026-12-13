@@ -26,7 +26,7 @@ function valeur(libelle: string) {
   return label?.nextElementSibling?.textContent;
 }
 
-it('affiche le porteur personne et toutes les relations du projet, distincts de l’origine de création', async () => {
+it('affiche le porteur et les relations métier sans informations système', async () => {
   const projet = {
     id: 'pr1', nom: 'Projet test', budget: 0, statut: 'EN_COURS', cree_par_role: 'PRESIDENCE',
     porteur: { type_porteur: 'PERSONNE', nom: 'Dr Rakoto', institution_rattachement: 'Laboratoire' },
@@ -40,7 +40,7 @@ it('affiche le porteur personne et toutes les relations du projet, distincts de 
   await render(createElement(ProjetInformations, { projet }));
   expect(valeur('Porteur du projet')).toBe('Dr Rakoto');
   expect(valeur('Institution du porteur')).toBe('Laboratoire');
-  expect(valeur('Origine de création')).toBe('Présidence');
+  expect(container.textContent).not.toContain('Origine de création');
   expect(valeur('Établissement de rattachement')).toBe('Faculté des sciences');
   expect(valeur('Partenariat lié')).toBe('Coopération scientifique');
   expect(valeur('Partenaires')).toBe('Université partenaire');
@@ -48,9 +48,7 @@ it('affiche le porteur personne et toutes les relations du projet, distincts de 
   expect(valeur('Bénéficiaires')).toBe('Étudiants');
   expect(valeur('Sites')).toBe('Campus');
   expect(valeur('Budget')).toBe('0');
-  expect(valeur('Renouvellements')).toBe('0');
-  expect(valeur('En retard')).toBe('Non');
-  expect(valeur('Transmission')).toBe('Non renseigné');
+  for (const label of ['Identifiant', 'Créé le', 'Modifié le', 'Renouvellements']) expect(container.textContent).not.toContain(label);
 });
 
 it('résout un porteur établissement sans nom personnel et garde les valeurs absentes visibles', async () => {
@@ -59,9 +57,9 @@ it('résout un porteur établissement sans nom personnel et garde les valeurs ab
   } as Projet }));
   expect(valeur('Porteur du projet')).toBe('École doctorale');
   expect(valeur('Type de porteur')).toBe('Établissement');
-  expect(valeur('Date de début')).toBe('Non renseigné');
+  expect(valeur('Date de début')).toBe('–');
   await render(createElement(ProjetInformations, { projet: { id: 'pr1', statut: 'BROUILLON', porteur: null } as Projet }));
-  expect(valeur('Porteur du projet')).toBe('Non renseigné');
+  expect(valeur('Porteur du projet')).toBe('–');
   expect(container.textContent).not.toContain('Invalid Date');
 });
 
@@ -80,14 +78,14 @@ it('affiche tous les champs de cotutelle, y compris mobilité, rattachements et 
   for (const champ of ['Spécialité', 'Soutenance prévue', 'Publications produites', 'Difficultés rencontrées', 'Perspectives']) expect(valeur(champ)).toBe('Non renseigné');
 });
 
-it('affiche les métadonnées du partenaire et toutes ses coordonnées multiples sans doublons', async () => {
+it('affiche le partenaire sans métadonnées et toutes ses coordonnées multiples sans doublons', async () => {
   const partenaire = { id: 'p1', nom: 'Université', statut: 'ACTIF', visibilite: 'PRIVE', est_strategique: false, email: 'a@example.test', emails: ['a@example.test', 'b@example.test'], telephones: ['+261 32 12 345 67'], site_web: null, archive: false } as Partenaire;
   await render(createElement('div', null, createElement(PartenaireInformations, { partenaire }), createElement(PartenaireCoordonnees, { partenaire })));
   expect(valeur('Partenaire stratégique')).toBe('Non');
   expect(valeur('Adresses e-mail')).toBe('a@example.test\nb@example.test');
   expect(valeur('Téléphones')).toBe('+261 32 12 345 67');
-  expect(valeur('Site web')).toBe('Non renseigné');
-  expect(valeur('Modifié le')).toBe('Non renseigné');
+  expect(valeur('Site web')).toBe('–');
+  expect(container.textContent).not.toContain('Modifié le');
 });
 
 it('conserve tous les champs de suivi du partenariat même vides', async () => {
@@ -95,8 +93,8 @@ it('conserve tous les champs de suivi du partenariat même vides', async () => {
     id: 'p1', intitule: 'Coopération', domaine: 'RECHERCHE', statut: 'EN_COURS', etablissements: [], partenaires: [],
     soumis_le: '2026-12-01', created_at: '2026-01-01', updated_at: '2026-12-01', archive: false,
   } as unknown as Partenariat }));
-  for (const champ of ['Actions réalisées', 'Actions en cours', 'Actions prévues', 'Résultats obtenus', 'Difficultés et contraintes', 'Perspectives et recommandations']) expect(valeur(champ)).toBe('Non renseigné');
-  expect(valeur('Transmission')).toContain('2026');
+  for (const champ of ['Actions réalisées', 'Actions en cours', 'Actions prévues', 'Résultats obtenus', 'Difficultés et contraintes', 'Perspectives et recommandations']) expect(valeur(champ)).toBe('–');
+  expect(valeur('Transmission')).toBe('Transmis à la Présidence');
 });
 
 it.each([null, undefined, '', '   '])('stabilise le rendu des valeurs vides : %s', async (children) => {

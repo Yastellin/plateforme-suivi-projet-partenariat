@@ -180,8 +180,8 @@ export function DocumentDropzone({
       {documentsSelectionnes.length === 0 ? (
         <div
           {...getRootProps()}
-          className={`flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed p-8 text-center transition-colors ${
-            isDragActive ? "border-primary bg-accent" : "border-border"
+          className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 p-6 text-center transition-colors ${
+            isDragActive ? "ring-2 ring-emerald-500" : ""
           }`}
         >
           <input {...getInputProps()} />

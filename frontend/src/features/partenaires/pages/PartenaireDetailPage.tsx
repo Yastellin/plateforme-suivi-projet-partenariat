@@ -1,3 +1,4 @@
+import { DetailBlock } from '@/components/shared/DetailBlock';
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
 import { PublicationBadge } from "@/components/shared/PublicationBadge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,6 @@ import { ContactsSection } from "../components/ContactsSection";
 import { SectionDocumentsEntite } from "@/features/documents/components/SectionDocumentsEntite";
 import { RenouvellementPartenaireDialog } from "../components/RenouvellementPartenaireDialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
@@ -113,7 +113,7 @@ export function PartenaireDetailPage() {
     ) &&
     !presenceVitrine;
 
-  // Audit : les valeurs de transmission figurent dans les informations ; droits et workflow inchangés.
+  // Dashboard thématique sans informations système ; droits et workflow inchangés.
   return (
     <DetailPageLayout
       title={partenaire.nom}
@@ -124,38 +124,8 @@ export function PartenaireDetailPage() {
           suspended={presenceVitrine && !visibleSurVitrine}
         />
       }
-      information={
-        <Panel>
-          {/* UX : le titre suffit à identifier les informations du partenaire. */}
-          <PanelHeader titre="Informations générales" />
-          <PanelBody>
-            <PartenaireInformations partenaire={partenaire} />
-          </PanelBody>
-        </Panel>
-      }
-      documents={
-        <>
-          {permissions.estPresidence ? (
-            <Panel>
-              <PanelHeader
-                titre="Documents associés"
-                sousTitre={
-                  peutGererDocuments
-                    ? "Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version."
-                    : "Documents associés au partenaire, disponibles en consultation."
-                }
-              />
-              <PanelBody>
-                <SectionDocumentsEntite
-                  partenaireId={partenaire.id}
-                  peutModifier={peutGererDocuments}
-                  peutSupprimer={peutGererDocuments}
-                />
-              </PanelBody>
-            </Panel>
-          ) : null}
-        </>
-      }
+      information={<PartenaireInformations partenaire={partenaire} />}
+      documents={permissions.estPresidence ? <DetailBlock titre="Documents associés"><SectionDocumentsEntite partenaireId={partenaire.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} /></DetailBlock> : null}
       status={
         <>
           <StatusBadge
@@ -210,9 +180,7 @@ export function PartenaireDetailPage() {
       extra={
         <>
           {" "}
-          <Panel>
-            <PanelHeader titre="Identité visuelle" />
-            <PanelBody>
+          <DetailBlock titre="Identité visuelle">
               <LogoUploader
                 endpoint={`/partenaires/${partenaire.id}/logo`}
                 logoUrl={partenaire.logo_url}
@@ -228,8 +196,7 @@ export function PartenaireDetailPage() {
                 ]}
                 lectureSeule={!peutModifierPartenaire}
               />
-            </PanelBody>
-          </Panel>
+          </DetailBlock>
           <PartenaireCoordonnees partenaire={partenaire} />
           <ContactsSection
             partenaireId={partenaire.id}
