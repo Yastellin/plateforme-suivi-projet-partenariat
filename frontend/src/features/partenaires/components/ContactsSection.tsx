@@ -1,3 +1,5 @@
+import { PageDescription } from '@/components/shared/typography';
+import { typographyClasses } from '@/lib/typography';
 // src/features/partenaires/components/ContactsSection.tsx
 
 import { useState } from 'react';
@@ -128,9 +130,9 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
           {contacts.map((contact) => (
             <li key={contact.id} className="flex items-start justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold">{contact.nom}</p>
+                <p data-typography="value" className={typographyClasses.value}>{contact.nom}</p>
                 {contact.fonction ? (
-                  <p className="text-xs text-[var(--color-text-secondary)]">{contact.fonction}</p>
+                  <PageDescription>{contact.fonction}</PageDescription>
                 ) : null}
                 <div className="mt-1.5 flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]">
                   {contact.email ? (

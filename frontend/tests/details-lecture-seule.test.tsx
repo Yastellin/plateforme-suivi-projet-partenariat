@@ -88,6 +88,9 @@ describe.each(pages)('lecture seule de la fiche %s', (_nom, Page) => {
     expect(conteneur.querySelector('input[type="file"]')).not.toBeNull();
     expect(conteneur.querySelector('[data-documents-suppression="true"]')).not.toBeNull();
     expect(conteneur.textContent).toContain('Archiver');
+    expect(conteneur.querySelector('[data-detail-grid]')?.classList.contains('lg:grid-cols-3')).toBe(true);
+    const actions = conteneur.querySelector('[data-detail-sidebar]')!;
+    expect(actions.textContent).toContain('Archiver');
   });
 
   it('reste en lecture seule si l’origine propriétaire est inconnue', async () => {

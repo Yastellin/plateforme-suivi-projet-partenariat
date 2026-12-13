@@ -1,3 +1,4 @@
+import { typographyClasses } from '@/lib/typography';
 import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/components/forms/inputs/FloatingLabelInput.tsx
 
@@ -71,11 +72,11 @@ export const FloatingLabelInput = forwardRef<HTMLInputElement, FloatingLabelInpu
             htmlFor={inputId}
             className={cn(
               'pointer-events-none absolute left-[13px] top-[14px] bg-[var(--color-surface)] px-1',
-              'text-[13.5px] text-[var(--color-text-secondary)] transition-all',
+              typographyClasses.label, 'transition-all',
               icone && 'left-10',
-              'peer-focus:left-[11px] peer-focus:top-[-8px] peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-[var(--color-brand)]',
-              'peer-[&:not(:placeholder-shown)]:left-[11px] peer-[&:not(:placeholder-shown)]:top-[-8px] peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-semibold',
-              libelleRemonte && 'left-[11px] top-[-8px] text-[11px] font-semibold',
+              'peer-focus:left-[11px] peer-focus:top-[-8px]',
+              'peer-[&:not(:placeholder-shown)]:left-[11px] peer-[&:not(:placeholder-shown)]:top-[-8px]',
+              libelleRemonte && 'left-[11px] top-[-8px]',
             )}
           >
             {label}

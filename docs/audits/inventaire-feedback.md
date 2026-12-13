@@ -9,7 +9,7 @@ Les appels Sonner de la vitrine héritent du Toaster global ; ses messages inlin
 | Source | Mécanisme | Variante | Texte / expression (200 caractères maximum) |
 | --- | --- | --- | --- |
 | [frontend/src/components/forms/ChecklistSelection.tsx:144](../../frontend/src/components/forms/ChecklistSelection.tsx#L144) | FieldMessage | validation (warning/error) |  {erreur}  |
-| [frontend/src/components/forms/inputs/FloatingLabelInput.tsx:93](../../frontend/src/components/forms/inputs/FloatingLabelInput.tsx#L93) | FieldMessage | validation (warning/error) |  {erreur}  |
+| [frontend/src/components/forms/inputs/FloatingLabelInput.tsx:94](../../frontend/src/components/forms/inputs/FloatingLabelInput.tsx#L94) | FieldMessage | validation (warning/error) |  {erreur}  |
 | [frontend/src/components/shared/Dropzone.tsx:101](../../frontend/src/components/shared/Dropzone.tsx#L101) | FieldMessage | validation (warning/error) | {erreur} |
 | [frontend/src/components/shared/EmptyState.tsx:24](../../frontend/src/components/shared/EmptyState.tsx#L24) | AlertMessage | {variant} |  {(description \|\| message) ? &lt;p&gt;{description ?? message}&lt;/p&gt; : null} {action ? &lt;div className="mt-2"&gt;{action}&lt;/div&gt; : null}  |
 | [frontend/src/components/shared/ErrorBoundary.tsx:30](../../frontend/src/components/shared/ErrorBoundary.tsx#L30) | AlertMessage | "error" |  {description}  |
@@ -57,11 +57,11 @@ Les appels Sonner de la vitrine héritent du Toaster global ; ses messages inlin
 | [frontend/src/features/conventions/components/ConventionForm.tsx:221](../../frontend/src/features/conventions/components/ConventionForm.tsx#L221) | AlertMessage | "warning" | Attention : la date de début est antérieure à la date de signature. Vérifiez qu’une prise d’effet rétroactive est bien prévue.  |
 | [frontend/src/features/conventions/components/ConventionForm.tsx:229](../../frontend/src/features/conventions/components/ConventionForm.tsx#L229) | FieldMessage | validation (warning/error) | {errors.date_fin.message} |
 | [frontend/src/features/conventions/components/ConventionForm.tsx:259](../../frontend/src/features/conventions/components/ConventionForm.tsx#L259) | AlertMessage | "info" | À la création, le statut passera automatiquement à « Signée », car la date de signature est aujourd’hui ou déjà passée. Vous pouvez choisir un statut manuellement pour conserver votre choix.  |
-| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:71](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L71) | EmptyState | "error" | "Convention introuvable" |
-| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:191](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L191) | Sonner | success | "Convention archivée" |
-| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:194](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L194) | Sonner | error | e.message |
-| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:210](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L210) | Sonner | success | "Convention renouvelée pour un an" |
-| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:213](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L213) | Sonner | error | e.message |
+| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:81](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L81) | EmptyState | "error" | "Convention introuvable" |
+| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:297](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L297) | Sonner | success | "Convention archivée" |
+| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:300](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L300) | Sonner | error | e.message |
+| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:316](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L316) | Sonner | success | "Convention renouvelée pour un an" |
+| [frontend/src/features/conventions/pages/ConventionDetailPage.tsx:319](../../frontend/src/features/conventions/pages/ConventionDetailPage.tsx#L319) | Sonner | error | e.message |
 | [frontend/src/features/conventions/pages/ConventionEditPage.tsx:26](../../frontend/src/features/conventions/pages/ConventionEditPage.tsx#L26) | EmptyState | "error" | "Convention introuvable" |
 | [frontend/src/features/conventions/pages/ConventionsListePage.tsx:211](../../frontend/src/features/conventions/pages/ConventionsListePage.tsx#L211) | Sonner | success | "Convention archivée" |
 | [frontend/src/features/conventions/pages/ConventionsListePage.tsx:214](../../frontend/src/features/conventions/pages/ConventionsListePage.tsx#L214) | Sonner | error | erreur.message |
@@ -126,12 +126,12 @@ Les appels Sonner de la vitrine héritent du Toaster global ; ses messages inlin
 | [frontend/src/features/partenaires/components/ContactForm.tsx:96](../../frontend/src/features/partenaires/components/ContactForm.tsx#L96) | FieldMessage | validation (warning/error) | {errors.fonction.message} |
 | [frontend/src/features/partenaires/components/ContactForm.tsx:103](../../frontend/src/features/partenaires/components/ContactForm.tsx#L103) | FieldMessage | validation (warning/error) | {errors.email.message} |
 | [frontend/src/features/partenaires/components/ContactForm.tsx:119](../../frontend/src/features/partenaires/components/ContactForm.tsx#L119) | FieldMessage | validation (warning/error) | {errors.telephone.message} |
-| [frontend/src/features/partenaires/components/ContactsSection.tsx:53](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L53) | Sonner | success | 'Contact mis à jour' |
-| [frontend/src/features/partenaires/components/ContactsSection.tsx:56](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L56) | Sonner | error | erreur.message |
-| [frontend/src/features/partenaires/components/ContactsSection.tsx:66](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L66) | Sonner | success | 'Contact ajouté' |
-| [frontend/src/features/partenaires/components/ContactsSection.tsx:69](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L69) | Sonner | error | erreur.message |
-| [frontend/src/features/partenaires/components/ContactsSection.tsx:82](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L82) | Sonner | success | 'Contact supprimé' |
-| [frontend/src/features/partenaires/components/ContactsSection.tsx:85](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L85) | Sonner | error | erreur.message |
+| [frontend/src/features/partenaires/components/ContactsSection.tsx:55](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L55) | Sonner | success | 'Contact mis à jour' |
+| [frontend/src/features/partenaires/components/ContactsSection.tsx:58](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L58) | Sonner | error | erreur.message |
+| [frontend/src/features/partenaires/components/ContactsSection.tsx:68](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L68) | Sonner | success | 'Contact ajouté' |
+| [frontend/src/features/partenaires/components/ContactsSection.tsx:71](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L71) | Sonner | error | erreur.message |
+| [frontend/src/features/partenaires/components/ContactsSection.tsx:84](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L84) | Sonner | success | 'Contact supprimé' |
+| [frontend/src/features/partenaires/components/ContactsSection.tsx:87](../../frontend/src/features/partenaires/components/ContactsSection.tsx#L87) | Sonner | error | erreur.message |
 | [frontend/src/features/partenaires/components/PartenaireForm.tsx:222](../../frontend/src/features/partenaires/components/PartenaireForm.tsx#L222) | FieldMessage | validation (warning/error) |  {erreurLogo}  |
 | [frontend/src/features/partenaires/components/PartenaireForm.tsx:249](../../frontend/src/features/partenaires/components/PartenaireForm.tsx#L249) | AlertMessage | "warning" | Une fiche avec le même nom existe déjà.  |
 | [frontend/src/features/partenaires/components/PartenaireForm.tsx:277](../../frontend/src/features/partenaires/components/PartenaireForm.tsx#L277) | AlertMessage | "warning" | Ce numéro appartient déjà à une autre personne ou un autre partenaire.  |
@@ -153,11 +153,11 @@ Les appels Sonner de la vitrine héritent du Toaster global ; ses messages inlin
 | [frontend/src/features/partenaires/pages/PartenaireCreatePage.tsx:249](../../frontend/src/features/partenaires/pages/PartenaireCreatePage.tsx#L249) | Sonner | error | traduireErreurCreationPartenaire(erreur.message) |
 | [frontend/src/features/partenaires/pages/PartenaireCreatePage.tsx:344](../../frontend/src/features/partenaires/pages/PartenaireCreatePage.tsx#L344) | Annonce locale à examiner | "status" | &lt;p role="status" aria-live="polite" className="text-sm text-muted-foreground" &gt; Vérification en cours… &lt;/p&gt; |
 | [frontend/src/features/partenaires/pages/PartenaireCreatePage.tsx:358](../../frontend/src/features/partenaires/pages/PartenaireCreatePage.tsx#L358) | FieldMessage | validation (warning/error) | La vérification a échoué. Réessayez avant de continuer.  |
-| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:63](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L63) | Sonner | success | libelle |
-| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:66](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L66) | Sonner | error | erreur.message |
-| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:76](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L76) | Sonner | success | "Partenaire archivé" |
-| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:79](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L79) | Sonner | error | erreur.message |
-| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:94](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L94) | AlertMessage | "error" | Partenaire introuvable.  |
+| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:62](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L62) | Sonner | success | libelle |
+| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:65](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L65) | Sonner | error | erreur.message |
+| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:75](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L75) | Sonner | success | "Partenaire archivé" |
+| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:78](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L78) | Sonner | error | erreur.message |
+| [frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx:93](../../frontend/src/features/partenaires/pages/PartenaireDetailPage.tsx#L93) | AlertMessage | "error" | Partenaire introuvable.  |
 | [frontend/src/features/partenaires/pages/PartenaireEditPage.tsx:34](../../frontend/src/features/partenaires/pages/PartenaireEditPage.tsx#L34) | Sonner | success | 'Partenaire mis à jour' |
 | [frontend/src/features/partenaires/pages/PartenaireEditPage.tsx:35](../../frontend/src/features/partenaires/pages/PartenaireEditPage.tsx#L35) | Sonner | error | erreur.message |
 | [frontend/src/features/partenaires/pages/PartenaireEditPage.tsx:40](../../frontend/src/features/partenaires/pages/PartenaireEditPage.tsx#L40) | AlertMessage | "error" | Partenaire introuvable. |
@@ -173,13 +173,13 @@ Les appels Sonner de la vitrine héritent du Toaster global ; ses messages inlin
 | [frontend/src/features/partenariats/components/PartenariatWizard.tsx:188](../../frontend/src/features/partenariats/components/PartenariatWizard.tsx#L188) | Sonner | success | 'Partenariat créé en brouillon' |
 | [frontend/src/features/partenariats/components/PartenariatWizard.tsx:191](../../frontend/src/features/partenariats/components/PartenariatWizard.tsx#L191) | Sonner | error | erreur.message |
 | [frontend/src/features/partenariats/components/PartenariatWizard.tsx:196](../../frontend/src/features/partenariats/components/PartenariatWizard.tsx#L196) | Sonner | warning | 'Certaines informations sont incomplètes' |
-| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:68](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L68) | Sonner | success | "Partenariat archivé" |
-| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:71](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L71) | Sonner | error | erreur.message |
-| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:86](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L86) | AlertMessage | "error" | Partenariat introuvable.  |
-| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:196](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L196) | Sonner | success | "Partenariat ajouté à la vitrine" |
-| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:199](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L199) | Sonner | error | erreur.message |
-| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:229](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L229) | Sonner | success | "Partenariat renouvelé pour un an" |
-| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:232](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L232) | Sonner | error | e.message |
+| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:67](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L67) | Sonner | success | "Partenariat archivé" |
+| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:70](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L70) | Sonner | error | erreur.message |
+| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:85](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L85) | AlertMessage | "error" | Partenariat introuvable.  |
+| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:214](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L214) | Sonner | success | "Partenariat ajouté à la vitrine" |
+| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:217](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L217) | Sonner | error | erreur.message |
+| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:249](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L249) | Sonner | success | "Partenariat renouvelé pour un an" |
+| [frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx:252](../../frontend/src/features/partenariats/pages/PartenariatDetailPage.tsx#L252) | Sonner | error | e.message |
 | [frontend/src/features/partenariats/pages/PartenariatEditPage.tsx:34](../../frontend/src/features/partenariats/pages/PartenariatEditPage.tsx#L34) | Sonner | success | 'Partenariat mis à jour' |
 | [frontend/src/features/partenariats/pages/PartenariatEditPage.tsx:35](../../frontend/src/features/partenariats/pages/PartenariatEditPage.tsx#L35) | Sonner | error | erreur.message |
 | [frontend/src/features/partenariats/pages/PartenariatEditPage.tsx:40](../../frontend/src/features/partenariats/pages/PartenariatEditPage.tsx#L40) | AlertMessage | "error" | Partenariat introuvable. |
@@ -203,13 +203,13 @@ Les appels Sonner de la vitrine héritent du Toaster global ; ses messages inlin
 | [frontend/src/features/projets/components/SelectionBailleurs.tsx:53](../../frontend/src/features/projets/components/SelectionBailleurs.tsx#L53) | Sonner | error | erreur.message \|\| "Erreur lors de la création du bailleur." |
 | [frontend/src/features/projets/components/SelectionBeneficiaires.tsx:53](../../frontend/src/features/projets/components/SelectionBeneficiaires.tsx#L53) | Sonner | error | erreur.message \|\| "Erreur lors de la création du bénéficiaire." |
 | [frontend/src/features/projets/components/SelectionSites.tsx:53](../../frontend/src/features/projets/components/SelectionSites.tsx#L53) | Sonner | error | erreur.message \|\| "Erreur lors de la création du site." |
-| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:71](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L71) | Sonner | success | "Projet archivé" |
-| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:74](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L74) | Sonner | error | erreur.message |
-| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:81](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L81) | Sonner | success | "Projet publié" |
-| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:84](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L84) | Sonner | error | erreur.message |
-| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:99](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L99) | AlertMessage | "error" | Projet introuvable.  |
-| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:258](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L258) | Sonner | success | "Projet renouvelé pour un an" |
-| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:261](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L261) | Sonner | error | e.message |
+| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:60](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L60) | AlertMessage | "error" | Projet introuvable. |
+| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:202](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L202) | Sonner | success | "Projet archivé" |
+| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:205](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L205) | Sonner | error | erreur.message |
+| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:222](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L222) | Sonner | success | "Projet publié" |
+| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:225](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L225) | Sonner | error | erreur.message |
+| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:241](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L241) | Sonner | success | "Projet renouvelé pour un an" |
+| [frontend/src/features/projets/pages/ProjetDetailPage.tsx:244](../../frontend/src/features/projets/pages/ProjetDetailPage.tsx#L244) | Sonner | error | erreur.message |
 | [frontend/src/features/projets/pages/ProjetEditPage.tsx:38](../../frontend/src/features/projets/pages/ProjetEditPage.tsx#L38) | AlertMessage | "error" | Projet introuvable. |
 | [frontend/src/features/projets/pages/ProjetEditPage.tsx:50](../../frontend/src/features/projets/pages/ProjetEditPage.tsx#L50) | AlertMessage | "info" |  {utilisateur?.role === 'PRESIDENCE' ? "La Présidence ne peut modifier que les projets qu'elle a créés. Les données transmises par un établissement restent protégées." : "Vous ne pouvez modifier que l |
 | [frontend/src/features/projets/pages/ProjetsListePage.tsx:276](../../frontend/src/features/projets/pages/ProjetsListePage.tsx#L276) | Sonner | success | "Projet archivé" |

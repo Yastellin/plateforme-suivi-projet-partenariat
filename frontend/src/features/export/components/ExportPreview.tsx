@@ -86,7 +86,7 @@ export function ExportPreview({
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
               Total estimé
             </p>
-            <p className="mt-1 text-4xl font-bold tabular-nums text-[var(--color-brand)]">
+            <p data-preserve-typography className="mt-1 text-4xl font-bold tabular-nums text-[var(--color-brand)]">
               {apercu ? apercu.total_lignes.toLocaleString('fr-FR') : chargement ? '…' : '—'}
             </p>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">

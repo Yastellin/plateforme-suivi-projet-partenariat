@@ -22,3 +22,10 @@ export function typeFicheDepuisChemin(pathname: string): string | null {
   }
   return null;
 }
+
+/** Libellé de vue indépendant du nom chargé et de la provenance établissement. */
+export function libelleDetailDepuisChemin(pathname: string): string | null {
+  const type = typeFicheDepuisChemin(pathname);
+  if (!type) return null;
+  return type === 'Convention' ? 'Détail de la convention' : `Détail du ${type.toLocaleLowerCase('fr')}`;
+}

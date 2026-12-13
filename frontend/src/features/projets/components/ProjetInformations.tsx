@@ -1,3 +1,4 @@
+import { DataLabel, DataValue } from '@/components/shared/typography';
 // src/features/projets/components/ProjetInformations.tsx
 
 import type { ReactNode } from 'react';
@@ -11,8 +12,8 @@ interface ProjetInformationsProps {
 function Champ({ libelle, children }: { libelle: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[11.5px] font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">{libelle}</dt>
-      <dd className="mt-1 text-[13.5px]">{children}</dd>
+      <DataLabel>{libelle}</DataLabel>
+      <DataValue>{children}</DataValue>
     </div>
   );
 }
@@ -25,13 +26,13 @@ export function ProjetInformations({ projet }: ProjetInformationsProps) {
       <Champ libelle="Domaine">{projet.domaine ?? 'Non renseigné'}</Champ>
       <Champ libelle="Budget">{projet.budget !== null ? formaterMontant(projet.budget) : 'Non renseigné'}</Champ>
       <Champ libelle="Date de début">
-        <span className="font-mono text-[12.5px]">{formaterDate(projet.date_debut)}</span>
+        <span className="font-mono">{formaterDate(projet.date_debut)}</span>
       </Champ>
       <Champ libelle="Date de fin prévue">
-        <span className="font-mono text-[12.5px]">{formaterDate(projet.date_fin_prevue)}</span>
+        <span className="font-mono">{formaterDate(projet.date_fin_prevue)}</span>
       </Champ>
       <Champ libelle="Créé le">
-        <span className="font-mono text-[12.5px]">{formaterDate(projet.created_at)}</span>
+        <span className="font-mono">{formaterDate(projet.created_at)}</span>
       </Champ>
     </dl>
   );

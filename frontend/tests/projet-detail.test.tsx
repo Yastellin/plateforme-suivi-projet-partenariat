@@ -78,28 +78,58 @@ afterEach(async () => {
 });
 
 describe('fiche projet en pleine largeur', () => {
-  it('empile les informations, la publication et les documents sans colonne latérale restrictive', async () => {
+  it('répartit informations/documents à gauche et statut/actions à droite', async () => {
     await afficher();
     const page = conteneur.firstElementChild!;
     expect(page.classList.contains('w-full')).toBe(true);
     expect(page.classList.contains('min-w-0')).toBe(true);
     const cartes = Array.from(page.querySelectorAll('section'));
-    expect(cartes.map((carte) => carte.querySelector('h3')?.textContent)).toEqual([
-      'Informations générales', 'Publication', 'Documents associés',
+    expect(cartes.map((carte) => carte.querySelector('h2')?.textContent)).toEqual([
+      'Informations générales', 'Documents associés', 'Statut & Publication', 'Actions',
     ]);
-    const conteneurCartes = cartes[0].parentElement!;
-    expect(conteneurCartes.classList.contains('flex-col')).toBe(true);
-    expect(conteneurCartes.className).not.toContain('grid-cols');
-    cartes.forEach((carte) => expect(carte.parentElement).toBe(conteneurCartes));
+    const gauche = conteneur.querySelector('[data-detail-main]')!;
+    const droite = conteneur.querySelector('[data-detail-sidebar]')!;
+    const grille = conteneur.querySelector('[data-detail-grid]')!;
+    expect(grille.classList.contains('lg:grid-cols-3')).toBe(true);
+    expect(grille.classList.contains('gap-6')).toBe(true);
+    expect(gauche.classList.contains('lg:col-span-2')).toBe(true);
+    expect(droite.classList.contains('lg:col-span-1')).toBe(true);
+    expect(cartes[0].parentElement).toBe(gauche);
+    expect(cartes[1].parentElement).toBe(gauche);
+    expect(cartes[2].parentElement).toBe(droite);
+    expect(cartes[3].parentElement).toBe(droite);
     expect(conteneur.querySelector('a[href="/presidence/publications/projet-test"]')).not.toBeNull();
     expect(conteneur.querySelector('a[href="/presidence/projets/projet-test/modifier"]')).toBeNull();
     const liste = conteneur.querySelector('[aria-label="Fichiers existants"]')!;
     const depot = conteneur.querySelector('input[type="file"]')!;
-    expect(liste.closest('section')).toBe(cartes[2]);
-    expect(depot.closest('section')).toBe(cartes[2]);
+    expect(liste.closest('section')).toBe(cartes[1]);
+    expect(depot.closest('section')).toBe(cartes[1]);
     expect(liste.previousElementSibling?.contains(depot)).toBe(true);
     expect(depot.parentElement?.classList.contains('border-dashed')).toBe(true);
     expect(etat.cibleListe).toHaveBeenCalledWith({ projetId: 'projet-test', peutModifier: true, peutSupprimer: true });
+  });
+
+  it('propose la publication autorisée dans la carte de statut et l’archivage dans Actions', async () => {
+    await afficher();
+    const sidebar = conteneur.querySelector('[data-detail-sidebar]')!;
+    const publication = Array.from(sidebar.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Publier')!;
+    const archive = Array.from(sidebar.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Archiver')!;
+    expect(publication.closest('section')?.querySelector('h2')?.textContent).toBe('Statut & Publication');
+    expect(publication.classList.contains('bg-[#047857]')).toBe(true);
+    expect(archive.closest('section')?.querySelector('h2')?.textContent).toBe('Actions');
+    expect(archive.classList.contains('bg-red-600')).toBe(true);
+    expect(publication.type).toBe('button');
+  });
+
+  it('affiche un badge Publié non cliquable et un lien public, sans seconde publication', async () => {
+    etat.projet!.publie_le = '2026-12-11';
+    await afficher();
+    const badge = conteneur.querySelector('[data-publication-status]')!;
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.textContent).toBe('Publié');
+    expect(badge.closest('button, a')).toBeNull();
+    expect(conteneur.querySelector('a[href="/projets/projet-test"]')?.textContent).toContain('Voir la page publique');
+    expect(Array.from(conteneur.querySelectorAll('button')).some((b) => b.textContent?.trim() === 'Publier')).toBe(false);
   });
 
   it('téléverse depuis la carte Documents avec le rattachement projet', async () => {

@@ -1,3 +1,4 @@
+import { CardTitle, PageDescription } from './typography';
 // src/components/shared/Panel.tsx
 
 import type { ReactNode } from 'react';
@@ -37,11 +38,9 @@ export function PanelHeader({ titre, sousTitre, action, className }: PanelHeader
       )}
     >
       <div className="min-w-0">
-        <h3 className="titre-panel text-base font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-heading)' }}>
-          {titre}
-        </h3>
+        <CardTitle>{titre}</CardTitle>
         {sousTitre ? (
-          <p className="mt-0.5 text-xs font-medium text-[var(--color-text-secondary)]">{sousTitre}</p>
+          <PageDescription className="mt-1">{sousTitre}</PageDescription>
         ) : null}
       </div>
       {action ? <div className="flex flex-shrink-0 items-center gap-2">{action}</div> : null}
