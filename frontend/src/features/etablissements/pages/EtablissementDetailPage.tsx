@@ -1,4 +1,4 @@
-import { ChampInformation as Champ, MetadonneesEntite } from '@/components/shared/ChampInformation';
+import { ChampInformation as Champ } from '@/components/shared/ChampInformation';
 import { Panel, PanelHeader, PanelBody } from '@/components/shared/Panel';
 // src/features/etablissements/pages/EtablissementDetailPage.tsx
 
@@ -151,16 +151,14 @@ export function EtablissementDetailPage() {
         </div>
       </header>
 
-      {/* Audit : le GET établissement fournit aussi description et dates,
-          auparavant absentes de la fiche, même lorsque le logo est affiché. */}
+      {/* Informations métier uniquement. Le logo reste dans l'en-tête :
+          pas de doublon textuel, d'identifiant ou de dates système dans la carte. */}
       <Panel className="mt-6">
         <PanelHeader titre="Informations générales" />
         <PanelBody><dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Champ libelle="Nom">{etablissement.nom}</Champ>
           <Champ libelle="Sigle">{etablissement.sigle}</Champ>
           <Champ libelle="Description">{etablissement.description}</Champ>
-          <Champ libelle="Logo">{etablissement.logo_url ? 'Renseigné (affiché dans l’en-tête)' : undefined}</Champ>
-          <MetadonneesEntite entite={etablissement} />
         </dl></PanelBody>
       </Panel>
 

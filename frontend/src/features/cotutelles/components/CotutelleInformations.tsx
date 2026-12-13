@@ -9,9 +9,10 @@ export function CotutelleInformations({ cotutelle }: { cotutelle: CotutelleThese
     <Champ libelle="Doctorant">{cotutelle.nom_doctorant}</Champ>
     <Champ libelle="Spécialité">{cotutelle.specialite}</Champ>
     <Champ libelle="Type">{cotutelle.type === 'COTUTELLE' ? 'Cotutelle' : 'Co-encadrement'}</Champ>
-    <Champ libelle="Établissement de rattachement">{cotutelle.etablissement?.nom || cotutelle.etablissement_id}</Champ>
-    <Champ libelle="Université / organisme partenaire">{cotutelle.partenaire?.nom || cotutelle.partenaire_id}</Champ>
-    <Champ libelle="Convention liée">{cotutelle.convention ? `${cotutelle.convention.titre} (${cotutelle.convention.reference})` : cotutelle.convention_id}</Champ>
+    {/* Pas de repli sur les UUID lorsque le libellé de relation est absent. */}
+    <Champ libelle="Établissement de rattachement">{cotutelle.etablissement?.nom}</Champ>
+    <Champ libelle="Université / organisme partenaire">{cotutelle.partenaire?.nom}</Champ>
+    <Champ libelle="Convention liée">{cotutelle.convention ? `${cotutelle.convention.titre} (${cotutelle.convention.reference})` : undefined}</Champ>
     <Champ libelle="Directeur local">{cotutelle.directeur_these_local}</Champ>
     <Champ libelle="Directeur partenaire">{cotutelle.directeur_these_partenaire}</Champ>
     <Champ libelle="Financement">{cotutelle.financement_bourse}</Champ>

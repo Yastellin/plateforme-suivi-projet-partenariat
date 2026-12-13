@@ -8,7 +8,7 @@ import { CotutelleInformations } from '@/features/cotutelles/components/Cotutell
 import { PartenaireInformations } from '@/features/partenaires/components/PartenaireInformations';
 import { PartenaireCoordonnees } from '@/features/partenaires/components/PartenaireCoordonnees';
 import { PartenariatInformations } from '@/features/partenariats/components/PartenariatInformations';
-import { ChampInformation } from '@/components/shared/ChampInformation';
+import { ChampInformation, MetadonneesEntite } from '@/components/shared/ChampInformation';
 import { dateInformation } from '@/lib/detail-information';
 import type { Projet, Partenaire, Partenariat, CotutelleThese } from '@/types/api';
 
@@ -101,4 +101,24 @@ it.each([null, undefined, '', '   '])('stabilise le rendu des valeurs vides : %s
   await render(createElement('dl', null, createElement(ChampInformation, { libelle: 'Champ' }, children)));
   expect(valeur('Champ')).toBe('Non renseigné');
   expect(dateInformation('invalide')).toBeUndefined();
+});
+
+
+it('masque les UUID de cotutelle et de rattachement ainsi que les dates système', async () => {
+  await render(createElement(CotutelleInformations, { cotutelle: {
+    id: 'uuid-cotutelle-secret', type: 'COTUTELLE', nom_doctorant: 'Doctorant',
+    etablissement_id: 'uuid-etablissement-secret', partenaire_id: 'uuid-partenaire-secret',
+    convention_id: 'uuid-convention-secret', etablissement: null, partenaire: null, convention: null,
+    created_at: '1999-01-02', updated_at: '2000-03-04', date_debut: '2026-01-01', archive: false,
+  } as CotutelleThese }));
+  for (const texte of ['uuid-', '1999', '2000', 'Identifiant', 'Créé le', 'Modifié le', 'Dernière modification']) expect(container.textContent).not.toContain(texte);
+  for (const label of ['Établissement de rattachement', 'Université / organisme partenaire', 'Convention liée']) expect(valeur(label)).toBe('Non renseigné');
+  expect(valeur('Date de début')).toContain('2026');
+});
+
+it('le composant partagé ne réintroduit pas d’identifiant ni de dates techniques', async () => {
+  const entite = { id: 'uuid-secret', created_at: '1999-01-02', updated_at: '2000-03-04', archive: false };
+  await render(createElement('dl', null, createElement(MetadonneesEntite, { entite })));
+  expect(valeur('Archivé')).toBe('Non');
+  for (const texte of ['uuid-', '1999', '2000', 'Identifiant', 'Créé le', 'Modifié le']) expect(container.textContent).not.toContain(texte);
 });

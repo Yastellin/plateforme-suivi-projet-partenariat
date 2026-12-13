@@ -8,16 +8,14 @@ export function ChampInformation({ libelle, children }: { libelle: string; child
   return <div className="min-w-0"><DataLabel>{libelle}</DataLabel><DataValue className="whitespace-pre-wrap break-words">{vide ? 'Non renseigné' : children}</DataValue></div>;
 }
 
-/** Métadonnées API affichées comme des valeurs, jamais comme une notice de droits. */
+/** État métier uniquement : les identifiants et dates système restent dans
+ * les données API, jamais dans les champs affichés par ce composant partagé. */
 export function MetadonneesEntite({ entite }: { entite: {
-  id: string; created_at?: string; updated_at?: string; archive?: boolean;
+  archive?: boolean;
   nombre_renouvellements?: number; cree_par_role?: string | null;
   soumis_le?: string | null; publie_le?: string | null;
 } }) {
   return <>
-    <ChampInformation libelle="Identifiant">{entite.id}</ChampInformation>
-    <ChampInformation libelle="Créé le">{dateInformation(entite.created_at)}</ChampInformation>
-    <ChampInformation libelle="Modifié le">{dateInformation(entite.updated_at)}</ChampInformation>
     {'archive' in entite && <ChampInformation libelle="Archivé">{entite.archive == null ? undefined : entite.archive ? 'Oui' : 'Non'}</ChampInformation>}
     {'nombre_renouvellements' in entite && <ChampInformation libelle="Renouvellements">{entite.nombre_renouvellements}</ChampInformation>}
     {'cree_par_role' in entite && <ChampInformation libelle="Origine de création">{roleInformation(entite.cree_par_role)}</ChampInformation>}
