@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { LogoMedia } from "@/components/shared/ImageMedia";
+import { ImageMedia, LogoMedia } from "@/components/shared/ImageMedia";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -22,6 +22,65 @@ afterEach(async () => {
 });
 
 describe("ImageMedia", () => {
+  it("adapte une photo aux dimensions de son cadre sans l’étirer", async () => {
+    await act(async () => {
+      racine.render(
+        createElement(ImageMedia, { src: "/images/photo.jpg", alt: "Photo" }),
+      );
+    });
+    const image = conteneur.querySelector("img")!;
+    for (const classe of [
+      "h-full",
+      "w-full",
+      "max-w-full",
+      "min-w-0",
+      "object-cover",
+      "object-center",
+    ]) {
+      expect(image.classList.contains(classe)).toBe(true);
+    }
+  });
+  it("conserve les dimensions explicites des vignettes existantes", async () => {
+    await act(async () => {
+      racine.render(
+        createElement(ImageMedia, {
+          src: "/images/photo.jpg",
+          className: "h-20 w-20",
+        }),
+      );
+    });
+    const image = conteneur.querySelector("img")!;
+    expect(image.classList.contains("h-20")).toBe(true);
+    expect(image.classList.contains("w-20")).toBe(true);
+    expect(image.classList.contains("h-full")).toBe(false);
+    expect(image.classList.contains("w-full")).toBe(false);
+  });
+  it("garde les logos entièrement visibles dans leur conteneur", async () => {
+    await act(async () => {
+      racine.render(
+        createElement(LogoMedia, {
+          src: "/images/logo.png",
+          nom: "Université",
+        }),
+      );
+    });
+    const image = conteneur.querySelector("img")!;
+    expect(image.classList.contains("object-contain")).toBe(true);
+    expect(image.classList.contains("object-cover")).toBe(false);
+  });
+  it("permet de voir une photo entière avec contain lorsque nécessaire", async () => {
+    await act(async () => {
+      racine.render(
+        createElement(ImageMedia, {
+          src: "/images/photo.jpg",
+          ajustement: "contain",
+        }),
+      );
+    });
+    expect(
+      conteneur.querySelector("img")?.classList.contains("object-contain"),
+    ).toBe(true);
+  });
   it("essaie le chemin historique puis retire un logo indisponible", async () => {
     await act(async () => {
       racine.render(

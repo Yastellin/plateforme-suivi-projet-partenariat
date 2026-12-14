@@ -1,3 +1,4 @@
+import { LogoMedia } from "@/components/shared/ImageMedia";
 import { ChampInformation as Champ } from '@/components/shared/ChampInformation';
 import { Panel, PanelHeader, PanelBody } from '@/components/shared/Panel';
 // src/features/etablissements/pages/EtablissementDetailPage.tsx
@@ -124,9 +125,9 @@ export function EtablissementDetailPage() {
       <header className="mt-6 flex flex-wrap items-center gap-5">
         <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-black/5 bg-white shadow-sm sm:h-20 sm:w-20 dark:border-white/10 dark:bg-white/10">
           {etablissement.logo_url ? (
-            <img
+            <LogoMedia
               src={etablissement.logo_url}
-              alt=""
+              nom={etablissement.nom}
               className="h-full w-full rounded-2xl object-contain p-2"
             />
           ) : (

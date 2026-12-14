@@ -45,7 +45,7 @@ describe('pages pleine largeur', () => {
       expect(labels.get(label)?.getAttribute('data-typography')).toBe('value');
     }
     // Le logo réel est conservé, sans sa description technique redondante.
-    expect(conteneur.querySelector('header img')?.getAttribute('src')).toBe('/uploads/logos/fds.png');
+    expect(conteneur.querySelector('header img')?.getAttribute('src')).toBe('/api/uploads/logos/fds.png');
     for (const label of ['Identifiant', 'ID', 'Logo', 'Créé le', 'Modifié le', 'Dernière modification']) expect(labels.has(label)).toBe(false);
     for (const texte of ['uuid-etablissement-secret', '1999', '2000', 'Renseigné (affiché']) expect(conteneur.textContent).not.toContain(texte);
   });

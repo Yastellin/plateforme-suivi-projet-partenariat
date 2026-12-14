@@ -7,6 +7,7 @@ import type {
   PartenairePublic,
 } from "@/types/api";
 import { ContactPublicButton } from "./ContactPublic";
+import { ImageMedia } from "@/components/shared/ImageMedia";
 import { resoudreUrlsFichier } from "@/lib/url";
 
 import { dateEditoriale, libeller } from "../lib/presentation";
@@ -174,12 +175,15 @@ export function PublicMedia({
   if (!source) return null;
   return (
     <figure className={`uf-media ${className}`}>
-      <img
-        src={source}
-        alt={legende ?? ""}
-        loading="lazy"
-        onError={() => setErreur(source)}
-      />
+      <div className="uf-media-frame">
+        <ImageMedia
+          src={source}
+          resoudre={false}
+          alt={legende ?? ""}
+          loading="lazy"
+          onError={() => setErreur(source)}
+        />
+      </div>
       {legende && <figcaption>{legende}</figcaption>}
     </figure>
   );
@@ -191,8 +195,10 @@ export function Identity({ nom, logo }: { nom: string; logo?: string | null }) {
   return (
     <span className="uf-identity" aria-hidden="true">
       {source ? (
-        <img
+        <ImageMedia
           src={source}
+          resoudre={false}
+          ajustement="contain"
           alt=""
           loading="lazy"
           onError={() => setErreur(source)}

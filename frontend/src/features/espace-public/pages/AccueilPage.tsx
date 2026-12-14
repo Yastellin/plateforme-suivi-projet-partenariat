@@ -1,3 +1,4 @@
+import { ImageMedia } from "@/components/shared/ImageMedia";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePublicAccueil } from "../api/usePublicAccueil";
@@ -63,7 +64,8 @@ export function AccueilPage() {
         className={`uf-hero ${photo && photoChargee ? "uf-hero-photo" : ""}`}
       >
         {photo && (
-          <img
+          <ImageMedia
+            resoudre={false}
             className="uf-hero-photo-media"
             src={photo}
             alt=""

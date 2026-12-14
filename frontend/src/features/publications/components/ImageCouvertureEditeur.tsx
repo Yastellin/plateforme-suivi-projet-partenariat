@@ -1,3 +1,4 @@
+import { ImageMedia } from "@/components/shared/ImageMedia";
 import { useEffect, useRef, useState, type ChangeEvent } from "react"
 import { LoaderCircle, ImagePlus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
@@ -84,11 +85,12 @@ export function ImageCouvertureEditeur({
       </div>
 
       {imageAffichee && (
-        <img
-          src={imageAffichee}
-          alt={`Aperçu de l’image de couverture de ${publication.titre}`}
-          className="aspect-[16/7] w-full max-w-2xl rounded-md border object-cover"
-        />
+        <div className="aspect-[16/7] w-full max-w-2xl overflow-hidden rounded-md border">
+          <ImageMedia
+            src={imageAffichee}
+            alt={`Aperçu de l’image de couverture de ${publication.titre}`}
+          />
+        </div>
       )}
 
       <input

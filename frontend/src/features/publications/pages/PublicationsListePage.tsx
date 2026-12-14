@@ -1,3 +1,4 @@
+import { ImageMedia } from "@/components/shared/ImageMedia";
 import { CompteurListe } from '@/components/shared/CompteurListe';
 import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/pages/PublicationsListePage.tsx
@@ -270,7 +271,7 @@ export function PublicationsListePage() {
                             className="flex items-center gap-3 text-[var(--color-text-primary)] hover:text-[var(--color-brand)]"
                           >
                             {urlVignette ? (
-                              <img
+                              <ImageMedia
                                 src={urlVignette}
                                 alt=""
                                 loading="lazy"
