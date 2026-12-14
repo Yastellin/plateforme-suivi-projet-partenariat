@@ -1,25 +1,41 @@
-// src/features/documents/components/SectionDocumentsEntite.tsx
-import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone";
-import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite";
+import { DocumentDropzone } from "./DocumentDropzone";
+import { ListeDocumentsEntite } from "./ListeDocumentsEntite";
 
 interface SectionDocumentsEntiteProps {
   projetId?: string;
   partenaireId?: string;
-  /** Ajout, modification et nouvelle version : réservés à la Présidence. */
+  partenariatId?: string;
+  conventionId?: string;
+  cotutelleId?: string;
   peutModifier?: boolean;
-  /** Suppression définitive avec confirmation, réservée à la Présidence. */
   peutSupprimer?: boolean;
 }
 
-/** Ajout de documents et liste éditable pour un projet ou un partenaire. */
-export function SectionDocumentsEntite({ projetId, partenaireId, peutModifier = false, peutSupprimer = false }: SectionDocumentsEntiteProps) {
+/** Même ordre sur toutes les fiches : ajout en haut, fichiers existants en bas.
+ * Les droits sont transmis par la fiche et ne sont jamais accordés par le layout. */
+export function SectionDocumentsEntite({
+  peutModifier = false,
+  peutSupprimer = false,
+  ...cible
+}: SectionDocumentsEntiteProps) {
   return (
-    <div className="flex flex-col gap-4">
-      {peutModifier ? <DocumentDropzone projetId={projetId} partenaireId={partenaireId} /> : null}
-      <div>
-        <h3 className="mb-2 font-heading text-sm font-semibold">Documents existants</h3>
-        <ListeDocumentsEntite projetId={projetId} partenaireId={partenaireId} peutModifier={peutModifier} peutSupprimer={peutSupprimer} />
-      </div>
+    <div>
+      {peutModifier ? (
+        <div className="mb-6 border-b border-gray-200 dark:border-gray-800 pb-6">
+          <h3
+            data-typography="document-heading"
+            className="mb-4 text-sm font-semibold text-slate-900 dark:text-white"
+          >
+            Téléverser un nouveau document
+          </h3>
+          <DocumentDropzone {...cible} />
+        </div>
+      ) : null}
+      <ListeDocumentsEntite
+        {...cible}
+        peutModifier={peutModifier}
+        peutSupprimer={peutSupprimer}
+      />
     </div>
   );
 }

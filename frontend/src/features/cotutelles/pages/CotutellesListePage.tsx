@@ -1,4 +1,5 @@
-﻿// src/features/cotutelles/pages/CotutellesListePage.tsx
+import { CompteurListe } from '@/components/shared/CompteurListe';
+// src/features/cotutelles/pages/CotutellesListePage.tsx
 
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
@@ -47,7 +48,7 @@ export function CotutellesListePage() {
     <div>
       <PageHeader
         titre="Cotutelles"
-        description={data ? `${data.meta.total} cotutelle${data.meta.total > 1 ? "s" : ""} enregistrée${data.meta.total > 1 ? "s" : ""}` : "Chargement…"}
+        description={<CompteurListe donnees={data} entite="cotutelle" chargement={isLoading} />}
         actions={
           permissions.peutCreer ? (
             <button

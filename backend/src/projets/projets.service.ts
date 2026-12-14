@@ -717,7 +717,8 @@ export class ProjetsService {
       intitule_officiel: projet.intitule_officiel,
       type: projet.type,
       domaine: projet.domaine,
-      budget: projet.budget ? Number(projet.budget) : null,
+      // Un budget nul numériquement reste une donnée renseignée, pas une absence.
+      budget: projet.budget != null ? Number(projet.budget) : null,
       date_debut: projet.date_debut,
       date_fin_prevue: projet.date_fin_prevue,
       statut: projet.statut,

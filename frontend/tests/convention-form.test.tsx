@@ -114,6 +114,22 @@ describe("formulaire de convention", () => {
     expect(formulaire.lastElementChild?.querySelector('button[type="submit"]')).not.toBeNull()
   })
 
+  it("signale les rattachements optionnels dans les labels sans paragraphe redondant", async () => {
+    await act(async () => {
+      racine.render(createElement(ConventionForm, { onSucces: vi.fn(), onAnnuler: vi.fn() }))
+    })
+    for (const [id, label] of [
+      ["partenariat_id", "Partenariat lié (Optionnel)"],
+      ["projet_id", "Projet lié (Optionnel)"],
+      ["cotutelle_id", "Cotutelle liée (Optionnel)"],
+    ]) {
+      expect(conteneur.querySelector(`label[for="${id}"]`)?.textContent).toBe(label)
+    }
+    const rattachements = conteneur.querySelector('[aria-labelledby="convention-rattachements"]')!
+    expect(rattachements.querySelector('p')).toBeNull()
+    expect(rattachements.children).toHaveLength(4)
+  })
+
   it("laisse soumettre un formulaire invalide pour afficher les erreurs", async () => {
     await act(async () => {
       racine.render(

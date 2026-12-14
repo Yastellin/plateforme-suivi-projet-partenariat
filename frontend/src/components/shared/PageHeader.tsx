@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 interface PageHeaderProps {
   titre: string;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
   badge?: ReactNode;
 }

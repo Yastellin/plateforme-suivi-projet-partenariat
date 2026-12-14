@@ -41,7 +41,7 @@ describe('fiche partenaire : grille responsive équilibrée', () => {
     etat.role = role;
     await afficher();
     const informations = carte('Informations générales');
-    const gauche = informations.parentElement!;
+    const gauche = conteneur.querySelector('[data-detail-main]')!;
     const grille = gauche.parentElement!;
     expect(grille.classList.contains('grid-cols-1')).toBe(true);
     expect(grille.classList.contains('lg:grid-cols-3')).toBe(true);
@@ -76,7 +76,7 @@ describe('fiche partenaire : grille responsive équilibrée', () => {
     await afficher();
     expect(Array.from(conteneur.querySelectorAll('button')).some((b) => b.textContent?.includes('Modifier'))).toBe(false);
     expect(carte('Informations générales').querySelector('form')).toBeNull();
-    expect(carte('Informations générales').parentElement?.classList.contains('lg:col-span-2')).toBe(true);
+    expect(carte('Informations générales').closest('[data-detail-main]')?.classList.contains('lg:col-span-2')).toBe(true);
     expect(carte('Identité visuelle')).not.toBeNull();
   });
 });

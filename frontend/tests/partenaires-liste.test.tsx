@@ -33,6 +33,8 @@ describe('liste des partenaires', () => {
     await act(async () => racine.render(createElement(MemoryRouter, { initialEntries: ['/etablissement/partenaires?statut=ACTIF'] }, createElement(PartenairesListePage))));
     expect(conteneur.querySelector('a[href$="/partenaires/nouveau"]')).toBeNull();
     expect(conteneur.textContent).not.toContain('Nouveau partenaire');
+    expect(conteneur.querySelector('[data-list-count]')?.textContent).toBe('0 partenaire enregistré');
+    expect(conteneur.textContent).not.toContain('accessibles dans votre périmètre');
     expect(conteneur.textContent).not.toContain('Soumettre');
     const boutons = Array.from(conteneur.querySelectorAll('button'));
     expect(boutons.find((b) => b.textContent === 'Actifs')?.getAttribute('aria-pressed')).toBe('true');

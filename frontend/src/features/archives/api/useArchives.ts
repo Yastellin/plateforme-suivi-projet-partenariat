@@ -1,4 +1,4 @@
-﻿// src/features/archives/api/useArchives.ts
+// src/features/archives/api/useArchives.ts
 import { useQuery } from "@tanstack/react-query"
 import apiClient from "@/lib/api-client"
 import type { LigneArchive, ModeArchives, PageServeur, TypeArchive } from "@/types/api"
@@ -34,9 +34,12 @@ export function useArchives(
         const items: LigneArchive[] = reponses.flatMap((r, i) =>
           r.data.data.map((item) => ({ ...item, _type: TOUS_LES_TYPES[i] })),
         )
+        // La vue composite n'affiche que les pages reçues, mais son compteur
+        // doit refléter tous les enregistrements annoncés par les six API.
+        const total = reponses.reduce((somme, reponse) => somme + reponse.data.meta.total, 0)
         return {
           data: items,
-          meta: { page: 1, limit: items.length, total: items.length, totalPages: 1 },
+          meta: { page: 1, limit: items.length, total, totalPages: 1 },
         }
       }
 

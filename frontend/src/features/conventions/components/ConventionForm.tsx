@@ -265,11 +265,9 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
         <div className="flex min-w-0 flex-col gap-6">
           <section aria-labelledby="convention-rattachements" className="flex min-w-0 flex-col gap-4">
             <h2 id="convention-rattachements" className="text-base font-semibold">Rattachements</h2>
-            <p className="text-sm text-muted-foreground">
-              Vous pouvez lier facultativement cette convention à un partenariat, un projet ou une cotutelle, ou la laisser indépendante.
-            </p>
+            {/* UX : le caractère facultatif est porté par chaque label, sans paragraphe d'aide redondant. */}
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="partenariat_id">Partenariat lié (optionnel)</Label>
+              <Label htmlFor="partenariat_id">Partenariat lié (Optionnel)</Label>
               <Controller
                 control={control}
                 name="partenariat_id"
@@ -296,7 +294,7 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="projet_id">Projet lié (optionnel)</Label>
+              <Label htmlFor="projet_id">Projet lié (Optionnel)</Label>
               <Controller
                 control={control}
                 name="projet_id"
@@ -323,7 +321,7 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cotutelle_id">Cotutelle liée (optionnel)</Label>
+              <Label htmlFor="cotutelle_id">Cotutelle liée (Optionnel)</Label>
               <Controller
                 control={control}
                 name="cotutelle_id"

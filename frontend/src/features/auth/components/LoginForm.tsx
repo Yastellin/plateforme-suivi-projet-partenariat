@@ -73,7 +73,9 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      {/* UX : rétablir l'animation flottante uniquement sur le login. */}
       <FloatingLabelInput
+        libelleRemonte={false}
         label="Adresse e-mail"
         requis
         type="email"
@@ -87,6 +89,8 @@ export function LoginForm() {
       />
 
       <PasswordInput
+        libelleRemonte={false}
+        placeholder="Mot de passe"
         requis
         aide="8 caractères minimum"
         erreur={errors.motDePasse?.message}

@@ -17,9 +17,9 @@ export function TableauDeBordPresidence() {
 
   return (
     <div>
+      {/* UX : retrait du texte de périmètre ; les contrôles serveur restent inchangés. */}
       <PageHeader
         titre= "Tableau de bord"
-        description="Vos données Présidence uniquement. Les données des établissements sont accessibles dans leurs vues dédiées."
         actions={
           <Link
             to="/presidence/export"

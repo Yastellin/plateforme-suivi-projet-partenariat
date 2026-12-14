@@ -88,9 +88,9 @@ export function MessagesContactPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* UX : un flux chronologique ne nécessite pas de compteur global. */}
       <PageHeader
         titre="Messages de contact"
-        description="Messages envoyés depuis le formulaire public de la vitrine."
       />
 
       <section className="grid h-[calc(100dvh-220px)] min-h-[560px] overflow-hidden rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)] lg:grid-cols-[360px_1fr]">

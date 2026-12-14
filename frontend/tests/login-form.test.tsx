@@ -97,6 +97,30 @@ async function soumettre() {
   });
 }
 
+it('rétablit les labels flottants du login sans perdre leur association ni la casse normale', async () => {
+  await monter();
+  for (const [nom, label, placeholder] of [
+    ['email', 'Adresse e-mail', 'prenom.nom@univ-fianarantsoa.mg'],
+    ['motDePasse', 'Mot de passe', 'Mot de passe'],
+  ]) {
+    const input = conteneur.querySelector<HTMLInputElement>(`input[name="${nom}"]`)!;
+    const libelle = Array.from(conteneur.querySelectorAll('label')).find((element) => element.htmlFor === input.id)!;
+    expect(libelle.textContent).toContain(label);
+    expect(libelle.className).toContain('normal-case');
+    expect(libelle.className).not.toContain('uppercase');
+    expect(libelle.classList.contains('top-[14px]')).toBe(true);
+    expect(libelle.classList.contains('top-[-8px]')).toBe(false);
+    expect(libelle.classList.contains('peer-focus:top-[-8px]')).toBe(true);
+    expect(libelle.classList.contains('peer-[&:not(:placeholder-shown)]:top-[-8px]')).toBe(true);
+    expect(input.classList.contains('placeholder:text-transparent')).toBe(true);
+    expect(input.placeholder).toBe(placeholder);
+    expect(input.className).toContain('placeholder:normal-case');
+    await saisir(nom, nom === 'email' ? 'Test@univ-fianarantsoa.mg' : 'AbcD1234!');
+    expect(libelle.isConnected).toBe(true);
+    expect(input.value).toContain(nom === 'email' ? 'Test' : 'AbcD');
+  }
+});
+
 beforeEach(() => {
   etat.mutate.mockReset();
   etat.connecter.mockReset();

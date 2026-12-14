@@ -14,7 +14,7 @@ vi.mock('react-router-dom', async (original) => ({
 vi.mock('@/features/conventions/components/ConventionForm', () => ({ ConventionForm: () => createElement('form') }));
 vi.mock('@/features/conventions/api/useConvention', () => ({ useConvention: () => ({ data: { id: 'test', reference: 'CONV-TEST' }, isLoading: false }) }));
 vi.mock('@/hooks/usePermissions', () => ({ usePermissions: () => ({ estDecideur: false }) }));
-vi.mock('@/features/etablissements/api/useEtablissement', () => ({ useEtablissement: () => ({ data: { id: 'test', nom: 'Faculté des Sciences', sigle: 'FDS' }, isLoading: false }) }));
+vi.mock('@/features/etablissements/api/useEtablissement', () => ({ useEtablissement: () => ({ data: { id: 'uuid-etablissement-secret', nom: 'Faculté des Sciences', sigle: 'FDS', logo_url: '/uploads/logos/fds.png', created_at: '1999-01-02', updated_at: '2000-03-04' }, isLoading: false }) }));
 vi.mock('@/features/tableau-de-bord/api/useComparatifEtablissements', () => ({ useComparatifEtablissements: () => ({ data: [] }) }));
 const pageVide = () => ({ data: { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } }, isLoading: false });
 vi.mock('@/features/projets/api/useProjets', () => ({ useProjets: () => pageVide() }));
@@ -35,6 +35,21 @@ afterEach(async () => {
 });
 
 describe('pages pleine largeur', () => {
+  it('affiche les attributs de l’établissement et les valeurs absentes avec DataLabel/DataValue', async () => {
+    await act(async () => racine.render(createElement(MemoryRouter, null, createElement(EtablissementDetailPage))));
+    const labels = new Map(Array.from(conteneur.querySelectorAll('dt')).map(dt => [dt.textContent, dt.nextElementSibling]));
+    expect(labels.get('Nom')?.textContent).toBe('Faculté des Sciences');
+    expect(labels.get('Sigle')?.textContent).toBe('FDS');
+    for (const label of ['Description']) {
+      expect(labels.get(label)?.textContent).toBe('Non renseigné');
+      expect(labels.get(label)?.getAttribute('data-typography')).toBe('value');
+    }
+    // Le logo réel est conservé, sans sa description technique redondante.
+    expect(conteneur.querySelector('header img')?.getAttribute('src')).toBe('/uploads/logos/fds.png');
+    for (const label of ['Identifiant', 'ID', 'Logo', 'Créé le', 'Modifié le', 'Dernière modification']) expect(labels.has(label)).toBe(false);
+    for (const texte of ['uuid-etablissement-secret', '1999', '2000', 'Renseigné (affiché']) expect(conteneur.textContent).not.toContain(texte);
+  });
+
   it.each([
     ['création convention', ConventionCreatePage],
     ['modification convention', ConventionEditPage],

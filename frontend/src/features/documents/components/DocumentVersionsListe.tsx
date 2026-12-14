@@ -1,13 +1,13 @@
 // src/features/documents/components/DocumentVersionsListe.tsx
-import { Download, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { FileText } from "lucide-react";
+import { ActionsDocument } from "./ActionsDocument";
+import { usePermissions } from "@/hooks/usePermissions";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useVersionsDocument } from "@/features/documents/api/useVersionsDocument";
-import { useTelechargerDocument } from "@/features/documents/api/useTelechargerDocument";
 
 export function DocumentVersionsListe({ documentId }: { documentId: string }) {
   const { data: versions, isLoading } = useVersionsDocument(documentId);
-  const telechargement = useTelechargerDocument();
+  const permissions = usePermissions();
 
   if (isLoading) {
     return <p className="text-sm text-muted-foreground">Chargement...</p>;
@@ -30,32 +30,18 @@ export function DocumentVersionsListe({ documentId }: { documentId: string }) {
         .map((doc) => (
           <div
             key={doc.id}
-            className="flex items-center justify-between rounded-md border border-border p-3"
+            className="flex min-w-0 flex-col gap-3 rounded-lg border border-gray-200 dark:border-gray-800 p-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <FileText size={16} className="text-muted-foreground" />
               <div>
-                <p className="text-sm font-medium">{doc.nom_fichier}</p>
+                <p className="break-words text-sm font-medium">{doc.nom_fichier}</p>
                 <p className="text-xs text-muted-foreground">
                   Version {doc.version} {doc.est_archive && "(archivee)"}
                 </p>
               </div>
             </div>
-            <Button type="button"
-              variant="info"
-              size="icon"
-              aria-label={`Télécharger ${doc.nom_fichier}, version ${doc.version}`}
-              title={`Télécharger ${doc.nom_fichier}, version ${doc.version}`}
-              onClick={() =>
-                telechargement.mutate({
-                  id: doc.id,
-                  nomFichier: doc.nom_fichier,
-                  archive: doc.est_archive,
-                })
-              }
-            >
-              <Download size={16} aria-hidden="true" />
-            </Button>
+            <ActionsDocument document={doc} peutModifier={permissions.estPresidence} peutSupprimer={permissions.estPresidence} libelleTelechargement={`Télécharger ${doc.nom_fichier}, version ${doc.version}`} />
           </div>
         ))}
     </div>
