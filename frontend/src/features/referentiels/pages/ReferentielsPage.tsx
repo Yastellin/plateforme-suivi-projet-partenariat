@@ -1,3 +1,5 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
+import type { EntiteCompteur } from '@/lib/compteur-liste';
 // src/features/referentiels/pages/ReferentielsPage.tsx
 
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,7 @@ import { useUpdateSite } from "@/features/referentiels/api/useUpdateSite"
 import { useDeleteSite } from "@/features/referentiels/api/useDeleteSite"
 
 interface TableauReferentielProps {
+  entite: EntiteCompteur
   donnees: { id: string; nom: string }[] | undefined
   isLoading: boolean
   onCreer: (nom: string, extra?: string) => Promise<void>
@@ -43,6 +46,7 @@ interface TableauReferentielProps {
 }
 
 function TableauReferentiel({
+  entite,
   donnees,
   isLoading,
   onCreer,
@@ -101,6 +105,7 @@ function TableauReferentiel({
 
   return (
     <div>
+      <p className="px-4 pt-4"><CompteurListe donnees={filtered} entite={entite} chargement={isLoading} /></p>
       <TableToolbar
         valeurRecherche={recherche}
         onRechercheChange={setRecherche}
@@ -248,6 +253,7 @@ function TableauReferentiel({
 
     return (
       <TableauReferentiel
+        entite="porteur"
         donnees={donneesFormatees}
         isLoading={isLoading}
         onCreer={async (nom, extra) => { await createPorteur.mutateAsync({ nom, institution_rattachement: extra }) }}
@@ -272,6 +278,7 @@ function BailleursTab() {
 
   return (
     <TableauReferentiel
+      entite="bailleur"
       donnees={data}
       isLoading={isLoading}
       onCreer={async (nom, extra) => { await createBailleur.mutateAsync({ nom, description: extra }) }}
@@ -290,6 +297,7 @@ function BeneficiairesTab() {
 
   return (
     <TableauReferentiel
+      entite="beneficiaire"
       donnees={data}
       isLoading={isLoading}
       onCreer={async (nom, extra) => { await createBeneficiaire.mutateAsync({ nom, categorie: extra }) }}
@@ -308,6 +316,7 @@ function SitesTab() {
 
   return (
     <TableauReferentiel
+      entite="site"
       donnees={data}
       isLoading={isLoading}
       onCreer={async (nom, extra) => { await createSite.mutateAsync({ nom, description: extra }) }}

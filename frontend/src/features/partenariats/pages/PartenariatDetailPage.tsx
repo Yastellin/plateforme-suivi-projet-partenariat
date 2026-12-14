@@ -1,6 +1,7 @@
+import { SectionDocumentsEntite } from '@/features/documents/components/SectionDocumentsEntite';
+import { DetailBlock } from '@/components/shared/DetailBlock';
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
 import { PublicationBadge } from "@/components/shared/PublicationBadge";
-import { PageDescription } from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { AlertMessage } from "@/components/shared/AlertMessage";
 // src/features/partenariats/pages/PartenariatDetailPage.tsx
@@ -17,7 +18,6 @@ import {
 } from "../api/useRenouvelerPartenariat";
 import { PartenariatInformations } from "../components/PartenariatInformations";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
@@ -28,8 +28,6 @@ import {
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext";
 import { useActionWorkflow } from "@/features/soumissions/api/useActionWorkflow";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite";
-import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone";
 
 import { estLectureSeulePourPresidence } from "@/lib/permissions-donnee";
 
@@ -105,56 +103,19 @@ export function PartenariatDetailPage() {
     ) &&
     !partenariat.publie_le;
 
+  // Dashboard thématique sans informations système ; droits et workflow inchangés.
   return (
     <DetailPageLayout
       title={partenariat.intitule}
       description={LIBELLES_DOMAINE_PARTENARIAT[partenariat.domaine]}
       badge={<PublicationBadge published={Boolean(partenariat.publie_le)} />}
-      notice={
-        <PageDescription>
-          Transmission :{" "}
-          {partenariat.soumis_le
-            ? "transmis automatiquement à la Présidence"
-            : partenariat.cree_par_role === "PRESIDENCE"
-              ? "donnée de la Présidence"
-              : "consultable par la Présidence"}
-          {" · "}
-          Présence sur la vitrine :{" "}
-          {partenariat.publie_le ? "visible" : "non visible"}
-        </PageDescription>
-      }
       information={
         <PartenariatInformations
           partenariat={partenariat}
           cheminBase={cheminBase}
         />
       }
-      documents={
-        <>
-          {role === "PRESIDENCE" || role === "DECIDEUR" ? (
-            <Panel>
-              <PanelHeader
-                titre="Documents associés"
-                sousTitre="Pièces rattachées à ce partenariat"
-              />
-              <PanelBody>
-                <ListeDocumentsEntite
-                  partenariatId={partenariat.id}
-                  peutSupprimer={peutGererDocuments}
-                />
-                {peutGererDocuments ? (
-                  <div className="mt-5 border-t border-[var(--color-border)] pt-5">
-                    <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
-                      Ajouter des documents
-                    </h3>
-                    <DocumentDropzone partenariatId={partenariat.id} />
-                  </div>
-                ) : null}
-              </PanelBody>
-            </Panel>
-          ) : null}
-        </>
-      }
+      documents={role === 'PRESIDENCE' || role === 'DECIDEUR' ? <DetailBlock titre="Documents associés"><SectionDocumentsEntite partenariatId={partenariat.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} /></DetailBlock> : null}
       status={
         <>
           <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />

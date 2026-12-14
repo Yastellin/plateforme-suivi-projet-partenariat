@@ -8,10 +8,8 @@ export function ConventionCreatePage() {
 
   return (
     <div className="w-full min-w-0">
-      <PageHeader
-        titre="Nouvelle convention"
-        description="Renseignez les informations et, si nécessaire, ajoutez un document."
-      />
+      {/* UX : le titre suffit ; aucune introduction redondante au formulaire. */}
+      <PageHeader titre="Nouvelle convention" />
       <Panel>
         <PanelBody className="p-5 sm:p-6">
           <ConventionForm

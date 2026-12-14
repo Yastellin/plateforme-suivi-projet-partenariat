@@ -1,4 +1,4 @@
-﻿// src/features/notifications/pages/NotificationsPage.tsx
+// src/features/notifications/pages/NotificationsPage.tsx
 
 import { Bell } from "lucide-react"
 import { EmptyState } from "@/components/shared/EmptyState"
@@ -16,9 +16,9 @@ export function NotificationsPage() {
 
   return (
     <div>
+      {/* UX : un flux chronologique ne nécessite pas de compteur global. */}
       <PageHeader
         titre="Notifications"
-        description="Vos notifications récentes."
         actions={
           listeNotifications.some((n) => !n.est_lue) ? (
             <button

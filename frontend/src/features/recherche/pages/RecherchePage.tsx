@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 // src/features/recherche/pages/RecherchePage.tsx
 
 import { useState } from "react"
@@ -63,7 +64,7 @@ export function RecherchePage() {
     <div>
       <PageHeader
         titre="Recherche"
-        description="Recherchez un partenaire, projet, convention…"
+        description={rechercheDebouncee.length >= 2 ? <CompteurListe donnees={resultats} entite="resultat" chargement={isLoading} /> : undefined}
       />
 
       <Panel>

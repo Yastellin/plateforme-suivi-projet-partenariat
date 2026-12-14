@@ -8,7 +8,7 @@ import { Mail, Pencil, Phone, Plus, Trash2, Users } from 'lucide-react';
 import { ContactDialog } from './ContactDialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { Panel, PanelHeader } from '@/components/shared/Panel';
+import { DetailBlock } from '@/components/shared/DetailBlock';
 import { useCreateContact, useDeleteContact, useUpdateContact } from '../api/useContacts';
 import type { Contact } from '@/types/api';
 import type { ContactFormValues } from '@/lib/validators/contact.schema';
@@ -89,9 +89,9 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
     );
   }
 
+  // Carte neutre partagée ; actions de gestion des contacts inchangées.
   return (
-    <Panel>
-      <PanelHeader
+    <DetailBlock
         titre="Contacts"
         action={
           peutGerer && contacts.length > 0 ? (
@@ -105,7 +105,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
             </button>
           ) : null
         }
-      />
+      >
 
       {contacts.length === 0 ? (
         <EmptyState
@@ -197,6 +197,6 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
           />
         </>
       ) : null}
-    </Panel>
+    </DetailBlock>
   );
 }

@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/comptes/pages/ParametresCompte.tsx
 
@@ -519,8 +520,7 @@ export function ParametresCompte() {
                   Utilisateurs et accès
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  Activez ou suspendez les comptes sans supprimer leur
-                  historique.
+                  <CompteurListe donnees={utilisateurs} entite="compte" chargement={utilisateurs === undefined} />
                 </p>
               </div>
               <button

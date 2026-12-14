@@ -65,6 +65,8 @@ const editionDisponible = () => Boolean(conteneur.querySelector('[data-edition],
 
 function verifierLectureSeule() {
   expect(editionDisponible()).toBe(false);
+  expect(conteneur.textContent).not.toContain('Transmission :');
+  expect(conteneur.textContent).not.toContain('Transmis automatiquement à la Présidence');
   expect(conteneur.querySelector('input[type="file"]')).toBeNull();
   expect(conteneur.querySelector('[data-documents-modifiables="true"], [data-documents-suppression="true"]')).toBeNull();
   expect(conteneur.querySelector('[data-logo-modifiable="true"], [data-contacts-modifiables="true"]')).toBeNull();

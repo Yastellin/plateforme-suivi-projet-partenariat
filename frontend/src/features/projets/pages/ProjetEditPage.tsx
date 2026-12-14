@@ -75,7 +75,7 @@ export function ProjetEditPage() {
         <Panel className="mt-6">
           <PanelHeader titre="Documents" sousTitre="Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version." />
           <PanelBody>
-            <SectionDocumentsEntite projetId={projet.id} peutModifier />
+            <SectionDocumentsEntite projetId={projet.id} peutModifier peutSupprimer />
           </PanelBody>
         </Panel>
       ) : null}

@@ -1,3 +1,5 @@
+import { ChampInformation as Champ } from '@/components/shared/ChampInformation';
+import { Panel, PanelHeader, PanelBody } from '@/components/shared/Panel';
 // src/features/etablissements/pages/EtablissementDetailPage.tsx
 
 import { useState, type ReactNode } from "react";
@@ -148,6 +150,17 @@ export function EtablissementDetailPage() {
           ) : null}
         </div>
       </header>
+
+      {/* Informations métier uniquement. Le logo reste dans l'en-tête :
+          pas de doublon textuel, d'identifiant ou de dates système dans la carte. */}
+      <Panel className="mt-6">
+        <PanelHeader titre="Informations générales" />
+        <PanelBody><dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Champ libelle="Nom">{etablissement.nom}</Champ>
+          <Champ libelle="Sigle">{etablissement.sigle}</Champ>
+          <Champ libelle="Description">{etablissement.description}</Champ>
+        </dl></PanelBody>
+      </Panel>
 
       {/* Indicateurs */}
       <section

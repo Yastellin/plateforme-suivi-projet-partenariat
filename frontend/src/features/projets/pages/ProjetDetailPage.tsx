@@ -1,3 +1,5 @@
+import { SectionDocumentsEntite } from '@/features/documents/components/SectionDocumentsEntite';
+import { DetailBlock } from '@/components/shared/DetailBlock';
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Archive, Globe, Newspaper, RefreshCw } from "lucide-react";
@@ -8,7 +10,6 @@ import { PageDescription } from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
 import { AlertMessage } from "@/components/shared/AlertMessage";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,8 +18,6 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext";
 import { LIBELLES_STATUT_PROJET } from "@/lib/status-mappings";
 import { estLectureSeulePourPresidence } from "@/lib/permissions-donnee";
-import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite";
-import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone";
 import { ProjetInformations } from "../components/ProjetInformations";
 import { useProjet } from "../api/useProjet";
 import { useArchiverProjet } from "../api/useArchiverProjet";
@@ -77,61 +76,14 @@ export function ProjetDetailPage() {
   const info =
     LIBELLES_STATUT_PROJET[projet.statut] ?? LIBELLES_STATUT_PROJET.BROUILLON;
 
+  // Dashboard thématique sans informations système ; droits et workflow inchangés.
   return (
     <DetailPageLayout
       title={projet.nom}
       description={projet.type}
       badge={<PublicationBadge published={estPublie} />}
-      notice={
-        projet.soumis_le ? (
-          <PageDescription>
-            Transmis automatiquement à la Présidence le{" "}
-            {new Date(projet.soumis_le).toLocaleDateString("fr-FR")}
-          </PageDescription>
-        ) : null
-      }
-      information={
-        <Panel>
-          <PanelHeader titre="Informations générales" />
-          <PanelBody>
-            <ProjetInformations projet={projet} />
-          </PanelBody>
-        </Panel>
-      }
-      documents={
-        <Panel>
-          <PanelHeader
-            titre="Documents associés"
-            sousTitre="Fichiers liés au projet, téléchargeables depuis cette fiche"
-          />
-          <PanelBody className="space-y-6">
-            {permissions.estEtablissement ? (
-              <PageDescription>
-                Les documents officiels sont gérés par la Présidence.
-              </PageDescription>
-            ) : (
-              <>
-                {peutGererDocuments ? (
-                  <div>
-                    <h3 className="mb-1 text-sm font-semibold">
-                      Téléverser des documents
-                    </h3>
-                    <PageDescription className="mb-3">
-                      Ajoutez plusieurs fichiers liés à ce projet.
-                    </PageDescription>
-                    <DocumentDropzone projetId={projet.id} />
-                  </div>
-                ) : null}
-                <ListeDocumentsEntite
-                  projetId={projet.id}
-                  peutModifier={peutGererDocuments}
-                  peutSupprimer={peutGererDocuments}
-                />
-              </>
-            )}
-          </PanelBody>
-        </Panel>
-      }
+      information={<ProjetInformations projet={projet} />}
+      documents={<DetailBlock titre="Documents associés">{permissions.estEtablissement ? <PageDescription>Les documents officiels sont gérés par la Présidence.</PageDescription> : <SectionDocumentsEntite projetId={projet.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} />}</DetailBlock>}
       status={
         <>
           <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />

@@ -6,6 +6,7 @@ import { FloatingLabelInput } from './FloatingLabelInput';
 
 interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label?: string;
+  libelleRemonte?: boolean;
   aide?: string;
   erreur?: string;
   requis?: boolean;

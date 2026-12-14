@@ -63,7 +63,7 @@ describe('suppression définitive depuis la liste documentaire partagée', () =>
   it.each(['projetId', 'partenariatId', 'conventionId', 'partenaireId'])('%s confirme, supprime côté serveur et retire uniquement la ligne concernée', async (cible) => {
     await afficher(cible);
     const telechargement = conteneur.querySelector('[aria-label="Télécharger export_tout.pdf"]');
-    expect(corbeille().nextElementSibling).toBe(telechargement);
+    expect(corbeille().previousElementSibling).toBe(telechargement);
     expect(corbeille().dataset.variant).toBe('dangerGhost');
     expect(corbeille().dataset.size).toBe('icon');
     expect(telechargement?.getAttribute('data-variant')).toBe('info');

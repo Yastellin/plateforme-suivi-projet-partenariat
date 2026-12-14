@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 // src/features/etablissements/pages/EtablissementsListePage.tsx
 
 import { useMemo, useState, type ReactNode } from "react";
@@ -74,11 +75,7 @@ export function EtablissementsListePage() {
     <div>
       <PageHeader
         titre="Établissements"
-        description={
-          data
-            ? `${data.meta.total} établissement${data.meta.total > 1 ? "s" : ""} enregistré${data.meta.total > 1 ? "s" : ""}`
-            : "Chargement…"
-        }
+        description={<CompteurListe donnees={data} entite="etablissement" chargement={isLoading} />}
       />
 
       <div className="mb-[22px] grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

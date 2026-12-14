@@ -1,3 +1,4 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
 // src/features/partenaires/pages/PartenairesListePage.tsx
 
 import { ActionsLigneTableau } from "@/components/shared/ActionsLigneTableau";
@@ -61,13 +62,10 @@ export function PartenairesListePage() {
 
   return (
     <div>
+      {/* UX : compteur API concis à la place du texte de périmètre ; filtres et droits inchangés. */}
       <PageHeader
         titre="Partenaires"
-        description={
-          role === "PRESIDENCE"
-            ? "Partenaires créés par la Présidence. Les données des établissements se consultent dans leurs vues dédiées."
-            : "Partenaires accessibles dans votre périmètre."
-        }
+        description={<CompteurListe donnees={data} entite="partenaire" chargement={isLoading} />}
       />
 
       <Panel>
