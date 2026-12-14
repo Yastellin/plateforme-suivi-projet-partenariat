@@ -293,9 +293,9 @@ html.uf-public {
   gap: 0.75rem;
   flex-wrap: wrap;
 }
-/* Hero et statistiques partagent exactement les mêmes bords intérieurs. */
+/* Toutes les sections du contenu partagent les mêmes bords ; footer exclu. */
 .uf-hero,
-.uf-stats {
+.vitrine main .vt-wrap {
   padding-left: 8vw;
   padding-right: 8vw;
   margin-left: 0;
@@ -1314,7 +1314,7 @@ html.uf-public {
 @media (max-width: 767px) {
   .uf-header-inner,
   .uf-hero,
-  .uf-stats {
+  .vitrine main .vt-wrap {
     padding-left: 5vw;
     padding-right: 5vw;
   }
@@ -1478,7 +1478,7 @@ html.uf-public {
     font-size: 0.82rem;
   }
   .uf-hero,
-  .uf-stats {
+  .vitrine main .vt-wrap {
     padding-left: 6vw;
     padding-right: 6vw;
   }
