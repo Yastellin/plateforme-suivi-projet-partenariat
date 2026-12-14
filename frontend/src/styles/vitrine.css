@@ -99,11 +99,6 @@ html.uf-public {
   background: var(--color-uf-page);
   border-bottom: 1px solid var(--color-uf-border);
 }
-.vt-wrap.uf-header-inner {
-  width: 100%;
-  max-width: none;
-  padding-inline: clamp(1.25rem, 2.5vw, 3rem);
-}
 .uf-header-inner {
   display: flex;
   align-items: center;
@@ -146,15 +141,26 @@ html.uf-public {
   padding: 0.5rem 0.65rem;
   border-radius: 2px;
   font-size: 0.875rem;
-  transition: background-color 0.2s;
 }
-.vt-nav > a:hover {
-  background: var(--color-uf-pale);
+.vt-nav > a:not(.vt-btn) {
+  position: relative;
 }
-.vt-nav > a[aria-current="page"] {
+.vt-nav > a:not(.vt-btn)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.65rem;
+  bottom: 0.15rem;
+  height: 2px;
   background: var(--color-uf-green);
-  color: white;
-  font-weight: 600;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.vt-nav > a:not(.vt-btn):is(:hover, :focus-visible, [aria-current="page"]) {
+  color: var(--color-uf-green);
+}
+.vt-nav > a:not(.vt-btn):is(:hover, :focus-visible, [aria-current="page"])::after {
+  transform: scaleX(1);
 }
 .vt-menu-btn,
 .vt-nav .uf-menu-contact {
@@ -213,12 +219,12 @@ html.uf-public {
   text-underline-offset: 4px;
 }
 .uf-hero {
-  margin: 1rem var(--uf-margin) 0;
+  margin: 0;
+  width: 100%;
   min-height: max(30rem, calc(100svh - 14rem));
   display: flex;
   align-items: center;
-  padding: 3rem clamp(1.25rem, 4vw, 4rem);
-  border: 1px solid var(--color-uf-border);
+  padding: 3rem var(--uf-margin);
 }
 .uf-hero {
   position: relative;
@@ -1276,7 +1282,6 @@ html.uf-public {
 @media (max-width: 767px) {
   .uf-hero {
     min-height: 30rem;
-    margin: 0.5rem 0.5rem 0;
   }
   .uf-hero p {
     font-size: 1.125rem;
@@ -1328,6 +1333,9 @@ html.uf-public {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .vt-nav > a:not(.vt-btn)::after {
+    transition: none;
+  }
   html.uf-public [data-slot="dialog-overlay"] {
     animation: none;
     transition: none;
