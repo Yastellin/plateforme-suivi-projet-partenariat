@@ -19,7 +19,8 @@ export function AccueilPage() {
   const cooperations = usePublicPartenariatsPublies();
   const data = query.data;
   const [photoChargee, setPhotoChargee] = useState(false);
-  const photo = import.meta.env.VITE_UF_HERO_IMAGE as string | undefined;
+  const photo =
+    import.meta.env.VITE_UF_HERO_IMAGE?.trim() || "/images/connexion-fond.jpg";
   const rows = [
     [
       data?.compteurs?.nombre_etablissements,

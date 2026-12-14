@@ -38,15 +38,16 @@ partenaires, coopérations, publications et compteurs proviennent du backend.
 Les listes vides et les erreurs réseau sont traitées séparément ; aucun jeu
 fictif de remplacement n'est intégré au frontend.
 
-La bannière n'utilise aucune image externe par défaut. Après validation des
-droits par l'Université, placer sa photo dans `public/images/` et définir avant
-le build :
+La bannière utilise temporairement la photo locale `public/images/connexion-fond.jpg`.
+Pour la remplacer, placer la nouvelle photo validée dans `public/images/` et
+définir avant le build :
 
 ```env
 VITE_UF_HERO_IMAGE=/images/photo-universite-validee.jpg
 ```
 
-Sans cette variable, ou si le fichier est inaccessible, le fond reste neutre.
+Sans cette variable, la photo temporaire est utilisée. Si le fichier est inaccessible,
+le fond reste neutre.
 Les couvertures et galeries des fiches proviennent des publications autorisées.
 Les tokens `uf-*` sont déclarés dans le `@theme static` de `globals.css`, et les
 règles de mise en page sont isolées dans `vitrine.css` et le layout public.
