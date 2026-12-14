@@ -1,3 +1,7 @@
+/* Prévention limitée à la vitrine : le back-office conserve son comportement. */
+html.uf-public body {
+  overflow-x: hidden;
+}
 html.uf-public {
   font-size: 90%;
   color-scheme: light;
@@ -22,8 +26,14 @@ html.uf-public {
   flex: 1;
   min-width: 0;
 }
+.vitrine,
 .vitrine *,
-.uf-contact-panel * {
+.vitrine *::before,
+.vitrine *::after,
+.uf-contact-panel,
+.uf-contact-panel *,
+.uf-contact-panel *::before,
+.uf-contact-panel *::after {
   box-sizing: border-box;
 }
 .vitrine :is(h1, h2, h3, h4),
@@ -35,7 +45,8 @@ html.uf-public {
   color: inherit;
 }
 .vitrine h1 {
-  font-size: clamp(2.25rem, 4vw, 3.75rem);
+  font-size: clamp(2rem, 4vw, 3.75rem);
+  overflow-wrap: anywhere;
 }
 .vitrine h2 {
   font-size: clamp(1.4rem, 2.4vw, 2.25rem);
@@ -99,7 +110,10 @@ html.uf-public {
   background: var(--color-uf-page);
   border-bottom: 1px solid var(--color-uf-border);
 }
+/* Desktop ≥ 1024 px : en-tête large, espacements latéraux symétriques. */
 .uf-header-inner {
+  padding-left: 3vw;
+  padding-right: 3vw;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -131,14 +145,15 @@ html.uf-public {
 }
 .vt-nav {
   display: flex;
-  gap: 0.15rem;
+  gap: 1.2rem;
+  min-width: 0;
   margin-inline: auto;
 }
 .vt-nav > a {
   display: block;
   white-space: nowrap;
   text-decoration: none;
-  padding: 0.5rem 0.65rem;
+  padding: 0.5rem 0.2rem;
   border-radius: 2px;
   font-size: 0.875rem;
 }
@@ -148,7 +163,7 @@ html.uf-public {
 .vt-nav > a:not(.vt-btn)::after {
   content: "";
   position: absolute;
-  inset-inline: 0.65rem;
+  inset-inline: 0.2rem;
   bottom: 0.15rem;
   height: 2px;
   background: var(--color-uf-green);
@@ -159,7 +174,8 @@ html.uf-public {
 .vt-nav > a:not(.vt-btn):is(:hover, :focus-visible, [aria-current="page"]) {
   color: var(--color-uf-green);
 }
-.vt-nav > a:not(.vt-btn):is(:hover, :focus-visible, [aria-current="page"])::after {
+.vt-nav
+  > a:not(.vt-btn):is(:hover, :focus-visible, [aria-current="page"])::after {
   transform: scaleX(1);
 }
 .vt-menu-btn,
@@ -224,7 +240,8 @@ html.uf-public {
   min-height: max(30rem, calc(100svh - 14rem));
   display: flex;
   align-items: center;
-  padding: 3rem var(--uf-margin);
+  padding-top: 3rem;
+  padding-bottom: 3rem;
 }
 .uf-hero {
   position: relative;
@@ -249,6 +266,7 @@ html.uf-public {
   background: linear-gradient(90deg, #0d1520d9, #0d152055);
 }
 .uf-hero > div {
+  min-width: 0;
   position: relative;
   z-index: 2;
   max-width: 58rem;
@@ -275,8 +293,20 @@ html.uf-public {
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+/* Hero et statistiques partagent exactement les mêmes bords intérieurs. */
+.uf-hero,
+.uf-stats {
+  padding-left: 8vw;
+  padding-right: 8vw;
+  margin-left: 0;
+  margin-right: 0;
+}
 .uf-stats {
   padding-top: 2rem;
+}
+.uf-stats dl > div > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .uf-stats dl {
   border-top: 1px solid var(--color-uf-text);
@@ -1239,6 +1269,7 @@ html.uf-public {
     grid-template-columns: 5fr 2fr 3fr 2fr;
   }
 }
+/* Tablette et mobile : navigation burger, action accessible dans le menu. */
 @media (max-width: 1023px) {
   .uf-header-inner {
     flex-wrap: wrap;
@@ -1279,23 +1310,60 @@ html.uf-public {
     margin-top: 0.5rem;
   }
 }
+/* Mobile < 768 px : bords à 5vw, actions empilées et statistiques repliables. */
 @media (max-width: 767px) {
+  .uf-header-inner,
+  .uf-hero,
+  .uf-stats {
+    padding-left: 5vw;
+    padding-right: 5vw;
+  }
+  .vt-brandmark > span {
+    text-align: center;
+  }
+  .vt-nav[data-open="true"] {
+    align-items: center;
+  }
+  .vt-nav > a {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+  .vt-nav .uf-menu-contact {
+    max-width: 100%;
+  }
   .uf-hero {
     min-height: 30rem;
+  }
+  .uf-hero .uf-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  .uf-hero .uf-actions > * {
+    width: 100%;
+    min-width: 0;
   }
   .uf-hero p {
     font-size: 1.125rem;
   }
   .uf-stats dl > div {
-    grid-template-columns: 3.5rem 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem 1rem;
   }
+  .uf-stats dt {
+    order: 1;
+    flex: 1 1 50%;
+  }
   .uf-stats dd:not(.uf-stat-detail) {
-    grid-row: 1 / span 2;
+    order: 0;
+    flex: 0 1 auto;
+    min-width: 3.5rem;
     font-size: 2.25rem;
   }
   .uf-stats .uf-stat-detail {
-    grid-column: 2;
+    order: 2;
+    flex: 1 1 100%;
   }
   .uf-section-heading {
     align-items: start;
@@ -1381,27 +1449,38 @@ html.uf-public {
   gap: 1.5rem;
   margin-top: 2rem;
 }
+/* Desktop compact : deuxième rangée pour garder le gap sans compression. */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .uf-header-inner {
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.75rem;
   }
-  .vt-brand-name {
-    font-size: 0.9rem;
+  .uf-header-inner .vt-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 0;
   }
-  .vt-brand-sub {
-    font-size: 0.75rem;
+}
+/* Tablette 768–1023 px : bords 2vw / 6vw et liens plus compacts. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .uf-header-inner {
+    padding-left: 2vw;
+    padding-right: 2vw;
   }
-  .vt-fanion-logo {
-    width: 30px;
-    height: 38px;
+  .vt-nav {
+    gap: 0.9rem;
   }
   .vt-nav > a {
-    font-size: 0.8rem;
-    padding: 0.45rem 0.4rem;
+    font-size: 0.82rem;
   }
-  .uf-header-contact .vt-btn {
-    font-size: 0.8rem;
-    padding: 0.6rem 0.7rem;
+  .uf-hero,
+  .uf-stats {
+    padding-left: 6vw;
+    padding-right: 6vw;
   }
 }
 @media (max-width: 767px) {
