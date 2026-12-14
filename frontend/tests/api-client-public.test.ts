@@ -1,0 +1,10 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+const mocks = vi.hoisted(() => ({ request: undefined as any, response: undefined as any, failure: undefined as any, refresh: vi.fn(), create: vi.fn() }));
+vi.mock('axios', () => ({ default: { create: () => ({ interceptors: { request: { use: (fn: unknown) => { mocks.request = fn; } }, response: { use: (success: unknown, failure: unknown) => { mocks.response = success; mocks.failure = failure; } } } }) } }));
+vi.mock('@/lib/token-storage', () => ({ tokenStorage: { getRefreshToken: mocks.refresh, clearRefreshToken: vi.fn() } }));
+import { definirAccessToken } from '@/lib/api-client';
+beforeEach(() => { definirAccessToken('token-interne'); mocks.refresh.mockClear(); });
+it('ne transmet pas le jeton interne aux requêtes publiques', () => { const config = mocks.request({ url: '/public/projets', headers: {} }); expect(config.headers.Authorization).toBeUndefined(); });
+it('conserve le jeton sur les requêtes authentifiées existantes', () => { const config = mocks.request({ url: '/projets', headers: {} }); expect(config.headers.Authorization).toBe('Bearer token-interne'); });
+it('ne rafraîchit pas une session à la suite d’un 401 de l’API publique', async () => { await expect(mocks.failure({ response: { status: 401, data: { message: 'Unauthorized' } }, config: { url: '/public/projets' } })).rejects.toMatchObject({ status: 401 }); expect(mocks.refresh).not.toHaveBeenCalled(); });
+it('préserve le statut HTTP utile à la traduction des erreurs du contact', async () => { await expect(mocks.failure({ response: { status: 429, data: { message: 'Too many requests' } }, config: { url: '/public/contact' } })).rejects.toMatchObject({ status: 429 }); });

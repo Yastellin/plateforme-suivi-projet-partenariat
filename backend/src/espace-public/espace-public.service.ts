@@ -4,12 +4,10 @@ import { FindOptionsWhere, ILike, In, IsNull, Not, Repository } from 'typeorm';
 import { Etablissement } from '../etablissements/entities/etablissement.entity';
 import { Partenaire } from '../partenaires/entities/partenaire.entity';
 import { Projet } from '../projets/entities/projet.entity';
-import { Convention } from '../conventions/entities/convention.entity';
 import { Publication } from '../publications/enitities/publication.entity';
 import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { Configuration } from '../configuration/entities/configuration.entity';
 import { StatutProjet } from '../common/enums/statut-projet.enum';
-import { StatutConvention } from '../common/enums/statut-convention.enum';
 import { StatutPartenaire } from '../common/enums/statut-partenaire.enum';
 import { StatutPartenariat } from '../common/enums/statut-partenariat.enum';
 import { StatutPublication } from '../common/enums/statut-publication.enum';
@@ -58,7 +56,11 @@ const PUBLICATION_VISIBLE: FindOptionsWhere<Publication> = {
   statut: StatutPublication.PUBLIEE,
   // Publier le contenu éditorial ne doit jamais contourner la validation du
   // projet lui-même par la Présidence.
-  projet: { archive: false, publie_le: Not(IsNull()) },
+  projet: {
+    archive: false,
+    publie_le: Not(IsNull()),
+    statut: In(STATUTS_PROJET_VISIBLES),
+  },
 };
 
 const PROJET_VISIBLE: FindOptionsWhere<Projet> = {
@@ -77,8 +79,6 @@ export class EspacePublicService {
     @InjectRepository(Projet) private projetRepo: Repository<Projet>,
     @InjectRepository(Partenariat)
     private partenariatRepo: Repository<Partenariat>,
-    @InjectRepository(Convention)
-    private conventionRepo: Repository<Convention>,
     @InjectRepository(Publication)
     private publicationRepo: Repository<Publication>,
     @InjectRepository(Configuration)
@@ -100,7 +100,6 @@ export class EspacePublicService {
       partenaires,
       nombre_projets_actifs,
       nombre_publications,
-      nombre_conventions_actives,
       publications,
       projets,
       partenaires_a_la_une,
@@ -118,12 +117,6 @@ export class EspacePublicService {
         },
       }),
       this.publicationRepo.count({ where: PUBLICATION_VISIBLE }),
-      this.conventionRepo.count({
-        where: {
-          archive: false,
-          statut: In([StatutConvention.SIGNEE, StatutConvention.ACTIVE]),
-        },
-      }),
       this.publicationRepo.find({
         where: PUBLICATION_VISIBLE,
         relations: { photos: true, projet: { etablissement: true } },
@@ -152,7 +145,6 @@ export class EspacePublicService {
       ).size,
       nombre_projets_actifs,
       nombre_publications,
-      nombre_conventions_actives,
     };
 
     return {
@@ -173,9 +165,13 @@ export class EspacePublicService {
   ): Promise<PageServeurPublique<PublicationPubliqueDto>> {
     const { page, limit } = this.pagination(query);
     const recherche = query.recherche?.trim();
+    const base = {
+      ...PUBLICATION_VISIBLE,
+      ...(query.projet_id ? { projet_id: query.projet_id } : {}),
+    };
     const where: FindOptionsWhere<Publication>[] = recherche
-      ? [{ ...PUBLICATION_VISIBLE, titre: ILike(`%${recherche}%`) }]
-      : [PUBLICATION_VISIBLE];
+      ? [{ ...base, titre: ILike(`%${recherche}%`) }]
+      : [base];
 
     const [publications, total] = await this.publicationRepo.findAndCount({
       where,
@@ -241,10 +237,7 @@ export class EspacePublicService {
   /** Projets soumis et publiés par la Présidence (drapeau publie_le). */
   async listerProjetsPublies(): Promise<ProjetPublicDto[]> {
     const projets = await this.projetRepo.find({
-      where: {
-        archive: false,
-        publie_le: Not(IsNull()),
-      },
+      where: PROJET_VISIBLE,
       relations: this.relationsProjet(),
       order: { publie_le: 'DESC' },
     });
@@ -328,8 +321,6 @@ export class EspacePublicService {
       intitule: partenariat.intitule,
       objet: partenariat.objet,
       domaine: partenariat.domaine,
-      date_debut: partenariat.date_debut,
-      date_fin: partenariat.date_fin,
       etablissements: (partenariat.etablissements ?? []).map((lien) => ({
         id: lien.etablissement.id,
         nom: lien.etablissement.nom,
@@ -422,9 +413,8 @@ export class EspacePublicService {
       type: projet.type,
       domaine: projet.domaine,
       statut: projet.statut,
-      date_debut: projet.date_debut,
-      date_fin_prevue: projet.date_fin_prevue,
       description: publication?.description_publique ?? null,
+      image_couverture_url: publication?.image_couverture_url ?? null,
       publication_id: publication?.id ?? null,
       etablissement: projet.etablissement
         ? {

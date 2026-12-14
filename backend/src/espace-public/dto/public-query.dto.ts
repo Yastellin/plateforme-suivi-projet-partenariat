@@ -30,6 +30,11 @@ export class PublicPartenaireQueryDto extends PaginationQueryDto {
 
 // Liste publique des publications (publiées par la Présidence uniquement).
 export class PublicPublicationQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Filtre par projet public' })
+  @IsOptional()
+  @IsUUID()
+  projet_id?: string;
+
   @ApiPropertyOptional({ description: 'Recherche sur le titre' })
   @IsOptional()
   @IsString()

@@ -37,14 +37,11 @@ export class ProjetPublicDto {
   @ApiProperty()
   statut: string;
 
-  @ApiProperty()
-  date_debut: Date;
-
-  @ApiProperty()
-  date_fin_prevue: Date;
-
   @ApiPropertyOptional({ nullable: true })
   description: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  image_couverture_url: string | null;
 
   @ApiPropertyOptional({ nullable: true })
   publication_id: string | null;

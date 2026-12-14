@@ -81,7 +81,6 @@ export interface CompteursAccueilPublic {
   nombre_pays_partenaires: number;
   nombre_projets_actifs: number;
   nombre_publications: number;
-  nombre_conventions_actives?: number;
 }
 
 export interface AccueilPublic {
@@ -372,6 +371,7 @@ export interface PartenairePublic {
 
 /** Projet exposé publiquement (espace public). */
 export interface EtablissementPublicRef {
+  description?: string | null;
   id: string;
   nom: string;
   sigle: string | null;
@@ -393,9 +393,10 @@ export interface ProjetPublic {
   type: string;
   domaine: string | null;
   statut: StatutProjet;
-  date_debut: string;
-  date_fin_prevue: string;
   description: string | null;
+  image_couverture_url?: string | null;
+  etablissement_nom?: string | null;
+  etablissement_sigle?: string | null;
   publication_id: string | null;
   etablissement: EtablissementPublicRef | null;
   partenaires: PartenairePublicRef[];

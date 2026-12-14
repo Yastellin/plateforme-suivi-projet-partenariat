@@ -271,6 +271,7 @@ describe('Espace public (e2e)', () => {
     expect(accueil.compteurs.nombre_publications).toBe(publications);
     expect(accueil.compteurs.nombre_projets_actifs).toBe(projetsEnCours);
     expect(accueil.compteurs.nombre_publications).toBe(2);
+    expect(accueil.compteurs).not.toHaveProperty('nombre_conventions_actives');
 
     expect(accueil.dernieres_publications.map((p: any) => p.id)).toContain(
       publicationId,
@@ -436,6 +437,8 @@ describe('Espace public (e2e)', () => {
     // Donnees sensibles jamais exposees
     expect(projet).not.toHaveProperty('budget');
     expect(projet).not.toHaveProperty('contacts');
+    expect(projet).not.toHaveProperty('date_fin_prevue');
+    expect(projet).not.toHaveProperty('date_debut');
   });
 
   it('projets : recherche par nom', async () => {

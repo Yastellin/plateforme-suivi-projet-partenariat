@@ -1,81 +1,103 @@
-// Navigation de la vitrine publique (accessible sans authentification).
-import { useEffect, useState } from "react"
-import { Link, useLocation } from "react-router-dom"
-import { Menu, X } from "lucide-react"
-
-interface LienNav {
-  label: string
-  href: string
-}
-
-const LIENS_NAV: LienNav[] = [
-  { label: "Accueil", href: "/" },
-  { label: "Actualités", href: "/actualites" },
-  { label: "Projets", href: "/projets" },
-  { label: "Partenariats", href: "/partenariats" },
-  { label: "Partenaires", href: "/partenaires" },
-  { label: "Établissements", href: "/etablissements" },
-  { label: "Contact", href: "/contact" },
-]
-
-function estActif(lien: LienNav, chemin: string): boolean {
-  if (lien.href === "/") return chemin === "/"
-  return chemin === lien.href || chemin.startsWith(`${lien.href}/`)
-}
-
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { ContactPublicButton } from "@/features/espace-public/components/ContactPublic";
+const liens = [
+  ["Accueil", "/"],
+  ["Projets", "/projets"],
+  ["Partenariats", "/partenariats"],
+  ["Partenaires", "/partenaires"],
+  ["Établissements", "/etablissements"],
+  ["Actualités", "/actualites"],
+];
 export function TopbarPublique() {
-  const location = useLocation()
-  const cleRoute = `${location.pathname}${location.search}`
-  const surAccueil = location.pathname === "/"
-  const [menuPour, setMenuPour] = useState<string | null>(null)
-  const menuOuvert = menuPour === cleRoute
-  const [defile, setDefile] = useState(false)
-
+  const location = useLocation();
+  const [ouvert, setOuvert] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const burger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const surDefilement = () => setDefile(window.scrollY > 8)
-    surDefilement()
-    window.addEventListener("scroll", surDefilement, { passive: true })
-    return () => window.removeEventListener("scroll", surDefilement)
-  }, [])
-
+    if (!ouvert) return;
+    const pointer = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) setOuvert(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOuvert(false);
+        burger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", pointer);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", pointer);
+      document.removeEventListener("keydown", key);
+    };
+  }, [ouvert]);
   return (
-    <header className="vt-top" data-defile={defile} data-transparent={surAccueil && !defile}>
-      <div className="vt-wrap">
-        <Link to="/" className="vt-brandmark" aria-label="Université de Fianarantsoa, accueil">
+    <header className="vt-top" ref={header}>
+      <div className="vt-wrap uf-header-inner">
+        <Link
+          to="/"
+          className="vt-brandmark"
+          onClick={() => setOuvert(false)}
+          aria-label="Université de Fianarantsoa, accueil"
+        >
           <img
             className="vt-fanion-logo"
             src="/images/universit_de_fianarantsoa_logo.jpg"
-            alt="Logo de l'Université de Fianarantsoa"
+            alt=""
           />
           <span>
-            <span className="vt-brand-name">Projets & Partenariats UF</span>
-            <span className="vt-brand-sub">Université de Fianarantsoa</span>
+            <strong className="vt-brand-name">
+              Université de Fianarantsoa
+            </strong>
+            <span className="vt-brand-sub">Coopérations et projets</span>
           </span>
         </Link>
-
         <button
+          ref={burger}
           type="button"
           className="vt-menu-btn"
-          aria-expanded={menuOuvert}
+          aria-expanded={ouvert}
           aria-controls="vt-nav"
-          aria-label={menuOuvert ? "Fermer le menu" : "Ouvrir le menu"}
-          onClick={() => setMenuPour(menuOuvert ? null : cleRoute)}
+          aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
+          onClick={() => {
+            setOuvert(!ouvert);
+            console.log("[navigation] menu", !ouvert ? "ouvert" : "fermé");
+          }}
         >
-          {menuOuvert ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          {ouvert ? <X /> : <Menu />}
         </button>
-
-        <nav id="vt-nav" className="vt-nav" aria-label="Navigation principale" data-open={menuOuvert}>
-          {LIENS_NAV.map((lien) => (
+        <nav
+          id="vt-nav"
+          className="vt-nav"
+          data-open={ouvert}
+          aria-label="Navigation principale"
+          onClick={() => setOuvert(false)}
+        >
+          {liens.map(([label, href]) => (
             <Link
-              key={lien.href}
-              to={lien.href}
-              aria-current={estActif(lien, location.pathname) ? "page" : undefined}
+              key={href}
+              to={href}
+              aria-current={
+                (
+                  href === "/"
+                    ? location.pathname === "/"
+                    : location.pathname.startsWith(href)
+                )
+                  ? "page"
+                  : undefined
+              }
             >
-              {lien.label}
+              {label}
             </Link>
           ))}
+          <ContactPublicButton className="vt-btn vt-btn-primary uf-menu-contact" />
         </nav>
+        <div className="uf-header-contact">
+          <ContactPublicButton />
+        </div>
       </div>
     </header>
-  )
+  );
 }

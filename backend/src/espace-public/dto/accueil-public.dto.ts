@@ -20,9 +20,6 @@ export class CompteursPublicsDto {
 
   @ApiProperty({ description: 'Publications publiées par la Présidence' })
   nombre_publications: number;
-
-  @ApiProperty({ description: 'Conventions signées ou actives' })
-  nombre_conventions_actives: number;
 }
 
 export class AccueilPublicDto {

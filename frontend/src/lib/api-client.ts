@@ -28,7 +28,7 @@ interface RafraichissementReponse {
 const apiClient = axios.create({ baseURL: API_BASE_URL })
 
 apiClient.interceptors.request.use((config) => {
-  if (accessToken) {
+  if (accessToken && !config.url?.startsWith("/public/")) {
     config.headers.Authorization = `Bearer ${accessToken}`
   }
 
@@ -78,6 +78,7 @@ apiClient.interceptors.response.use(
 
     if (
       erreur.response?.status === 401 &&
+      !requeteOriginale?.url?.startsWith("/public/") &&
       requeteOriginale &&
       !requeteOriginale._retry
     ) {
@@ -153,7 +154,7 @@ apiClient.interceptors.response.use(
       }
     }
 
-    return Promise.reject(new Error(message))
+    return Promise.reject(Object.assign(new Error(message), { status: erreur.response?.status }))
   },
 )
 

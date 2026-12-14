@@ -30,3 +30,28 @@ Les tests unitaires couvrent la logique pure : normalisation des payloads
 
 Les scénarios de bout en bout (contrat HTTP, permissions) sont couverts côté
 API par `npm run test:e2e` dans `../backend`.
+
+## Vitrine publique UF
+
+La vitrine utilise exclusivement les endpoints `/api/public/*`. Les projets,
+partenaires, coopérations, publications et compteurs proviennent du backend.
+Les listes vides et les erreurs réseau sont traitées séparément ; aucun jeu
+fictif de remplacement n'est intégré au frontend.
+
+La bannière n'utilise aucune image externe par défaut. Après validation des
+droits par l'Université, placer sa photo dans `public/images/` et définir avant
+le build :
+
+```env
+VITE_UF_HERO_IMAGE=/images/photo-universite-validee.jpg
+```
+
+Sans cette variable, ou si le fichier est inaccessible, le fond reste neutre.
+Les couvertures et galeries des fiches proviennent des publications autorisées.
+Les tokens `uf-*` sont déclarés dans le `@theme static` de `globals.css`, et les
+règles de mise en page sont isolées dans `vitrine.css` et le layout public.
+La taille racine de 90 % est activée uniquement pendant la visite de la vitrine.
+
+Le panneau de contact envoie les informations au backend ; la référence affichée
+et copiée est celle de sa réponse, jamais une valeur créée dans le navigateur.
+Les journaux d'action du frontend ne contiennent ni coordonnées ni corps de message.

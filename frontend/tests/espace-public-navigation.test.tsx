@@ -3,8 +3,6 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { BarreInfoPublique } from "@/components/layout/BarreInfoPublique";
-import { BoutonContactFlottant } from "@/components/layout/BoutonContactFlottant";
 import { FooterPublique } from "@/components/layout/FooterPublique";
 import { TopbarPublique } from "@/components/layout/TopbarPublique";
 import { COORDONNEES_PUBLIQUES } from "@/features/espace-public/lib/coordonneesPubliques";
@@ -15,11 +13,9 @@ function Harness() {
   const location = useLocation();
   return (
     <>
-      <BarreInfoPublique />
       <TopbarPublique />
       <output data-testid="chemin">{location.pathname}</output>
       <FooterPublique />
-      <BoutonContactFlottant />
     </>
   );
 }
@@ -82,32 +78,49 @@ describe("navigation publique partenaires et partenariats", () => {
     expect(page.querySelector('footer a[href="/connexion"]')).toBeNull();
   });
 
-  it("affiche les coordonnées dans la barre supérieure et le CTA flottant", async () => {
-    const page = await monter("/")
+  it("affiche les coordonnées institutionnelles dans le footer et un appel à collaborer", async () => {
+    const page = await monter("/");
+    expect(
+      page.querySelector(
+        `footer a[href="mailto:${COORDONNEES_PUBLIQUES.courriel}"]`,
+      ),
+    ).not.toBeNull();
+    expect(
+      page.querySelector(
+        `footer a[href="tel:${COORDONNEES_PUBLIQUES.telephoneLien}"]`,
+      ),
+    ).not.toBeNull();
+    expect(page.querySelector(".uf-header-contact")?.textContent).toContain(
+      "Proposer une collaboration",
+    );
+  });
 
-    expect(page.querySelector(".vt-info-top-nom")?.textContent).toBe("Université de Fianarantsoa")
-    expect(page.querySelector(`.vt-info-top a[href="mailto:${COORDONNEES_PUBLIQUES.courriel}"]`)).not.toBeNull()
-    expect(page.querySelector(`.vt-info-top a[href="tel:${COORDONNEES_PUBLIQUES.telephoneLien}"]`)).not.toBeNull()
-    expect(COORDONNEES_PUBLIQUES.courriel).toBe("contact@uf.mg")
-    expect(COORDONNEES_PUBLIQUES.telephone).toBe("+261 34 00 00 00")
-    expect(page.querySelector(".vt-info-facebook")?.textContent).toBe("Facebook")
-    expect(page.querySelector('.vt-contact-flottant[href="/contact"]')?.textContent).toContain("Nous contacter")
-  })
+  it("reprend la navigation publique et le pied de page en trois colonnes", async () => {
+    const page = await monter("/");
+    const nav = page.querySelector(".vt-nav")!;
+    const liens = [...nav.querySelectorAll("a")].map((lien) =>
+      lien.textContent?.trim(),
+    );
 
-  it("reprend la navigation publique et le pied de page en quatre colonnes", async () => {
-    const page = await monter("/")
-    const nav = page.querySelector(".vt-nav")!
-    const liens = [...nav.querySelectorAll("a")].map((lien) => lien.textContent?.trim())
-
-    expect(liens).toEqual(["Accueil", "Actualités", "Projets", "Partenariats", "Partenaires", "Établissements", "Contact"])
-    expect(nav.querySelectorAll(".vt-nav-chevron")).toHaveLength(0)
-    expect(nav.querySelector('a[href="/projets"]')?.textContent).toBe("Projets")
-    expect(nav.querySelector('a[href="/partenariats"]')?.textContent).toBe("Partenariats")
-    expect(page.querySelectorAll(".vt-footer-cols > div")).toHaveLength(4)
-    expect(page.querySelector("footer")?.textContent).toContain("BP 1264")
-    expect(page.querySelector("footer")?.textContent).toContain("LinkedIn")
-    expect(page.querySelector("footer")?.textContent).toContain("YouTube")
-  })
+    expect(liens).toEqual([
+      "Accueil",
+      "Projets",
+      "Partenariats",
+      "Partenaires",
+      "Établissements",
+      "Actualités",
+      "Proposer une collaboration",
+    ]);
+    expect(nav.querySelectorAll(".vt-nav-chevron")).toHaveLength(0);
+    expect(nav.querySelector('a[href="/projets"]')?.textContent).toBe(
+      "Projets",
+    );
+    expect(nav.querySelector('a[href="/partenariats"]')?.textContent).toBe(
+      "Partenariats",
+    );
+    expect(page.querySelectorAll(".vt-footer-cols > div")).toHaveLength(3);
+    expect(page.querySelector("footer")?.textContent).toContain("BP 1264");
+  });
 
   it("met à jour la page active et ferme le menu mobile après navigation", async () => {
     const page = await monter("/partenaires");
@@ -157,4 +170,26 @@ describe("navigation publique partenaires et partenariats", () => {
       expect(document.activeElement).toBe(lien);
     }
   });
+});
+
+it("ferme le menu avec Échap et replace le focus sur le burger", async () => {
+  const page = await monter("/");
+  const burger = page.querySelector<HTMLButtonElement>(".vt-menu-btn")!;
+  await act(async () => burger.click());
+  await act(async () =>
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    ),
+  );
+  expect(burger.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(burger);
+});
+it("ferme le menu au clic à l’extérieur", async () => {
+  const page = await monter("/");
+  const burger = page.querySelector<HTMLButtonElement>(".vt-menu-btn")!;
+  await act(async () => burger.click());
+  await act(async () =>
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })),
+  );
+  expect(burger.getAttribute("aria-expanded")).toBe("false");
 });

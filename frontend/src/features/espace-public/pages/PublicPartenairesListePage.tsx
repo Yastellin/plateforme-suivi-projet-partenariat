@@ -1,166 +1,144 @@
-// Liste complète des partenaires publiquement visibles.
-import { useState } from "react"
-import { Link } from "react-router-dom"
-import { Building2, ChevronLeft, ChevronRight, Handshake, Search } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { EmptyState } from "@/components/shared/EmptyState"
-import { useDebounce } from "@/hooks/useDebounce"
-import { usePublicPartenaires } from "@/features/espace-public/api/usePublicPartenaires"
-import { usePublicTousPartenaires } from "@/features/espace-public/api/usePublicDonneesDetail"
-import { PageListePublique } from "@/features/espace-public/components/PageListePublique"
-import { RevealGroup, RevealItem } from "@/features/espace-public/components/Reveal"
-import { EmptyStateSection } from "@/features/espace-public/components/EmptyStateSection"
-import type { PartenairePublic } from "@/types/api"
-
-const TAILLE_PAGE = 12
-const TOUS = "tous"
-
-function uniques(valeurs: string[]): string[] {
-  return [...new Set(valeurs.filter(Boolean))].sort((premier, second) => premier.localeCompare(second, "fr"))
-}
-
-function libellerType(type: string): string {
-  const libelle = type.replaceAll("_", " ").toLocaleLowerCase("fr")
-  return libelle.charAt(0).toLocaleUpperCase("fr") + libelle.slice(1)
-}
-
-function TuileLogoPartenaire({ partenaire }: { partenaire: PartenairePublic }) {
-  return (
-    <Link
-      to={`/partenaires/${partenaire.id}`}
-      className="vt-logo-tile vt-partenaire-logo"
-      aria-label={`Voir le partenaire ${partenaire.nom}, ${partenaire.pays}`}
-    >
-      {partenaire.logo_url ? (
-        <span className="vt-partenaire-logo-image">
-          <img src={partenaire.logo_url} alt="" loading="lazy" decoding="async" />
-        </span>
-      ) : null}
-      <strong>{partenaire.nom}</strong>
-      <span className="vt-partenaire-pays">{partenaire.pays}</span>
-    </Link>
-  )
-}
-
+import { useState } from "react";
+import { usePublicTousPartenaires } from "../api/usePublicDonneesDetail";
+import {
+  PublicTitle,
+  PublicState,
+  ViewSwitch,
+  PublicPagination,
+  PartnerCard,
+  CollaborationInvite,
+} from "../components/PublicUI";
+import { libeller, normaliser } from "../lib/presentation";
 export function PublicPartenairesListePage() {
-  const [recherche, setRecherche] = useState("")
-  const [pays, setPays] = useState(TOUS)
-  const [type, setType] = useState(TOUS)
-  const [page, setPage] = useState(1)
-  const rechercheDifferee = useDebounce(recherche, 250)
-  const optionsRequete = usePublicTousPartenaires()
-  const requete = usePublicPartenaires({
-    recherche: rechercheDifferee || undefined,
-    pays: pays === TOUS ? undefined : pays,
-    type: type === TOUS ? undefined : type,
-    page,
-    limit: TAILLE_PAGE,
-  })
-  const partenaires = requete.data?.data ?? []
-  const tousLesPartenaires = optionsRequete.data ?? []
-  const paysDisponibles = uniques(tousLesPartenaires.map((partenaire) => partenaire.pays))
-  const typesDisponibles = uniques(tousLesPartenaires.map((partenaire) => partenaire.type))
-
-  function changerRecherche(valeur: string) {
-    setRecherche(valeur)
-    setPage(1)
-  }
-
-  function changerPays(valeur: string) {
-    setPays(valeur)
-    setPage(1)
-  }
-
-  function changerType(valeur: string) {
-    setType(valeur)
-    setPage(1)
-  }
-
+  const query = usePublicTousPartenaires();
+  const [type, setType] = useState("");
+  const [recherche, setRecherche] = useState("");
+  const [pays, setPays] = useState("");
+  const [mode, setMode] = useState<"cartes" | "annuaire">("cartes");
+  const [page, setPage] = useState(1);
+  const partenaires = query.data ?? [];
+  const countries = Object.entries(
+    partenaires.reduce<Record<string, number>>((acc, p) => {
+      acc[p.pays || "Non précisé"] = (acc[p.pays || "Non précisé"] ?? 0) + 1;
+      return acc;
+    }, {}),
+  ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
+  const max = Math.max(1, ...countries.map((c) => c[1]));
+  const types = [...new Set(partenaires.map((p) => p.type))].sort();
+  const visibles = partenaires.filter(
+    (p) =>
+      (!type || p.type === type) &&
+      (!pays || p.pays === pays) &&
+      normaliser(`${p.nom} ${p.pays} ${p.type}`).includes(
+        normaliser(recherche.trim()),
+      ),
+  );
+  const pages = Math.ceil(visibles.length / 12),
+    current = Math.min(page, pages || 1);
   return (
-    <PageListePublique
-      filAriane={[{ label: "Accueil", href: "/" }, { label: "Partenaires" }]}
-      surTitre="Réseau d'excellence"
-      titre={<>Tous nos <span>Partenaires</span></>}
-      description="Les entreprises, institutions et universités qui collaborent avec l'Université de Fianarantsoa."
-      filtres={(
-        <div className="vt-partner-list-filters">
-          <label className="vt-list-select-field">
-            <span>Pays</span>
-            <select className="vt-list-select" value={pays} onChange={(event) => changerPays(event.target.value)}>
-              <option value={TOUS}>Tous les pays</option>
-              {paysDisponibles.map((valeur) => <option key={valeur} value={valeur}>{valeur}</option>)}
-            </select>
-          </label>
-          <label className="vt-list-select-field">
-            <span>Type</span>
-            <select className="vt-list-select" value={type} onChange={(event) => changerType(event.target.value)}>
-              <option value={TOUS}>Tous les types</option>
-              {typesDisponibles.map((valeur) => <option key={valeur} value={valeur}>{libellerType(valeur)}</option>)}
-            </select>
-          </label>
-        </div>
-      )}
-      recherche={(
-        <>
-          <Search size={17} aria-hidden="true" />
-          <label htmlFor="recherche-partenaires" className="sr-only">Rechercher un partenaire</label>
-          <Input
-            id="recherche-partenaires"
-            type="search"
-            placeholder="Rechercher un partenaire..."
-            value={recherche}
-            onChange={(event) => changerRecherche(event.target.value)}
-          />
-        </>
-      )}
-      compteurResultats={!requete.isLoading && !requete.isError && requete.data ? `${requete.data.meta.total} résultats trouvés` : undefined}
-    >
-      {requete.isLoading && (
-        <div className="vt-logo-grid vt-partner-list-grid" aria-busy="true" aria-label="Chargement des partenaires">
-          {[...Array(8)].map((_, index) => <Skeleton key={index} className="aspect-square w-full" />)}
-        </div>
-      )}
-      {requete.isError && (
-        <EmptyState
-          icone={Handshake}
-          titre="Les partenaires n'ont pas pu être chargés"
-          description="Vérifiez votre connexion puis réessayez."
-          action={<Button variant="outline" onClick={() => requete.refetch()}>Réessayer</Button>}
-        />
-      )}
-      {!requete.isLoading && !requete.isError && partenaires.length === 0 && (
-        <EmptyStateSection
-          icone={<Building2 aria-hidden="true" />}
-          titre="La liste des partenaires arrive bientôt"
-          description={recherche.trim() || pays !== TOUS || type !== TOUS
-            ? "Aucun résultat ne correspond à votre recherche ou aux filtres sélectionnés. Essayez d'autres critères."
-            : "Découvrez les organisations et institutions qui collaborent avec l'Université de Fianarantsoa."}
-        />
-      )}
-      {!requete.isLoading && !requete.isError && partenaires.length > 0 && (
-        <>
-          <RevealGroup className="vt-logo-grid vt-partner-list-grid" direction="left">
-            {partenaires.map((partenaire) => (
-              <RevealItem key={partenaire.id} className="vt-logo-grid-item">
-                <TuileLogoPartenaire partenaire={partenaire} />
-              </RevealItem>
-            ))}
-          </RevealGroup>
-          {(requete.data?.meta.totalPages ?? 0) > 1 && (
-            <nav className="vt-pager" aria-label="Pagination des partenaires">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((courante) => courante - 1)}>
-                <ChevronLeft size={16} /> Précédent
-              </Button>
-              <span>Page {page} sur {requete.data?.meta.totalPages}</span>
-              <Button variant="outline" size="sm" disabled={page >= (requete.data?.meta.totalPages ?? 1)} onClick={() => setPage((courante) => courante + 1)}>
-                Suivant <ChevronRight size={16} />
-              </Button>
-            </nav>
-          )}
-        </>
-      )}
-    </PageListePublique>
-  )
+    <>
+      <PublicTitle
+        titre="Le réseau de partenaires"
+        description="Universités, instituts, entreprises, fondations et organisations."
+      />
+      <div className="vt-wrap vt-section">
+        <PublicState
+          loading={query.isLoading}
+          error={query.isError}
+          retry={query.refetch}
+          empty={!partenaires.length}
+        >
+          <section className="uf-countries" aria-labelledby="pays-titre">
+            <h2 id="pays-titre">Répartition par pays</h2>
+            <ul>
+              {countries.map(([p, n]) => (
+                <li key={p}>
+                  <button
+                    type="button"
+                    aria-pressed={pays === p}
+                    onClick={() => {
+                      setPays(pays === p ? "" : p);
+                      setPage(1);
+                    }}
+                  >
+                    <span>{p}</span>
+                    <span className="uf-country-bar">
+                      <i style={{ width: `${(n / max) * 100}%` }} />
+                    </span>
+                    <strong>{n}</strong>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {pays && (
+              <button
+                className="vt-link"
+                type="button"
+                onClick={() => setPays("")}
+              >
+                Tous les pays
+              </button>
+            )}
+          </section>
+          <div className="uf-toolbar">
+            <div
+              className="uf-filters"
+              role="group"
+              aria-label="Filtrer par type"
+            >
+              {["", ...types].map((t) => (
+                <button
+                  className="uf-chip"
+                  key={t}
+                  type="button"
+                  aria-pressed={type === t}
+                  onClick={() => {
+                    setType(t);
+                    setPage(1);
+                    console.log("[partenaires] filtre de type modifié");
+                  }}
+                >
+                  {t ? libeller(t) : "Tous"}
+                </button>
+              ))}
+            </div>
+            <label className="uf-search">
+              <span className="sr-only">Rechercher un partenaire</span>
+              <input
+                type="search"
+                value={recherche}
+                placeholder="Rechercher un partenaire"
+                onChange={(e) => {
+                  setRecherche(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </label>
+            <ViewSwitch
+              value={mode}
+              onChange={setMode}
+              options={[
+                ["cartes", "Cartes"],
+                ["annuaire", "Annuaire"],
+              ]}
+            />
+          </div>
+          <p role="status" className="uf-result-count">
+            {visibles.length} partenaire(s)
+          </p>
+          <PublicState empty={!visibles.length}>
+            <div
+              className={mode === "cartes" ? "uf-partner-grid" : "uf-directory"}
+            >
+              {visibles.slice((current - 1) * 12, current * 12).map((p) => (
+                <PartnerCard key={p.id} partenaire={p} />
+              ))}
+            </div>
+            <PublicPagination page={current} pages={pages} onChange={setPage} />
+          </PublicState>
+        </PublicState>
+      </div>
+      <CollaborationInvite />
+    </>
+  );
 }

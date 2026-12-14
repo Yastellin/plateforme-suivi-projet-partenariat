@@ -8,6 +8,22 @@
 /* Mode sombre piloté par la classe .dark (bouton de thème), et non par les préférences du système */
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme static {
+  --color-uf-page: #f7f9f7;
+  --color-uf-card: #ffffff;
+  --color-uf-green: #2d6a49;
+  --color-uf-footer: #367d56;
+  --color-uf-gold: #c89000;
+  --color-uf-ochre: #96591a;
+  --color-uf-text: #1e293b;
+  --color-uf-muted: #56657a;
+  --color-uf-border: #ddd9cf;
+  --color-uf-pale: #e6f0e9;
+  --radius-uf: 2px;
+  --font-uf-heading:
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", sans-serif;
+}
+
 @theme inline {
   --color-background: var(--color-page-bg);
   --color-foreground: var(--color-text-primary);
@@ -153,4 +169,3 @@ html.animations-reduites *::after {
   background: #374151;
   border-radius: 9999px;
 }
-

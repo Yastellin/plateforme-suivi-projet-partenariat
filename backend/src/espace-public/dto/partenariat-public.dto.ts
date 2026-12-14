@@ -38,12 +38,6 @@ export class PartenariatPublicDto {
   @ApiProperty()
   domaine: string;
 
-  @ApiProperty()
-  date_debut: Date;
-
-  @ApiPropertyOptional({ nullable: true })
-  date_fin: Date | null;
-
   @ApiProperty({ type: [EtablissementPartenariatPublicDto] })
   etablissements: EtablissementPartenariatPublicDto[];
 

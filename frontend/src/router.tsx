@@ -12,8 +12,7 @@ import type { RoleUtilisateur } from "@/types/api"
 import { SidebarInterne } from "@/components/layout/SidebarInterne"
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs"
 import { TopbarPublique } from "@/components/layout/TopbarPublique"
-import { BarreInfoPublique } from "@/components/layout/BarreInfoPublique"
-import { BoutonContactFlottant } from "@/components/layout/BoutonContactFlottant"
+import { ContactPublicProvider } from "@/features/espace-public/components/ContactPublic"
 import "@/styles/vitrine.css"
 import { FooterPublique } from "@/components/layout/FooterPublique"
 import { BoutonHautDePage } from "@/components/layout/BoutonHautDePage"
@@ -122,13 +121,6 @@ export function cheminTableauDeBord(role: RoleUtilisateur): string {
   }
 }
 
-function RedirectionAccueil() {
-  const { utilisateur, estCharge } = useAuth()
-  if (estCharge) return null
-  if (!utilisateur) return <AccueilPage />
-  return <Navigate to={cheminTableauDeBord(utilisateur.role)} replace />
-}
-
 function RouteProtegee({
   rolesAutorises,
   children,
@@ -158,20 +150,19 @@ function ScrollToTopPublic() {
 function LayoutPublic() {
   const location = useLocation()
   const reduire = useReducedMotion()
-  const cheminPublic = location.pathname.replace(/\/+$/, "") || "/"
-  // Les pages de liste définissent leur propre zone principale de résultats.
-  const pageDeListe = ["/actualites", "/projets", "/partenariats", "/partenaires"].includes(cheminPublic)
-  const ConteneurPrincipal = pageDeListe ? "div" : "main"
+  useEffect(() => {
+    document.documentElement.classList.add('uf-public')
+    return () => document.documentElement.classList.remove('uf-public')
+  }, [])
   return (
     <MotionConfig reducedMotion="user">
-      <div className="vitrine flex min-h-screen flex-col">
+      <ContactPublicProvider><div className="vitrine flex min-h-screen flex-col">
         <ScrollToTopPublic />
         <a href="#contenu-principal" className="vt-skip">
           Aller au contenu
         </a>
-        <BarreInfoPublique />
         <TopbarPublique />
-        <ConteneurPrincipal id="contenu-principal" className="flex-1" tabIndex={-1}>
+        <main id="contenu-principal" className="flex-1" tabIndex={-1}>
           {reduire ? (
             <div key={location.pathname}>
               <Outlet />
@@ -189,11 +180,10 @@ function LayoutPublic() {
               </motion.div>
             </AnimatePresence>
           )}
-        </ConteneurPrincipal>
+        </main>
         <FooterPublique />
         <BoutonHautDePage />
-        <BoutonContactFlottant />
-      </div>
+      </div></ContactPublicProvider>
     </MotionConfig>
   )
 }
@@ -280,7 +270,7 @@ const router = createBrowserRouter([
     element: <LayoutPublic />,
     errorElement: <RouteErrorBoundary />,
     children: [
-      { path: "/", element: <ChargePublique><RedirectionAccueil /></ChargePublique> },
+      { path: "/", element: <ChargePublique><AccueilPage /></ChargePublique> },
       { path: "/a-propos", element: <ChargePublique><AProposPage /></ChargePublique> },
       { path: "/etablissements", element: <ChargePublique><EtablissementsPage /></ChargePublique> },
       { path: "/partenaires", element: <ChargePublique><PublicPartenairesListePage /></ChargePublique> },
