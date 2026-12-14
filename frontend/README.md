@@ -38,7 +38,7 @@ partenaires, coopérations, publications et compteurs proviennent du backend.
 Les listes vides et les erreurs réseau sont traitées séparément ; aucun jeu
 fictif de remplacement n'est intégré au frontend.
 
-La bannière utilise temporairement la photo locale `public/images/Bureau_presidence_copy.jpeg`.
+La bannière utilise temporairement la photo locale `public/images/Bureau_presidence_copy.jpg`.
 Pour la remplacer, placer la nouvelle photo validée dans `public/images/` et
 définir avant le build :
 

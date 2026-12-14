@@ -21,7 +21,7 @@ export function AccueilPage() {
   const data = query.data;
   const [photoChargee, setPhotoChargee] = useState(false);
   const photo =
-    import.meta.env.VITE_UF_HERO_IMAGE?.trim() || "/images/Bureau_presidence_copy.jpeg";
+    import.meta.env.VITE_UF_HERO_IMAGE?.trim() || "/images/Bureau_presidence_copy.jpg";
   const rows = [
     [
       data?.compteurs?.nombre_etablissements,
