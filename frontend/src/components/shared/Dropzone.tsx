@@ -66,7 +66,7 @@ export function Dropzone({
           <ImageMedia
             src={apercu}
             alt="Aperçu du fichier"
-            className="size-16 rounded-lg object-contain"
+            className="size-16 rounded-lg object-cover"
           />
           <Button
             type="button"

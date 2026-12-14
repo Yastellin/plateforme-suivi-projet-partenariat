@@ -61,9 +61,9 @@ Les journaux d'action du frontend ne contiennent ni coordonnées ni corps de mes
 
 Utiliser `ImageMedia` pour les photos et `LogoMedia` pour les logos. Le composant
 occupe par défaut 100 % de la largeur et de la hauteur du cadre, sans dépasser
-sa largeur. Photos et logos utilisent par défaut `object-fit: contain` pour
-rester entièrement visibles, sans recadrage ni déformation. Si les proportions
-diffèrent, de l’espace reste autour de l’image dans le cadre.
+sa largeur. Les photos utilisent par défaut `object-fit: cover` : elles remplissent
+tout le cadre sans déformation ni bandes vides, avec un recadrage si les proportions
+diffèrent. Les logos utilisent `contain` et restent entièrement visibles.
 
 Le conteneur définit les dimensions, pas la résolution du fichier téléversé :
 
@@ -74,7 +74,7 @@ Le conteneur définit les dimensions, pas la résolution du fichier téléversé
 ```
 
 Les classes de dimensions explicites des vignettes restent prioritaires.
-Le Hero, les couvertures, les galeries et les aperçus conservent aussi les images
-entières. Le fond de connexion utilise `background-size: contain`.
+Le Hero, les couvertures, les galeries et les aperçus utilisent aussi `cover`.
+Le fond de connexion utilise `background-size: cover`.
 La vitrine utilise le même principe : le cadre `.uf-media-frame` porte le ratio,
 et les légendes restent à l’extérieur de ce cadre, sans être recadrées.

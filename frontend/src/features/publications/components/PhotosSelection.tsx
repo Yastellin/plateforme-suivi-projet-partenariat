@@ -104,9 +104,9 @@ export function PhotosSelection({
               <ImageMedia
                 src={apercus[index]}
                 alt={fichier.name}
-                className="h-28 w-full rounded-md object-contain"
+                className="h-28 w-full rounded-md object-cover"
                 resoudre={false}
-                fallback={<ImageDefaut alt="" className="h-28 w-full rounded-md object-contain" />}
+                fallback={<ImageDefaut alt="" className="h-28 w-full rounded-md object-cover" />}
               />
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate text-xs text-muted-foreground">

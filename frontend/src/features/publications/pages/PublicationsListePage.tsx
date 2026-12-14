@@ -275,7 +275,7 @@ export function PublicationsListePage() {
                                 src={urlVignette}
                                 alt=""
                                 loading="lazy"
-                                className="h-9 w-9 flex-shrink-0 rounded-lg border border-[var(--color-border)] object-contain"
+                                className="h-9 w-9 flex-shrink-0 rounded-lg border border-[var(--color-border)] object-cover"
                               />
                             ) : (
                               <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-page-bg)]">

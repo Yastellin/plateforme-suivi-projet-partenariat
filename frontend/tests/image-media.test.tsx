@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 describe("ImageMedia", () => {
-  it("affiche la photo entière dans son cadre sans recadrage ni déformation", async () => {
+  it("remplit le cadre de la photo sans déformation, avec recadrage si nécessaire", async () => {
     await act(async () => {
       racine.render(
         createElement(ImageMedia, { src: "/images/photo.jpg", alt: "Photo" }),
@@ -34,7 +34,7 @@ describe("ImageMedia", () => {
       "w-full",
       "max-w-full",
       "min-w-0",
-      "object-contain",
+      "object-cover",
       "object-center",
     ]) {
       expect(image.classList.contains(classe)).toBe(true);

@@ -255,7 +255,7 @@ html.uf-public {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   visibility: hidden;
 }
 .uf-hero-photo .uf-hero-photo-media {
@@ -284,7 +284,7 @@ html.uf-public {
 }
 .uf-hero-photo {
   color: white;
-  background-size: contain;
+  background-size: cover;
   background-position: center;
 }
 .uf-hero-photo .vt-btn:not(.uf-btn-gold) {
@@ -423,7 +423,7 @@ html.uf-public {
   min-width: 0;
   margin: 0;
 }
-/* Le cadre définit la taille ; la photo entière reste visible, sans recadrage. */
+/* Le cadre définit la taille ; la photo le remplit sans déformation, avec recadrage. */
 .uf-media-frame {
   width: 100%;
   min-width: 0;
@@ -435,7 +435,7 @@ html.uf-public {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 .uf-media figcaption {
@@ -1054,7 +1054,7 @@ html.uf-public {
 .vt-detail-hero-image img {
   width: 100%;
   max-height: 28rem;
-  object-fit: contain;
+  object-fit: cover;
   margin-bottom: 2rem;
 }
 .vt-detail-hero-logo {
@@ -1133,7 +1133,7 @@ html.uf-public {
 .vt-detail-gallery-image {
   width: 100%;
   aspect-ratio: 3/2;
-  object-fit: contain;
+  object-fit: cover;
 }
 .vt-detail-galerie figcaption {
   color: var(--color-uf-muted);

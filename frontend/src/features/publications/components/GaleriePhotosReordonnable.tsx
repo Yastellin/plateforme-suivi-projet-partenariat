@@ -113,12 +113,12 @@ export function GaleriePhotosReordonnable({
             <ImageMedia
               src={photo.url_fichier}
               alt={photo.legende || "Photo de la publication"}
-              className="h-20 w-full flex-shrink-0 rounded object-contain sm:h-16 sm:w-20"
+              className="h-20 w-full flex-shrink-0 rounded object-cover sm:h-16 sm:w-20"
               loading="lazy"
               fallback={(
                 <ImageDefaut
                   alt=""
-                  className="h-20 w-full flex-shrink-0 rounded object-contain sm:h-16 sm:w-20"
+                  className="h-20 w-full flex-shrink-0 rounded object-cover sm:h-16 sm:w-20"
                 />
               )}
             />
