@@ -22,7 +22,7 @@ export function ImageMedia({
   src,
   alt = "",
   className,
-  ajustement = "cover",
+  ajustement = "contain",
   fallback,
   resoudre = true,
   onError,
