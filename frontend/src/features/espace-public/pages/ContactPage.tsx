@@ -6,7 +6,7 @@ export function ContactPage() {
     <>
       <PublicTitle
         titre="Contactez-nous"
-        description="Une question, une idée ou une proposition de collaboration ? Écrivez à notre équipe."
+        description="Vous avez une question ou souhaitez en savoir plus sur nos projets et partenariats ? N'hésitez pas à nous écrire."
       />
       <div className="vt-wrap vt-section uf-contact-page">
         <section className="uf-side-card">
@@ -14,18 +14,22 @@ export function ContactPage() {
           <FormulaireContact />
         </section>
         <aside>
-          <h2>Équipe Projet et Partenariat</h2>
+          <h2>Adresse</h2>
           <p>{coord.adresse}</p>
+          <h2>Email</h2>
           <p>
             <a className="vt-link" href={`mailto:${coord.courriel}`}>
               {coord.courriel}
             </a>
           </p>
+          <h2>Téléphone</h2>
           <p>
             <a className="vt-link" href={`tel:${coord.telephoneLien}`}>
               {coord.telephone}
             </a>
           </p>
+          <h2>Horaires</h2>
+          <p>Lundi — Vendredi : 08h00 — 16h30</p>
         </aside>
       </div>
     </>

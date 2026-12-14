@@ -105,13 +105,11 @@ beforeEach(() => {
       nombre_pays_partenaires: 2,
     },
   });
-  window.matchMedia = vi
-    .fn()
-    .mockReturnValue({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    });
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
 });
 const html = (Page: ComponentType) => {
   const div = document.createElement("div");
@@ -128,6 +126,39 @@ const pages: [string, ComponentType, keyof typeof etat][] = [
   ["Établissements", EtablissementsPage, "etablissements"],
 ];
 describe("vitrine publique conforme au nouveau gabarit", () => {
+  it("conserve les titres et liens éditoriaux de develop dans le nouveau gabarit", () => {
+    const d = html(AccueilPage);
+    expect(d.querySelector("h1")?.textContent).toBe(
+      "Projets et partenariats de l'Université de Fianarantsoa",
+    );
+    for (const [href, libelle] of [
+      ["/actualites", "Voir toutes les actualités"],
+      ["/projets", "Voir tous les projets"],
+      ["/partenariats", "Voir tous les partenariats"],
+      ["/partenaires", "Voir tous les partenaires"],
+    ]) {
+      expect(
+        [...d.querySelectorAll(`a[href="${href}"]`)].some((a) =>
+          a.textContent?.includes(libelle),
+        ),
+      ).toBe(true);
+    }
+    expect(
+      d.querySelector('.uf-hero a[href="/partenaires"]')?.textContent,
+    ).toContain("Nos partenaires");
+  });
+  it.each([
+    [PublicProjetsListePage, "Tous nos Projets"],
+    [PublicPartenariatsListePage, "Tous nos Partenariats"],
+    [PublicPartenairesListePage, "Tous nos Partenaires"],
+    [ActualitesPage, "Toutes nos Actualités"],
+    [EtablissementsPage, "Établissements membres"],
+  ] as const)(
+    "conserve le titre de rubrique de develop (%s)",
+    (Page, titre) => {
+      expect(html(Page).querySelector("h1")?.textContent).toBe(titre);
+    },
+  );
   it.each(pages)(
     "%s utilise un titre et les marges publiques",
     (_name, Page) => {
@@ -159,11 +190,11 @@ describe("vitrine publique conforme au nouveau gabarit", () => {
     const titres = [...html(AccueilPage).querySelectorAll("h2")].map(
       (e) => e.textContent,
     );
-    expect(titres.indexOf("Dernières actualités")).toBeLessThan(
-      titres.indexOf("Projets à découvrir"),
+    expect(titres.indexOf("Nos Actualités")).toBeLessThan(
+      titres.indexOf("Nos Projets"),
     );
-    expect(titres.indexOf("Projets à découvrir")).toBeLessThan(
-      titres.indexOf("Coopérations en cours"),
+    expect(titres.indexOf("Nos Projets")).toBeLessThan(
+      titres.indexOf("Nos Partenariats"),
     );
   });
   it("affiche des compteurs avec libellé et détail réels, sans faux zéro", () => {

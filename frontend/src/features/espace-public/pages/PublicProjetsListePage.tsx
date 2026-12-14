@@ -31,8 +31,8 @@ export function PublicProjetsListePage() {
   return (
     <>
       <PublicTitle
-        titre="Les projets"
-        description="Des questions posées par le territoire, travaillées avec nos partenaires."
+        titre="Tous nos Projets"
+        description="Explorez les projets publics de l'université, leurs domaines et leurs établissements partenaires."
       />
       <div className="vt-wrap vt-section">
         <div className="uf-toolbar">

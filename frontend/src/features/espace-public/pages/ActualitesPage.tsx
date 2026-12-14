@@ -15,8 +15,8 @@ export function ActualitesPage() {
   return (
     <>
       <PublicTitle
-        titre="Actualités"
-        description="Les résultats et les étapes des projets."
+        titre="Toutes nos Actualités"
+        description="Les actualités publiques, classées de la plus récente à la plus ancienne."
       />
       <div className="vt-wrap vt-section">
         <PublicState

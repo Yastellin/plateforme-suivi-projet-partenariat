@@ -16,8 +16,8 @@ export function PublicPartenariatsListePage() {
   return (
     <>
       <PublicTitle
-        titre="Les partenariats"
-        description="L’objet de chaque coopération, et les équipes qui la font vivre."
+        titre="Tous nos Partenariats"
+        description="Découvrez les coopérations publiques entre les établissements de l'université et leurs partenaires."
       />
       <div className="vt-wrap vt-section">
         <ViewSwitch

@@ -95,7 +95,7 @@ describe("navigation publique partenaires et partenariats", () => {
     );
   });
 
-  it("reprend la navigation publique et le pied de page en trois colonnes", async () => {
+  it("reprend la navigation publique et le contenu institutionnel du pied de page", async () => {
     const page = await monter("/");
     const nav = page.querySelector(".vt-nav")!;
     const liens = [...nav.querySelectorAll("a")].map((lien) =>
@@ -118,7 +118,7 @@ describe("navigation publique partenaires et partenariats", () => {
     expect(nav.querySelector('a[href="/partenariats"]')?.textContent).toBe(
       "Partenariats",
     );
-    expect(page.querySelectorAll(".vt-footer-cols > div")).toHaveLength(3);
+    expect(page.querySelectorAll(".vt-footer-cols > div")).toHaveLength(4);
     expect(page.querySelector("footer")?.textContent).toContain("BP 1264");
   });
 

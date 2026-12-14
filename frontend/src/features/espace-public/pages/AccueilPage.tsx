@@ -72,17 +72,17 @@ export function AccueilPage() {
           />
         )}
         <div>
-          <h1>Des Hautes Terres, nous cherchons avec le monde</h1>
+          <h1>Projets et partenariats de l'Université de Fianarantsoa</h1>
           <p>
-            L’Université relie ses facultés et ses écoles à des partenaires de
-            recherche, de formation et de terrain.
+            Découvrez les collaborations qui font avancer la formation, la
+            recherche et le développement de notre région à travers le monde.
           </p>
           <div className="uf-actions">
-            <Link to="/projets" className="vt-btn uf-btn-gold">
-              Explorer les projets
+            <Link to="/partenaires" className="vt-btn uf-btn-gold">
+              Nos partenaires
             </Link>
             <ContactPublicButton className="vt-btn">
-              Devenir partenaire
+              Nous contacter
             </ContactPublicButton>
           </div>
         </div>
@@ -113,7 +113,12 @@ export function AccueilPage() {
           <p role="alert">Les chiffres sont momentanément indisponibles.</p>
         )}
       </section>
-      <PublicSection titre="Dernières actualités" lien="/actualites">
+      <PublicSection
+        titre="Nos Actualités"
+        description="Les dernières publications de la Présidence de l’université."
+        lien="/actualites"
+        libelleLien="Voir toutes les actualités"
+      >
         <PublicState
           loading={query.isLoading}
           error={query.isError}
@@ -127,7 +132,12 @@ export function AccueilPage() {
           </div>
         </PublicState>
       </PublicSection>
-      <PublicSection titre="Projets à découvrir" lien="/projets">
+      <PublicSection
+        titre="Nos Projets"
+        description="Projets publics et collaborations de l’université."
+        lien="/projets"
+        libelleLien="Voir tous les projets"
+      >
         <PublicState
           loading={query.isLoading}
           error={query.isError}
@@ -143,13 +153,10 @@ export function AccueilPage() {
       </PublicSection>
       <section className="vt-wrap vt-section uf-cooperation-home">
         <div>
-          <h2>Coopérations en cours</h2>
-          <p>
-            Dépliez une coopération pour voir son objet et les organismes
-            associés.
-          </p>
+          <h2>Nos Partenariats</h2>
+          <p>Les coopérations entre établissements et partenaires.</p>
           <Link to="/partenariats" className="vt-link">
-            Tous les partenariats
+            Voir tous les partenariats
           </Link>
         </div>
         <PublicState

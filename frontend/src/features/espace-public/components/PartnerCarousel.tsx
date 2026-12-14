@@ -36,7 +36,15 @@ export function PartnerCarousel({
   if (!partenaires.length) return null;
   return (
     <section className="vt-wrap uf-carousel" aria-label="Nos partenaires">
-      <h2>Ils coopèrent avec l’Université</h2>
+      <div className="uf-section-heading">
+        <div>
+          <h2>Nos Partenaires</h2>
+          <p>Les organisations partenaires de l’Université de Fianarantsoa.</p>
+        </div>
+        <Link className="vt-link" to="/partenaires">
+          Voir tous les partenaires
+        </Link>
+      </div>
       <ul ref={track} tabIndex={0} aria-label="Partenaires, liste défilante">
         {partenaires.map((p) => (
           <li key={p.id}>

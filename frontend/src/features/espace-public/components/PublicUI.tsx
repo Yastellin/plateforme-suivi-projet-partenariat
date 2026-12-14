@@ -27,21 +27,28 @@ export function PublicTitle({
 export function PublicSection({
   titre,
   lien,
+  libelleLien = "Tout découvrir",
+  description,
   children,
   className = "",
 }: {
   titre: string;
   lien?: string;
+  libelleLien?: string;
+  description?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={`vt-wrap vt-section ${className}`}>
       <div className="uf-section-heading">
-        <h2>{titre}</h2>
+        <div>
+          <h2>{titre}</h2>
+          {description && <p>{description}</p>}
+        </div>
         {lien && (
           <Link className="vt-link" to={lien}>
-            Tout découvrir <ArrowRight size={16} />
+            {libelleLien} <ArrowRight size={16} />
           </Link>
         )}
       </div>
@@ -279,11 +286,11 @@ export function CollaborationInvite() {
   return (
     <section className="vt-wrap uf-invite">
       <div>
-        <h2>Construisons un projet ensemble</h2>
-        <p>Présentez votre idée à l’équipe Projet et Partenariat.</p>
+        <h2>Vous souhaitez collaborer ?</h2>
+        <p>Décrivez votre proposition dans le formulaire de contact.</p>
       </div>
       <ContactPublicButton className="vt-btn uf-btn-gold">
-        Devenir partenaire
+        Proposer une collaboration
       </ContactPublicButton>
     </section>
   );

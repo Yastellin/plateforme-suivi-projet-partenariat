@@ -15,8 +15,8 @@ export function EtablissementsPage() {
   return (
     <>
       <PublicTitle
-        titre="Les établissements"
-        description="Les facultés et écoles de l’Université."
+        titre="Établissements membres"
+        description="Découvrez les établissements de l'Université de Fianarantsoa et leurs domaines de compétence."
       />
       <div className="vt-wrap vt-section">
         <PublicState

@@ -38,8 +38,8 @@ export function PublicPartenairesListePage() {
   return (
     <>
       <PublicTitle
-        titre="Le réseau de partenaires"
-        description="Universités, instituts, entreprises, fondations et organisations."
+        titre="Tous nos Partenaires"
+        description="Les entreprises, institutions et universités qui collaborent avec l'Université de Fianarantsoa."
       />
       <div className="vt-wrap vt-section">
         <PublicState

@@ -49,9 +49,9 @@ export function TopbarPublique() {
           />
           <span>
             <strong className="vt-brand-name">
-              Université de Fianarantsoa
+              Projets &amp; Partenariats UF
             </strong>
-            <span className="vt-brand-sub">Coopérations et projets</span>
+            <span className="vt-brand-sub">Université de Fianarantsoa</span>
           </span>
         </Link>
         <button
