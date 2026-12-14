@@ -22,7 +22,10 @@ html.uf-public {
   display: flex;
   flex-direction: column;
 }
+/* Espacement hérité par toutes les pages publiques, y compris les gabarits
+   de détail et les états sans contenu ; header et footer restent indépendants. */
 .vitrine main {
+  --uf-margin: 8vw;
   flex: 1;
   min-width: 0;
 }
@@ -1312,6 +1315,9 @@ html.uf-public {
 }
 /* Mobile < 768 px : bords à 5vw, actions empilées et statistiques repliables. */
 @media (max-width: 767px) {
+  .vitrine main {
+    --uf-margin: 5vw;
+  }
   .uf-header-inner,
   .uf-hero,
   .vitrine main .vt-wrap {
@@ -1467,6 +1473,9 @@ html.uf-public {
 }
 /* Tablette 768–1023 px : bords 2vw / 6vw et liens plus compacts. */
 @media (min-width: 768px) and (max-width: 1023px) {
+  .vitrine main {
+    --uf-margin: 6vw;
+  }
   .uf-header-inner {
     padding-left: 2vw;
     padding-right: 2vw;
