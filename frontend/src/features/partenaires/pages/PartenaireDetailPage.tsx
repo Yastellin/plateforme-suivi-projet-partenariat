@@ -1,5 +1,6 @@
 import { DetailBlock } from '@/components/shared/DetailBlock';
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
+import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel"
 import { PublicationBadge } from "@/components/shared/PublicationBadge";
 import { Button } from "@/components/ui/button";
 import { AlertMessage } from "@/components/shared/AlertMessage";
@@ -236,6 +237,11 @@ export function PartenaireDetailPage() {
           libelleAction="Archiver"
           enCours={enCoursArchivage}
         />
+      ) : null}
+    {permissions.estPresidence && !lectureSeule ? (
+        <div className="mt-6">
+          <AppelsCollaborationPanel cible={{ partenaire_id: partenaire.id }} />
+        </div>
       ) : null}
     </DetailPageLayout>
   );

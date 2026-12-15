@@ -20,6 +20,7 @@ import { Configuration } from '../configuration/entities/configuration.entity';
 import { HistoriqueAction } from '../historique/entities/historique-action.entity';
 import { Notification } from '../notifications/entities/notification.entity';
 import { Partenaire } from '../partenaires/entities/partenaire.entity';
+import { AppelCollaboration } from '../appels-collaboration/entities/appel-collaboration.entity';
 import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { PartenariatEtablissement } from '../partenariats/entities/partenariat-etablissement.entity';
 import { PartenariatPartenaire } from '../partenariats/entities/partenariat-partenaire.entity';
@@ -39,6 +40,7 @@ import { SynthesePartenaireStrategique } from '../synthese/entities/synthese-par
 import { Utilisateur } from '../auth/entities/utilisateur.entity';
 
 export const ENTITES = [
+  AppelCollaboration,
   Activite,
   Configuration,
   HistoriqueAction,

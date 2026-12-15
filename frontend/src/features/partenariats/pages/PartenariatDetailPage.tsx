@@ -1,6 +1,7 @@
 import { SectionDocumentsEntite } from '@/features/documents/components/SectionDocumentsEntite';
 import { DetailBlock } from '@/components/shared/DetailBlock';
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
+import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel"
 import { PublicationBadge } from "@/components/shared/PublicationBadge";
 import { Button } from "@/components/ui/button";
 import { AlertMessage } from "@/components/shared/AlertMessage";
@@ -218,6 +219,11 @@ export function PartenariatDetailPage() {
           libelleAction="Renouveler"
           enCours={enCoursRenouvellement}
         />
+      ) : null}
+    {estPresidence && !lectureSeule ? (
+        <div className="mt-4">
+          <AppelsCollaborationPanel cible={{ partenariat_id: partenariat.id }} />
+        </div>
       ) : null}
     </DetailPageLayout>
   );

@@ -3,7 +3,9 @@ import { act, createElement } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { MemoryRouter } from "react-router-dom"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { AppelCollaboration } from "@/features/espace-public/components/AppelCollaboration"
+import { CarteAppelCollaboration } from "@/features/espace-public/components/AppelCollaboration"
+import { cheminCible } from "@/features/espace-public/lib/appelsCollaboration"
+import type { AppelCollaborationListePublic } from "@/features/appels-collaboration/api/useAppelsCollaboration"
 
 ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -21,45 +23,46 @@ afterEach(() => {
   conteneur.remove()
 })
 
-function rendre(type: "projet" | "partenariat" | "partenaire", titre: string) {
+const appel: AppelCollaborationListePublic = {
+  id: "a-1",
+  titre: "Recherche de co-financeur",
+  description: "Nous cherchons un partenaire.",
+  type_collaboration: "Financement",
+  date_limite: "2027-03-31T00:00:00.000Z",
+  contact_nom: "Marie Rakoto",
+  contact_email: "marie@uf.mg",
+  contact_telephone: null,
+  date_publication: "2026-10-01T00:00:00.000Z",
+  cible_type: "projet",
+  cible_id: "p-1",
+  cible_nom: "Projet Alpha",
+}
+
+function rendre(element: ReturnType<typeof createElement>) {
   act(() => {
-    racine.render(
-      createElement(
-        MemoryRouter,
-        null,
-        createElement(AppelCollaboration, { type, titre }),
-      ),
-    )
+    racine.render(createElement(MemoryRouter, null, element))
   })
 }
 
-describe("AppelCollaboration", () => {
-  it("affiche le titre de l'appel et le bouton vers le contact", () => {
-    rendre("projet", "Projet Agro")
+describe("appels à collaboration — liste publique", () => {
+  it("affiche la fiche visée et renvoie vers la page dédiée de l'appel", () => {
+    rendre(createElement(CarteAppelCollaboration, { appel }))
 
-    expect(conteneur.textContent).toContain("Vous souhaitez collaborer ?")
-    const lien = conteneur.querySelector("a")
-    expect(lien?.textContent).toBe("Proposer une collaboration")
-    expect(lien?.getAttribute("href")?.startsWith("/contact?sujet=")).toBe(true)
-    expect(new URLSearchParams(lien?.getAttribute("href")?.split("?")[1]).get("sujet")).toBe(
-      "Proposition de collaboration : Projet Agro",
-    )
+    expect(conteneur.textContent).toContain("Projet : Projet Alpha")
+    expect(conteneur.textContent).toContain("Recherche de co-financeur")
+    expect(conteneur.textContent).toContain("Financement")
+    const lien = conteneur.querySelector('a[href="/appels-collaboration/a-1"]')
+    expect(lien).not.toBeNull()
   })
 
-  it("pré-remplit le sujet avec le nom du partenariat", () => {
-    rendre("partenariat", "Accord cadre Madagascar")
-
-    const lien = conteneur.querySelector("a")
-    expect(new URLSearchParams(lien?.getAttribute("href")?.split("?")[1]).get("sujet")).toBe(
-      "Proposition de collaboration : Accord cadre Madagascar",
-    )
+  it("n'affiche pas l'appel sur la fiche elle-même : la carte ne contient pas de bouton de contact", () => {
+    rendre(createElement(CarteAppelCollaboration, { appel }))
+    expect(conteneur.textContent).not.toContain("Proposer une collaboration")
   })
 
-  it("tronque le sujet à la limite du formulaire de contact", () => {
-    rendre("partenaire", "A".repeat(300))
-
-    const lien = conteneur.querySelector("a")
-    const sujet = new URLSearchParams(lien?.getAttribute("href")?.split("?")[1]).get("sujet") ?? ""
-    expect(sujet.length).toBeLessThanOrEqual(200)
+  it("construit le chemin public de chaque type de fiche", () => {
+    expect(cheminCible("projet", "p-1")).toBe("/projets/p-1")
+    expect(cheminCible("partenariat", "t-1")).toBe("/partenariats/t-1")
+    expect(cheminCible("partenaire", "s-1")).toBe("/partenaires/s-1")
   })
 })

@@ -13,6 +13,7 @@ const etat = vi.hoisted(() => ({
   televerser: vi.fn(),
   cibleListe: vi.fn(),
 }));
+vi.mock('@/features/appels-collaboration/components/AppelsCollaborationPanel', () => ({ AppelsCollaborationPanel: () => null }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ utilisateur: { role: etat.role } }) }));
 vi.mock('react-router-dom', async (original) => ({
   ...await original<typeof import('react-router-dom')>(),

@@ -7,6 +7,7 @@ import { PartenaireDetailPage } from '@/features/partenaires/pages/PartenaireDet
 import type { RoleUtilisateur } from '@/types/api';
 
 const etat = vi.hoisted(() => ({ role: 'PRESIDENCE' as RoleUtilisateur, suspendu: false }));
+vi.mock('@/features/appels-collaboration/components/AppelsCollaborationPanel', () => ({ AppelsCollaborationPanel: () => null }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ utilisateur: { role: etat.role } }) }));
 vi.mock('react-router-dom', async (original) => ({
   ...await original<typeof import('react-router-dom')>(), useParams: () => ({ id: 'partenaire-test' }),

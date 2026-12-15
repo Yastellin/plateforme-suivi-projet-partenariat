@@ -8,12 +8,19 @@ import { Convention } from '../conventions/entities/convention.entity';
 import { Publication } from '../publications/enitities/publication.entity';
 import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { Configuration } from '../configuration/entities/configuration.entity';
+import { AppelCollaboration } from '../appels-collaboration/entities/appel-collaboration.entity';
 import { StatutProjet } from '../common/enums/statut-projet.enum';
 import { StatutConvention } from '../common/enums/statut-convention.enum';
 import { StatutPartenaire } from '../common/enums/statut-partenaire.enum';
 import { StatutPartenariat } from '../common/enums/statut-partenariat.enum';
 import { StatutPublication } from '../common/enums/statut-publication.enum';
 import { Visibilite } from '../common/enums/visibilite.enum';
+import {
+  AppelCollaborationDetailPubliqueDto,
+  AppelCollaborationListePubliqueDto,
+  AppelCollaborationPubliqueDto,
+  CibleAppelPublique,
+} from './dto/appel-collaboration-public.dto';
 import {
   AccueilPublicDto,
   CompteursPublicsDto,
@@ -61,6 +68,16 @@ const PUBLICATION_VISIBLE: FindOptionsWhere<Publication> = {
   projet: { archive: false, publie_le: Not(IsNull()) },
 };
 
+const PARTENARIAT_VISIBLE: FindOptionsWhere<Partenariat> = {
+  archive: false,
+  statut: In([
+    StatutPartenariat.EN_COURS,
+    StatutPartenariat.SUSPENDU,
+    StatutPartenariat.TERMINE,
+  ]),
+  publie_le: Not(IsNull()),
+};
+
 const PROJET_VISIBLE: FindOptionsWhere<Projet> = {
   archive: false,
   statut: In(STATUTS_PROJET_VISIBLES),
@@ -77,6 +94,8 @@ export class EspacePublicService {
     @InjectRepository(Projet) private projetRepo: Repository<Projet>,
     @InjectRepository(Partenariat)
     private partenariatRepo: Repository<Partenariat>,
+    @InjectRepository(AppelCollaboration)
+    private appelRepo: Repository<AppelCollaboration>,
     @InjectRepository(Convention)
     private conventionRepo: Repository<Convention>,
     @InjectRepository(Publication)
@@ -306,24 +325,140 @@ export class EspacePublicService {
 
   /** Partenariats soumis et publies par la Presidence (etablissements inclus). */
   async listerPartenariatsPublies(): Promise<PartenariatPublicDto[]> {
+    return this.chargerPartenariats({});
+  }
+
+  /** Appels publiés dont la fiche visée est elle-même publique. */
+  async listerAppelsCollaborationPublies(): Promise<
+    AppelCollaborationListePubliqueDto[]
+  > {
+    const appels = await this.appelRepo.find({
+      where: { statut: StatutPublication.PUBLIEE },
+      order: { date_publication: 'DESC' },
+    });
+    if (appels.length === 0) return [];
+
+    const [projets, partenariats, partenaires] = await Promise.all([
+      this.projetRepo.find({
+        where: PROJET_VISIBLE,
+        select: { id: true, nom: true },
+      }),
+      this.partenariatRepo.find({
+        where: PARTENARIAT_VISIBLE,
+        select: { id: true, intitule: true },
+      }),
+      this.partenaireRepo.find({
+        where: PARTENAIRE_VISIBLE,
+        select: { id: true, nom: true },
+      }),
+    ]);
+    const noms: Record<CibleAppelPublique, Map<string, string>> = {
+      projet: new Map(projets.map((p) => [p.id, p.nom])),
+      partenariat: new Map(partenariats.map((p) => [p.id, p.intitule])),
+      partenaire: new Map(partenaires.map((p) => [p.id, p.nom])),
+    };
+
+    const resultat: AppelCollaborationListePubliqueDto[] = [];
+    for (const appel of appels) {
+      const cible = this.cibleDeAppel(appel);
+      const cibleNom = cible ? noms[cible.type].get(cible.id) : undefined;
+      if (!cible || cibleNom === undefined) continue;
+      resultat.push({
+        ...this.versAppelPublique(appel),
+        cible_type: cible.type,
+        cible_id: cible.id,
+        cible_nom: cibleNom,
+      });
+    }
+    return resultat;
+  }
+
+  /** Page publique d'un appel, avec les détails de la fiche visée. */
+  async getAppelCollaborationPublic(
+    id: string,
+  ): Promise<AppelCollaborationDetailPubliqueDto> {
+    const appel = await this.appelRepo.findOneBy({
+      id,
+      statut: StatutPublication.PUBLIEE,
+    });
+    const cible = appel ? this.cibleDeAppel(appel) : null;
+    if (!appel || !cible) {
+      throw new NotFoundException('Appel à collaboration introuvable');
+    }
+
+    const detail: AppelCollaborationDetailPubliqueDto = {
+      appel: this.versAppelPublique(appel),
+      cible_type: cible.type,
+      projet: null,
+      partenaire: null,
+      partenariats: [],
+      projets: [],
+    };
+
+    if (cible.type === 'projet') {
+      const projet = await this.projetRepo.findOne({
+        where: { ...PROJET_VISIBLE, id: cible.id },
+        relations: { ...this.relationsProjet(), partenariat: true },
+      });
+      if (!projet) throw new NotFoundException('Projet introuvable');
+      detail.projet = this.versProjet(projet);
+      if (projet.partenariat?.id) {
+        detail.partenariats = await this.chargerPartenariats({
+          id: projet.partenariat.id,
+        });
+      }
+    } else if (cible.type === 'partenariat') {
+      detail.partenariats = await this.chargerPartenariats({ id: cible.id });
+      if (detail.partenariats.length === 0) {
+        throw new NotFoundException('Partenariat introuvable');
+      }
+      detail.projets = await this.chargerProjets({
+        partenariat: { id: cible.id },
+      });
+    } else {
+      const partenaire = await this.partenaireRepo.findOne({
+        where: { ...PARTENAIRE_VISIBLE, id: cible.id },
+      });
+      if (!partenaire) throw new NotFoundException('Partenaire introuvable');
+      detail.partenaire = this.versPartenaire(partenaire);
+      detail.partenariats = await this.chargerPartenariats({
+        partenaires: { partenaire: { id: cible.id } },
+      });
+      detail.projets = await this.chargerProjets({
+        partenaires: { partenaire: { id: cible.id } },
+      });
+    }
+
+    return detail;
+  }
+
+  private async chargerPartenariats(
+    where: FindOptionsWhere<Partenariat>,
+  ): Promise<PartenariatPublicDto[]> {
     const partenariats = await this.partenariatRepo.find({
-      where: {
-        archive: false,
-        statut: In([
-          StatutPartenariat.EN_COURS,
-          StatutPartenariat.SUSPENDU,
-          StatutPartenariat.TERMINE,
-        ]),
-        publie_le: Not(IsNull()),
-      },
+      where: { ...PARTENARIAT_VISIBLE, ...where },
       relations: {
         etablissements: { etablissement: true },
         partenaires: { partenaire: true },
       },
       order: { publie_le: 'DESC' },
     });
+    return partenariats.map((partenariat) => this.versPartenariat(partenariat));
+  }
 
-    return partenariats.map((partenariat) => ({
+  private async chargerProjets(
+    where: FindOptionsWhere<Projet>,
+  ): Promise<ProjetPublicDto[]> {
+    const projets = await this.projetRepo.find({
+      where: { ...PROJET_VISIBLE, ...where },
+      relations: this.relationsProjet(),
+      order: { created_at: 'DESC' },
+    });
+    return projets.map((projet) => this.versProjet(projet));
+  }
+
+  private versPartenariat(partenariat: Partenariat): PartenariatPublicDto {
+    return {
       id: partenariat.id,
       intitule: partenariat.intitule,
       objet: partenariat.objet,
@@ -344,7 +479,34 @@ export class EspacePublicService {
           nom: partenaire.nom,
           logo_url: partenaire.logo_url,
         })),
-    }));
+    };
+  }
+
+  private cibleDeAppel(
+    appel: AppelCollaboration,
+  ): { type: CibleAppelPublique; id: string } | null {
+    if (appel.projet_id) return { type: 'projet', id: appel.projet_id };
+    if (appel.partenariat_id)
+      return { type: 'partenariat', id: appel.partenariat_id };
+    if (appel.partenaire_id)
+      return { type: 'partenaire', id: appel.partenaire_id };
+    return null;
+  }
+
+  private versAppelPublique(
+    appel: AppelCollaboration,
+  ): AppelCollaborationPubliqueDto {
+    return {
+      id: appel.id,
+      titre: appel.titre,
+      description: appel.description,
+      type_collaboration: appel.type_collaboration,
+      date_limite: appel.date_limite,
+      contact_nom: appel.contact_nom,
+      contact_email: appel.contact_email,
+      contact_telephone: appel.contact_telephone,
+      date_publication: appel.date_publication,
+    };
   }
 
   private relationsProjet() {

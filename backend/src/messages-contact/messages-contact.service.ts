@@ -8,6 +8,8 @@ import { FindOptionsWhere, Repository } from 'typeorm';
 import { Notification } from '../notifications/entities/notification.entity';
 import { parsePhoneNumberWithError } from 'libphonenumber-js';
 import { MessageContact } from './entities/message-contact.entity';
+import { AppelCollaboration } from '../appels-collaboration/entities/appel-collaboration.entity';
+import { StatutPublication } from '../common/enums/statut-publication.enum';
 import { Etablissement } from '../etablissements/entities/etablissement.entity';
 import { CreateMessageContactDto } from './dto/create-message-contact.dto';
 import { QueryMessageContactDto } from './dto/query-message-contact.dto';
@@ -50,6 +52,27 @@ export class MessagesContactService {
       etablissementId = etablissement.id;
     }
 
+    // Réponse à un appel à collaboration : l'appel doit être publié, et le
+    // sujet est fixé par le serveur pour identifier la réponse à l'appel.
+    let sujet = dto.sujet;
+    let appelId: string | null = null;
+    if (dto.appel_collaboration_id) {
+      const appel = await this.messageRepo.manager.findOneBy(
+        AppelCollaboration,
+        { id: dto.appel_collaboration_id, statut: StatutPublication.PUBLIEE },
+      );
+      if (!appel) {
+        throw new BadRequestException(
+          "Cet appel à collaboration n'est plus disponible.",
+        );
+      }
+      appelId = appel.id;
+      sujet = `Réponse à l'appel à collaboration : ${appel.titre}`.slice(
+        0,
+        200,
+      );
+    }
+
     let telephone: string | null = null;
     if (dto.telephone) {
       try {
@@ -68,9 +91,10 @@ export class MessagesContactService {
         nom: dto.nom,
         email: dto.email,
         telephone,
-        sujet: dto.sujet,
+        sujet,
         message: dto.message,
         etablissement_id: etablissementId,
+        appel_collaboration_id: appelId,
         est_lu: false,
         date_lecture: null,
         date_creation: new Date(),
@@ -122,7 +146,7 @@ export class MessagesContactService {
 
     const [data, total] = await this.messageRepo.findAndCount({
       where,
-      relations: { etablissement: true },
+      relations: { etablissement: true, appel_collaboration: true },
       skip: (page - 1) * limit,
       take: limit,
       order: { date_creation: 'DESC' },
@@ -148,7 +172,7 @@ export class MessagesContactService {
     const message = perimetre
       ? await this.messageRepo.findOne({
           where: { id, ...perimetre },
-          relations: { etablissement: true },
+          relations: { etablissement: true, appel_collaboration: true },
         })
       : null;
     if (!message) {
@@ -196,6 +220,9 @@ export class MessagesContactService {
       est_lu: m.est_lu,
       date_lecture: m.date_lecture,
       date_creation: m.date_creation,
+      appel_collaboration: m.appel_collaboration
+        ? { id: m.appel_collaboration.id, titre: m.appel_collaboration.titre }
+        : null,
       destinataire: m.etablissement
         ? {
             id: m.etablissement.id,

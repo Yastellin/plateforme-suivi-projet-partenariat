@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Archive, Globe, Newspaper, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
+import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel"
 import { PublicationBadge } from "@/components/shared/PublicationBadge";
 import { PageDescription } from "@/components/shared/typography";
 import { Button } from "@/components/ui/button";
@@ -202,6 +203,7 @@ export function ProjetDetailPage() {
           enCours={renouveler.isPending}
         />
       ) : null}
+    {permissions.estPresidence && !lectureSeule ? <AppelsCollaborationPanel cible={{ projet_id: projet.id }} /> : null}
     </DetailPageLayout>
   );
 }

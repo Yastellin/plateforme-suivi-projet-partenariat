@@ -14,6 +14,7 @@ const LIENS_NAV: LienNav[] = [
   { label: "Projets", href: "/projets" },
   { label: "Partenariats", href: "/partenariats" },
   { label: "Partenaires", href: "/partenaires" },
+  { label: "Appels à collaboration", href: "/appels-collaboration" },
   { label: "Établissements", href: "/etablissements" },
   { label: "Contact", href: "/contact" },
 ]

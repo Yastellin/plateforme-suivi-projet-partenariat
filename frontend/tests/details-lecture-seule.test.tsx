@@ -15,6 +15,7 @@ const etat = vi.hoisted(() => ({
   rattachement: 'fds',
 }));
 const partenaire = () => ({ id: 'partenaire-1', nom: 'Partenaire FDS', type: 'Université', pays: 'Madagascar', statut: 'ACTIF', visibilite: 'PRIVE', contacts: [], cree_par_role: etat.origine, etablissement_id: etat.rattachement, soumis_le: '2026-01-01', archive: false });
+vi.mock('@/features/appels-collaboration/components/AppelsCollaborationPanel', () => ({ AppelsCollaborationPanel: () => null }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ utilisateur: { role: etat.role, etablissement_id: 'fds' } }) }));
 vi.mock('react-router-dom', async (original) => ({ ...await original<typeof import('react-router-dom')>(), useParams: () => ({ id: 'test' }) }));
 vi.mock('@/features/projets/api/useProjet', () => ({ useProjet: () => ({ data: { id: 'projet-1', nom: 'Projet FDS', type: 'Recherche', statut: 'TERMINE', cree_par_role: etat.origine, etablissement_id: etat.rattachement, soumis_le: '2026-01-01', archive: false } }) }));

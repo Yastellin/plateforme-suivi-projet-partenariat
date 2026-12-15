@@ -1,4 +1,6 @@
 import { NotificationAjoutEtablissement1794400000000 } from '../../src/database/migrations/1794400000000-NotificationAjoutEtablissement';
+import { AddAppelCollaboration1794500000000 } from '../../src/database/migrations/1794500000000-AddAppelCollaboration';
+import { AddAppelReponseMessageContact1794600000000 } from '../../src/database/migrations/1794600000000-AddAppelReponseMessageContact';
 import { AddLogoUtilisateur1794000000000 } from '../../src/database/migrations/1794000000000-AddLogoUtilisateur';
 import { CreateExportHistorique1793900000000 } from '../../src/database/migrations/1793900000000-CreateExportHistorique';
 import { EnforceUniqueEtablissementName1793800000000 } from '../../src/database/migrations/1793800000000-EnforceUniqueEtablissementName';
@@ -97,6 +99,8 @@ export async function creerApplicationTest(): Promise<ApplicationTest> {
       AddDocumentPartenaire1794200000000,
       AutoTransmissionEtablissements1794300000000,
       NotificationAjoutEtablissement1794400000000,
+      AddAppelCollaboration1794500000000,
+      AddAppelReponseMessageContact1794600000000,
     ],
     migrationsTableName: 'migrations_typeorm',
     synchronize: false,

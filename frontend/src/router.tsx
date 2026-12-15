@@ -66,6 +66,9 @@ const PublicPartenairesListePage = lazy(() => import("@/features/espace-public/p
 const PublicPartenaireDetailPage = lazy(() => import("@/features/espace-public/pages/PublicPartenaireDetailPage").then((m) => ({ default: m.PublicPartenaireDetailPage })))
 const PublicPartenariatsListePage = lazy(() => import("@/features/espace-public/pages/PublicPartenariatsListePage").then((m) => ({ default: m.PublicPartenariatsListePage })))
 const PublicPartenariatDetailPage = lazy(() => import("@/features/espace-public/pages/PublicPartenariatDetailPage").then((m) => ({ default: m.PublicPartenariatDetailPage })))
+const PublicAppelsCollaborationListePage = lazy(() => import("@/features/espace-public/pages/PublicAppelsCollaborationListePage").then((m) => ({ default: m.PublicAppelsCollaborationListePage })))
+const PublicAppelCollaborationDetailPage = lazy(() => import("@/features/espace-public/pages/PublicAppelCollaborationDetailPage").then((m) => ({ default: m.PublicAppelCollaborationDetailPage })))
+
 const ContactPage = lazy(() => import("@/features/espace-public/pages/ContactPage").then((m) => ({ default: m.ContactPage })))
 const RecherchePage = lazy(() => import("@/features/recherche/pages/RecherchePage").then((m) => ({ default: m.RecherchePage })))
 const SynthesePage = lazy(() => import("@/features/synthese/pages/SynthesePage").then((m) => ({ default: m.SynthesePage })))
@@ -293,6 +296,8 @@ const router = createBrowserRouter([
       { path: "/projets/:id", element: <ChargePublique><PublicProjetDetailPage /></ChargePublique> },
       { path: "/partenariats", element: <ChargePublique><PublicPartenariatsListePage /></ChargePublique> },
       { path: "/partenariats/:id", element: <ChargePublique><PublicPartenariatDetailPage /></ChargePublique> },
+      { path: "/appels-collaboration", element: <ChargePublique><PublicAppelsCollaborationListePage /></ChargePublique> },
+      { path: "/appels-collaboration/:id", element: <ChargePublique><PublicAppelCollaborationDetailPage /></ChargePublique> },
       { path: "/contact", element: <ChargePublique><ContactPage /></ChargePublique> },
       // Les chemins publics sans correspondance affichent la page 404 de la vitrine.
       { path: "*", element: <ChargePublique><PageIntrouvable /></ChargePublique> },

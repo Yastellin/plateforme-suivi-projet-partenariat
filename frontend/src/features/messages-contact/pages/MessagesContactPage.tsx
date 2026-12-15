@@ -187,6 +187,11 @@ export function MessagesContactPage() {
                             {formaterDateListe(message.date_creation)}
                           </time>
                         </span>
+                        {message.appel_collaboration ? (
+                          <span className="inline-flex w-fit rounded-full bg-[var(--color-page-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand)]">
+                            Réponse à un appel à collaboration
+                          </span>
+                        ) : null}
                         <span className="truncate text-[13px] text-[var(--color-text-primary)]">{message.sujet}</span>
                         <span className="line-clamp-2 text-[12.5px] leading-5 text-[var(--color-text-secondary)]">
                           {message.message}
@@ -209,9 +214,16 @@ export function MessagesContactPage() {
           {selection ? (
             <>
               <header className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] px-6 py-4">
+                <div className="min-w-0">
+                  {selection.appel_collaboration ? (
+                    <p className="mb-1 text-[12.5px] font-medium text-[var(--color-brand)]">
+                      Réponse à l’appel à collaboration « {selection.appel_collaboration.titre} »
+                    </p>
+                  ) : null}
                 <h2 className="min-w-0 break-words text-[20px] font-semibold leading-7 text-[var(--color-text-primary)] [overflow-wrap:anywhere]">
                   {selection.sujet}
                 </h2>
+                </div>
                 <div className="flex flex-shrink-0 items-center gap-1">
                   <a
                     href={`mailto:${selection.email}?subject=${encodeURIComponent(`Re: ${selection.sujet}`)}`}
