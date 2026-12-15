@@ -33,6 +33,7 @@ import { peutDemanderModificationProjet } from "@/features/projets/lib/demande-m
 import { BoutonDemanderModificationProjet } from "@/features/projets/components/BoutonDemanderModificationProjet"
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite"
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone"
+import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel";
 
 export function ProjetDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -229,6 +230,8 @@ export function ProjetDetailPage() {
               )}
             </PanelBody>
           </Panel>
+
+          {permissions.estPresidence ? <AppelsCollaborationPanel cible={{ projet_id: projet.id }} /> : null}
 
           {/* Une publication est toujours rattachee a un projet
               (relation un-avec-un) : creation via la fiche projet. */}

@@ -42,6 +42,21 @@ export class EspacePublicController {
     return this.espacePublicService.getAccueil();
   }
 
+  @Get('appels-collaboration')
+  @Public()
+  @ApiOperation({ summary: 'Appels à collaboration publiés' })
+  listerAppelsCollaboration() {
+    return this.espacePublicService.listerAppelsCollaborationPublies();
+  }
+
+  @Get('appels-collaboration/:id')
+  @Public()
+  @ApiOperation({ summary: 'Détail public d’un appel à collaboration' })
+  @ApiResponse({ status: 404, description: 'Appel introuvable ou non publié.' })
+  getAppelCollaboration(@Param('id', ParseUUIDPipe) id: string) {
+    return this.espacePublicService.getAppelCollaborationPublic(id);
+  }
+
   @Get('publications')
   @Public()
   @ApiOperation({ summary: 'Publications publiées par la Présidence' })

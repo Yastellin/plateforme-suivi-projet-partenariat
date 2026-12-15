@@ -434,6 +434,7 @@ export interface MessageContact {
   message: string;
   etablissement_id: string | null;
   destinataire: { nom: string; sigle: string | null } | null;
+  appel_collaboration: { id: string; titre: string } | null;
   est_lu: boolean;
   date_lecture: string | null;
   date_creation: string;

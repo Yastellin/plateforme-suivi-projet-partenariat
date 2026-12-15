@@ -99,7 +99,7 @@ describe("navigation publique partenaires et partenariats", () => {
     const nav = page.querySelector(".vt-nav")!
     const liens = [...nav.querySelectorAll("a")].map((lien) => lien.textContent?.trim())
 
-    expect(liens).toEqual(["Accueil", "Actualités", "Projets", "Partenariats", "Partenaires", "Établissements", "Contact"])
+    expect(liens).toEqual(["Accueil", "Actualités", "Projets", "Partenariats", "Partenaires", "Appels à collaboration", "Établissements", "Contact"])
     expect(nav.querySelectorAll(".vt-nav-chevron")).toHaveLength(0)
     expect(nav.querySelector('a[href="/projets"]')?.textContent).toBe("Projets")
     expect(nav.querySelector('a[href="/partenariats"]')?.textContent).toBe("Partenariats")

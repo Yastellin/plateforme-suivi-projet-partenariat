@@ -2,45 +2,38 @@
 
 import { Link } from "react-router-dom"
 import { Handshake } from "lucide-react"
-import { LIMITES_CONTACT } from "@/lib/validators/message-contact"
+import { formaterDate } from "@/lib/format"
+import { LIBELLES_CIBLE } from "@/features/espace-public/lib/appelsCollaboration"
+import type { AppelCollaborationListePublic } from "@/features/appels-collaboration/api/useAppelsCollaboration"
 
-export type TypeCollaboration = "projet" | "partenariat" | "partenaire"
-
-const LIBELLES_CIBLE: Record<TypeCollaboration, string> = {
-  projet: "ce projet",
-  partenariat: "ce partenariat",
-  partenaire: "ce partenaire",
+interface CarteAppelCollaborationProps {
+  appel: AppelCollaborationListePublic
 }
 
-interface AppelCollaborationProps {
-  type: TypeCollaboration
-  /** Nom affiché de la fiche (projet, partenariat ou partenaire). */
-  titre: string
-}
-
-// Appel à collaborer, affiché en bas d'une fiche publique. Le lien ouvre le
-// formulaire de contact avec le sujet déjà renseigné.
-export function AppelCollaboration({ type, titre }: AppelCollaborationProps) {
-  const sujet = `Proposition de collaboration : ${titre}`.slice(0, LIMITES_CONTACT.sujet.max)
-  const destination = `/contact?${new URLSearchParams({ sujet }).toString()}`
-  const identifiantTitre = `appel-collaboration-${type}`
-
+/** Carte d'un appel à collaboration dans la liste publique. */
+export function CarteAppelCollaboration({ appel }: CarteAppelCollaborationProps) {
   return (
-    <section className="vt-appel-collaboration" aria-labelledby={identifiantTitre}>
+    <article className="vt-appel-collaboration" aria-labelledby={`appel-${appel.id}`}>
       <div className="vt-appel-collaboration-texte">
         <span className="vt-appel-collaboration-icone" aria-hidden="true">
           <Handshake size={22} />
         </span>
         <div>
-          <h2 id={identifiantTitre}>Vous souhaitez collaborer ?</h2>
-          <p>
-            Décrivez votre proposition pour {LIBELLES_CIBLE[type]} dans le formulaire de contact.
+          <p className="vt-surtitre">
+            {LIBELLES_CIBLE[appel.cible_type]} : {appel.cible_nom}
+          </p>
+          <h2 id={`appel-${appel.id}`}>
+            <Link to={`/appels-collaboration/${appel.id}`}>{appel.titre}</Link>
+          </h2>
+          <p className="vt-muted">
+            {appel.type_collaboration}
+            {appel.date_limite ? ` · date limite : ${formaterDate(appel.date_limite)}` : ""}
           </p>
         </div>
       </div>
-      <Link to={destination} className="vt-btn vt-btn-primary">
-        Proposer une collaboration
+      <Link to={`/appels-collaboration/${appel.id}`} className="vt-btn vt-btn-ghost">
+        Voir l’appel
       </Link>
-    </section>
+    </article>
   )
 }

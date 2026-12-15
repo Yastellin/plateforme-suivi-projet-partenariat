@@ -30,6 +30,7 @@ import { useActionWorkflow } from "@/features/soumissions/api/useActionWorkflow"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite";
 import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone";
+import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel";
 
 export function PartenariatDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -222,6 +223,12 @@ export function PartenariatDetailPage() {
           </PanelBody>
         </Panel>
       )}
+
+      {role === "PRESIDENCE" ? (
+        <div className="mt-4">
+          <AppelsCollaborationPanel cible={{ partenariat_id: partenariat.id }} />
+        </div>
+      ) : null}
 
       {role === "PRESIDENCE" || role === "DECIDEUR" ? (
         <Panel className="mt-4">

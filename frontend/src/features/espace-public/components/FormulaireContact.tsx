@@ -15,6 +15,8 @@ import {
   type ValeursContact,
 } from "@/lib/validators/message-contact"
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 interface ConfirmationEnvoi {
   reference: string
 }
@@ -26,6 +28,10 @@ interface ConfirmationEnvoi {
 //   a l'expediteur pour un suivi.
 export function FormulaireContact() {
   const [parametres] = useSearchParams()
+  // Réponse à un appel à collaboration publié (?appel=<id>) : le sujet est alors
+  // fixé et le message est rattaché à cet appel côté Présidence.
+  const appelReponse = parametres.get("appel")
+  const appelCollaborationId = appelReponse && UUID_REGEX.test(appelReponse) ? appelReponse : null
   // Sujet prérempli par l'appel à collaborer d'une fiche publique (?sujet=...).
   const [valeurs, setValeurs] = useState<ValeursContact>(() => ({
     ...VALEURS_CONTACT_VIDES,
@@ -51,6 +57,7 @@ export function FormulaireContact() {
         sujet: donnees.sujet.trim() || "Message depuis le formulaire de contact",
         message: donnees.message.trim(),
         etablissement_id: null,
+        appel_collaboration_id: appelCollaborationId ?? undefined,
       })
       return reponse.data
     },
@@ -221,7 +228,7 @@ export function FormulaireContact() {
         id="contact-sujet"
         label="Sujet (facultatif)"
         icone={<Tag size={18} className="vt-fld-ico" aria-hidden="true" />}
-        aide="Facultatif. Pas de caractères < ou >"
+        aide={appelCollaborationId ? "Fixé automatiquement : réponse à un appel à collaboration" : "Facultatif. Pas de caractères < ou >"}
         erreur={erreurAffichee("sujet")}
         valide={champValide("sujet")}
         compteur={`${compteurSujet}/${LIMITES_CONTACT.sujet.max}`}
@@ -234,6 +241,7 @@ export function FormulaireContact() {
           onChange={(e) => modifier("sujet", e.target.value)}
           onBlur={() => marquerTouche("sujet")}
           placeholder="Sujet"
+          readOnly={Boolean(appelCollaborationId)}
           aria-invalid={!!erreurAffichee("sujet")}
         />
       </Champ>

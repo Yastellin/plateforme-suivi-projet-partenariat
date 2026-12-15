@@ -15,6 +15,7 @@ import { StorageModule } from './storage/storage.module';
 import { DocumentsModule } from './documents/documents.module';
 import { ConventionsModule } from './conventions/conventions.module';
 import { PublicationsModule } from './publications/publications.module';
+import { AppelsCollaborationModule } from './appels-collaboration/appels-collaboration.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
@@ -66,6 +67,7 @@ import { UtilisateursModule } from './utilisateurs/utilisateurs.module';
     DocumentsModule,
     ConventionsModule,
     PublicationsModule,
+    AppelsCollaborationModule,
     NotificationsModule,
     TableauDeBordModule,
     StatistiquesModule,

@@ -102,4 +102,13 @@ export class CreateMessageContactDto {
   @IsOptional()
   @IsUUID()
   etablissement_id?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Appel à collaboration publié auquel le message répond (le sujet est alors fixé par le serveur)',
+  })
+  @Transform(({ value }) => (value === '' ? undefined : value))
+  @IsOptional()
+  @IsUUID()
+  appel_collaboration_id?: string;
 }

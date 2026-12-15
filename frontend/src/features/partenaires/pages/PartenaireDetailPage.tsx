@@ -13,6 +13,7 @@ import { PartenaireCoordonnees } from "../components/PartenaireCoordonnees";
 import { ContactsSection } from "../components/ContactsSection";
 import { SectionDocumentsEntite } from "@/features/documents/components/SectionDocumentsEntite";
 import { RenouvellementPartenaireDialog } from "../components/RenouvellementPartenaireDialog";
+import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
@@ -268,6 +269,12 @@ export function PartenaireDetailPage() {
           />
         </div>
       </div>
+
+      {permissions.estPresidence ? (
+        <div className="mt-6">
+          <AppelsCollaborationPanel cible={{ partenaire_id: partenaire.id }} />
+        </div>
+      ) : null}
 
       {permissions.estPresidence ? (
         <Panel className="mt-6">

@@ -31,6 +31,8 @@ import { AddImageCouverturePublication1793600000000 } from '../../src/database/m
 import { PartenaireEtablissementFacultatif1793700000000 } from '../../src/database/migrations/1793700000000-PartenaireEtablissementFacultatif';
 import { AddRenouvellementAnnuel1794100000000 } from '../../src/database/migrations/1794100000000-AddRenouvellementAnnuel';
 import { AddDocumentPartenaire1794200000000 } from '../../src/database/migrations/1794200000000-AddDocumentPartenaire';
+import { AddAppelCollaboration1794300000000 } from '../../src/database/migrations/1794300000000-AddAppelCollaboration';
+import { AddAppelReponseMessageContact1794400000000 } from '../../src/database/migrations/1794400000000-AddAppelReponseMessageContact';
 import { demarrerBaseTest, type BaseTest } from './base-postgres';
 
 export const JWT_SECRET_TEST =
@@ -87,6 +89,8 @@ export async function creerApplicationTest(): Promise<ApplicationTest> {
       PartenaireEtablissementFacultatif1793700000000,
       AddRenouvellementAnnuel1794100000000,
       AddDocumentPartenaire1794200000000,
+      AddAppelCollaboration1794300000000,
+      AddAppelReponseMessageContact1794400000000,
     ],
     migrationsTableName: 'migrations_typeorm',
     synchronize: false,

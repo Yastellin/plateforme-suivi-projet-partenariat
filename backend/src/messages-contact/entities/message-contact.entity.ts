@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { randomBytes, randomUUID } from 'crypto';
 import { Etablissement } from '../../etablissements/entities/etablissement.entity';
+import { AppelCollaboration } from '../../appels-collaboration/entities/appel-collaboration.entity';
 
 // Référence lisible et unique d'un message (ex. MC-7K2QF9XM). Alphabet sans
 // caractères ambigus (0/O, 1/I/L) pour pouvoir la dicter ou la recopier.
@@ -30,6 +31,7 @@ export function genererReferenceMessage(): string {
 @Index(['etablissement_id'])
 @Index(['est_lu'])
 @Index(['date_creation'])
+@Index(['appel_collaboration_id'])
 export class MessageContact {
   @PrimaryColumn('uuid')
   id: string;
@@ -59,6 +61,14 @@ export class MessageContact {
   @ManyToOne(() => Etablissement, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'etablissement_id' })
   etablissement: Etablissement | null;
+
+  // Renseigné lorsque le message répond à un appel à collaboration publié.
+  @Column({ type: 'uuid', nullable: true })
+  appel_collaboration_id: string | null;
+
+  @ManyToOne(() => AppelCollaboration, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'appel_collaboration_id' })
+  appel_collaboration: AppelCollaboration | null;
 
   @Column({ default: false })
   est_lu: boolean;
