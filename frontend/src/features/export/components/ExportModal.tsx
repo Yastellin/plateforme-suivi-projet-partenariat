@@ -32,6 +32,7 @@ const FORMATS = [
 // Modal de selection du format d'export (section 7.1). Le backend genere
 // le fichier cote serveur ; le frontend declenche simplement le
 // telechargement via un blob temporaire.
+// Palette sémantique partagée ; confirmations et callbacks métier conservés.
 export function ExportModal({ ouvert, onFermer, ressource, filtres }: ExportModalProps) {
   const [format, setFormat] = useState<"pdf" | "xlsx">("pdf")
   const exportMutation = useExport()
@@ -85,10 +86,10 @@ export function ExportModal({ ouvert, onFermer, ressource, filtres }: ExportModa
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onFermer} disabled={exportMutation.isPending}>
+          <Button type="button" variant="secondary" onClick={onFermer} disabled={exportMutation.isPending}>
             Annuler
           </Button>
-          <Button onClick={gererExport} disabled={exportMutation.isPending}>
+          <Button type="button" variant="primary" onClick={gererExport} disabled={exportMutation.isPending}>
             {exportMutation.isPending ? (
               <>
                 <Loader2 size={16} className="animate-spin" />

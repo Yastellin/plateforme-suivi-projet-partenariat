@@ -26,13 +26,6 @@ vi.mock('@/hooks/usePermissions', () => ({
   }),
 }));
 
-vi.mock('@/features/projets/api/useSoumettreEnMasseProjets', () => ({
-  useSoumettreEnMasseProjets: () => ({
-    isPending: false,
-    mutateAsync: vi.fn(),
-  }),
-}));
-
 vi.mock('@/features/projets/api/useArchiverProjet', () => ({
   useArchiverProjet: () => ({
     isPending: false,
@@ -94,7 +87,7 @@ afterEach(async () => {
 });
 
 describe('liste des projets', () => {
-  it("affiche uniquement les projets propres à la Présidence dans sa liste générale", async () => {
+  it("affiche les projets de toutes origines dans la liste Présidence", async () => {
     await act(async () => {
       racine.render(
         createElement(
@@ -115,7 +108,7 @@ describe('liste des projets', () => {
         'a[aria-label="Modifier Cartographie numérique de l’Itasy"]',
       ),
     ).not.toBeNull();
-    expect(conteneur.textContent).not.toContain(
+    expect(conteneur.textContent).toContain(
       'Valorisation agricole à Toliara',
     );
     expect(

@@ -17,6 +17,9 @@ export class StatistiquesEtablissementDto {
   partenaires: number;
 
   @ApiProperty()
+  partenaires_actifs: number;
+
+  @ApiProperty()
   partenariats: number;
 
   @ApiProperty()
@@ -24,6 +27,9 @@ export class StatistiquesEtablissementDto {
 
   @ApiProperty()
   projets_actifs: number;
+
+  @ApiProperty()
+  projets_en_cours: number;
 
   @ApiProperty()
   cotutelles: number;

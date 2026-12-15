@@ -3,6 +3,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./design-tokens-uf.css";
+@import "./typography-interne.css";
 
 /* Mode sombre piloté par la classe .dark (bouton de thème), et non par les préférences du système */
 @custom-variant dark (&:where(.dark, .dark *));

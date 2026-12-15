@@ -11,6 +11,7 @@ import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { Projet } from '../projets/entities/projet.entity';
 import { Convention } from '../conventions/entities/convention.entity';
 import { CotutelleThese } from '../cotutelles/entities/cotutelle-these.entity';
+import { DocumentsService } from '../documents/documents.service';
 import { Document } from '../documents/entities/document.entity';
 import { QueryArchiveDto } from './dto/query-archive.dto';
 import { HistoriqueService } from '../historique/historique.service';
@@ -46,6 +47,7 @@ export class ArchivesService {
     @InjectRepository(Document)
     private documentRepo: Repository<Document>,
     private historique: HistoriqueService,
+    private documentsService: DocumentsService,
   ) {}
 
   async listerPartenaires(query: QueryArchiveDto, etablissementId?: string) {
@@ -351,15 +353,24 @@ export class ArchivesService {
         });
         if (!entite) throw new NotFoundException('Document archive non trouve');
 
-        // Une seule version reste active pour un même type et un même parent.
+        // Restaurer archive la version active éventuelle : c'est une mutation
+        // documentaire soumise au même propriétaire que POST/PATCH/DELETE.
+        await this.documentsService.verifierGestionDocument(
+          entite,
+          utilisateur,
+        );
+
+        // Une seule version reste active pour un même nom, type et parent.
         const versionActive = await this.documentRepo.findOne({
           where: {
             type: entite.type,
+            nom_fichier: entite.nom_fichier,
             est_archive: false,
             projet_id: entite.projet_id ?? IsNull(),
             convention_id: entite.convention_id ?? IsNull(),
             cotutelle_id: entite.cotutelle_id ?? IsNull(),
             partenariat_id: entite.partenariat_id ?? IsNull(),
+            partenaire_id: entite.partenaire_id ?? IsNull(),
           },
         });
         if (versionActive && versionActive.id !== entite.id) {

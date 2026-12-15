@@ -1,6 +1,5 @@
 import request from 'supertest';
 import { randomUUID } from 'crypto';
-import { CreateExportHistorique1793900000000 } from '../src/database/migrations/1793900000000-CreateExportHistorique';
 import {
   creerApplicationTest,
   type ApplicationTest,
@@ -24,14 +23,6 @@ describe('Exports de données de la Présidence (e2e)', () => {
     decideur = utilisateurs.find(
       (utilisateur: any) => utilisateur.role === 'DECIDEUR',
     );
-
-    const requete = ctx.dataSource.createQueryRunner();
-    await requete.connect();
-    try {
-      await new CreateExportHistorique1793900000000().up(requete);
-    } finally {
-      await requete.release();
-    }
   }, 120000);
 
   afterAll(async () => {

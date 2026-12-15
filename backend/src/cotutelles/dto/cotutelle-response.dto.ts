@@ -17,7 +17,26 @@ export class PartenaireSimpleDto {
   nom: string;
 }
 
+export class ConventionSimpleDto {
+  @ApiProperty()
+  id: string;
+  @ApiProperty()
+  titre: string;
+  @ApiProperty()
+  reference: string;
+}
+
 export class CotutelleResponseDto {
+  // Projections explicites pour la fiche de détail, pas de sérialisation des entités liées.
+  @ApiProperty({ type: EtablissementSimpleDto, nullable: true })
+  etablissement: EtablissementSimpleDto | null;
+
+  @ApiProperty({ type: PartenaireSimpleDto, nullable: true })
+  partenaire: PartenaireSimpleDto | null;
+
+  @ApiProperty({ type: ConventionSimpleDto, nullable: true })
+  convention: ConventionSimpleDto | null;
+
   @ApiProperty()
   id: string;
 

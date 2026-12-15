@@ -1,0 +1,32 @@
+/* Portée stricte au contenu authentifié : la vitrine publique et les graphiques
+ * gardent leur identité. Les composants typés portent déjà les mêmes classes.
+ * Ces règles couvrent aussi les pages anciennes sans réécrire leurs layouts. */
+.typographie-interne :where(h1):not([data-typography]) {
+  @apply text-2xl font-bold text-gray-900 tracking-tight md:text-3xl dark:text-white;
+}
+.typographie-interne :where(h2, h3):not(:where([data-typography], .kpi-titre)) {
+  @apply text-lg font-semibold text-gray-900 dark:text-gray-100;
+}
+.typographie-interne :where(dt):not([data-typography]) {
+  @apply text-xs font-semibold text-gray-500 uppercase tracking-wider dark:text-gray-400;
+}
+.typographie-interne :where(dd):not([data-typography]) {
+  @apply text-sm font-medium text-gray-900 dark:text-gray-100;
+}
+.typographie-interne :where(p):not(:where(
+  [data-typography], [data-feedback], [data-feedback] *,
+  [role="alert"], [role="alert"] *, [role="status"], [role="status"] *,
+  [data-preserve-typography], [data-preserve-typography] *, .kpi-valeur,
+  .recharts-wrapper *, button *, a *
+)) {
+  @apply text-sm text-gray-600 leading-relaxed dark:text-gray-400;
+}
+
+/* Les vrais labels de saisie restent lisibles en casse normale, contrairement
+ * aux noms de données en lecture seule. Ne pas transformer la valeur saisie. */
+.typographie-interne :where(label):not([data-typography]) {
+  @apply text-xs font-semibold text-gray-500 normal-case tracking-normal dark:text-gray-400;
+}
+.typographie-interne :where(input, textarea)::placeholder {
+  text-transform: none;
+}

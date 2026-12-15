@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/projets/pages/ProjetEditPage.tsx
 
 import { useNavigate, useParams } from 'react-router-dom';
@@ -34,7 +35,7 @@ export function ProjetEditPage() {
   }
 
   if (!projet) {
-    return <p className="text-[13.5px] text-[var(--color-text-secondary)]">Projet introuvable.</p>;
+    return <AlertMessage variant="error" as="p">Projet introuvable.</AlertMessage>;
   }
 
   if (!peutModifierProjet(projet, utilisateur?.role)) {
@@ -46,11 +47,11 @@ export function ProjetEditPage() {
         />
         <Panel>
           <PanelBody>
-            <p className="text-[13.5px] text-[var(--color-text-secondary)]">
+            <AlertMessage variant="info" as="p">
               {utilisateur?.role === 'PRESIDENCE'
                 ? "La Présidence ne peut modifier que les projets qu'elle a créés. Les données transmises par un établissement restent protégées."
-                : "Un projet d'établissement n'est plus modifiable après sa soumission."}
-            </p>
+                : "Vous ne pouvez modifier que les projets de votre établissement."}
+            </AlertMessage>
           </PanelBody>
         </Panel>
       </div>
@@ -74,7 +75,7 @@ export function ProjetEditPage() {
         <Panel className="mt-6">
           <PanelHeader titre="Documents" sousTitre="Ajoutez de nouveaux documents, modifiez leur nom ou leur type, ou téléversez une nouvelle version." />
           <PanelBody>
-            <SectionDocumentsEntite projetId={projet.id} peutModifier />
+            <SectionDocumentsEntite projetId={projet.id} peutModifier peutSupprimer />
           </PanelBody>
         </Panel>
       ) : null}

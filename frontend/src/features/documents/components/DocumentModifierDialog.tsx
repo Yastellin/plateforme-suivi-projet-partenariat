@@ -36,6 +36,7 @@ interface DocumentModifierDialogProps {
 }
 
 /** Modification des métadonnées (nom et type). Le fichier n'est pas remplacé ici. */
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function DocumentModifierDialog({ document, onFermer }: DocumentModifierDialogProps) {
   const [nom, setNom] = useState(document.nom_fichier);
   const [type, setType] = useState<TypeDocument>(document.type);
@@ -100,10 +101,10 @@ export function DocumentModifierDialog({ document, onFermer }: DocumentModifierD
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onFermer}>
+            <Button type="button" variant="secondary" onClick={onFermer}>
               Annuler
             </Button>
-            <Button type="submit" disabled={!nomNettoye || !modifie || modification.isPending}>
+            <Button variant="primary" type="submit" disabled={!nomNettoye || !modifie || modification.isPending}>
               {modification.isPending ? "Enregistrement…" : "Enregistrer"}
             </Button>
           </DialogFooter>

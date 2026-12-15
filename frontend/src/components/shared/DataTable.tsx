@@ -123,7 +123,7 @@ export function DataTable<T extends { id: string }>({
           <span>
             {plage.debut}-{plage.fin} sur {meta.total}
           </span>
-          <Button
+          <Button type="button" title="Page precedente"
             variant="outline"
             size="icon-sm"
             disabled={meta.page <= 1 || !onPageChange}
@@ -132,7 +132,7 @@ export function DataTable<T extends { id: string }>({
           >
             <ChevronLeft />
           </Button>
-          <Button
+          <Button type="button" title="Page suivante"
             variant="outline"
             size="icon-sm"
             disabled={meta.page >= meta.totalPages || !onPageChange}

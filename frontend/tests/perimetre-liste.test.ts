@@ -21,10 +21,8 @@ const donnees = [
 ]
 
 describe("périmètre des listes générales", () => {
-  it("écarte aussi les anciennes soumissions mal classées côté Présidence", () => {
-    expect(filtrerListeGenerale(donnees, "PRESIDENCE").map(({ id }) => id)).toEqual([
-      "presidence",
-    ])
+  it("conserve la page entière reçue de l’API pour la Présidence", () => {
+    expect(filtrerListeGenerale(donnees, "PRESIDENCE")).toEqual(donnees)
   })
 
   it("ne masque pas les données dans les espaces non concernés", () => {

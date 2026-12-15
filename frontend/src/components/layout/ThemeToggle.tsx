@@ -7,7 +7,7 @@ export function ThemeToggle() {
   const { theme, basculerTheme } = useTheme()
 
   return (
-    <Button
+    <Button title="Basculer le theme"
       type="button"
       variant="ghost"
       size="icon"

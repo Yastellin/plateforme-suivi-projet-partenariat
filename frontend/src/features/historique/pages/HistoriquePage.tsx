@@ -86,13 +86,9 @@ export function HistoriquePage() {
 
   return (
     <div>
+      {/* UX : un flux chronologique ne nécessite pas de compteur global. */}
       <PageHeader
         titre={estEtablissement ? "Historique de l’établissement" : "Historique"}
-        description={
-          estEtablissement
-            ? "Consultez les activités réalisées par les comptes de votre établissement."
-            : "Consultez les créations, modifications, soumissions, publications, archivages et restaurations."
-        }
       />
 
       <Panel>
@@ -184,7 +180,7 @@ export function HistoriquePage() {
               ))}
             </div>
           ) : isError ? (
-            <EmptyState
+            <EmptyState variant="error"
               icone={History}
               titre="Historique indisponible"
               description="La consultation de l'historique a échoué. Vérifiez votre connexion, puis réessayez."

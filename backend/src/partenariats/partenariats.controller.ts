@@ -73,7 +73,11 @@ export class PartenariatsController {
   @ApiOperation({ summary: 'Lister tous les partenariats' })
   @ApiResponse({ status: 200 })
   findAll(@CurrentUser() user: any, @Query() query: QueryPartenariatDto) {
-    const perimetre = determinerPerimetreListe(user, query.etablissement_id);
+    const perimetre = determinerPerimetreListe(
+      user,
+      query.etablissement_id,
+      query.vue,
+    );
     return this.partenariatsService.findAll(query, perimetre);
   }
 
@@ -161,7 +165,9 @@ export class PartenariatsController {
   @Post(':id/renouveler')
   @HttpCode(200)
   @Roles(Role.PRESIDENCE)
-  @ApiOperation({ summary: 'Renouveler un partenariat pour un an (Présidence uniquement)' })
+  @ApiOperation({
+    summary: 'Renouveler un partenariat pour un an (Présidence uniquement)',
+  })
   @ApiResponse({ status: 200, type: PartenariatResponseDto })
   renouveler(@CurrentUser() user: any, @Param('id', ParseUUIDPipe) id: string) {
     return this.partenariatsService.renouveler(id, {

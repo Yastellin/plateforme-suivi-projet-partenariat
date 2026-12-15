@@ -41,6 +41,9 @@ export class CompteursGlobauxDto {
   projets_en_cours: number;
 
   @ApiProperty()
+  projets_en_retard: number;
+
+  @ApiProperty()
   conventions: number;
 
   @ApiProperty()
@@ -104,5 +107,5 @@ export class TableauDeBordResponseDto {
   conventions_par_statut: ConventionsParStatutDto;
 
   @ApiProperty({ example: 'GLOBAL' })
-  perimetre: 'GLOBAL' | 'ETABLISSEMENT';
+  perimetre: 'GLOBAL' | 'ETABLISSEMENT' | 'PRESIDENCE';
 }

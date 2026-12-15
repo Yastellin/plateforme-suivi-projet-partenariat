@@ -1,9 +1,11 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/auth/pages/ResetPasswordPage.tsx
 
+import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link, useSearchParams } from "react-router-dom"
-import { CheckCircle2, Loader2, Lock, ShieldAlert, TriangleAlert } from "lucide-react"
+import { Loader2, Lock } from "lucide-react"
 import { toast } from "sonner"
 
 import { PasswordInput } from "@/components/forms/inputs/PasswordInput"
@@ -25,25 +27,14 @@ const CLASSE_LIEN_RETOUR =
   "flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[var(--color-brand)] hover:text-[var(--color-brand-hover)] hover:underline"
 
 function Panneau({ ton, titre, message }: { ton: "succes" | "erreur"; titre: string; message: string }) {
-  const Icone = ton === "succes" ? CheckCircle2 : ShieldAlert
-
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <Icone
-          className={`mt-0.5 h-5 w-5 shrink-0 ${
-            ton === "succes" ? "text-[var(--status-actif-fg)]" : "text-[var(--status-attente-fg)]"
-          }`}
-        />
-        <div>
-          <p className="text-[14px] font-bold">{titre}</p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--color-text-secondary)]">{message}</p>
-        </div>
-      </div>
-    </div>
+    <AlertMessage variant={ton === "succes" ? "success" : "error"} title={titre}>
+      {message}
+    </AlertMessage>
   )
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ResetPasswordPage() {
   const [parametres] = useSearchParams()
   const token = parametres.get("token") ?? ""
@@ -131,17 +122,9 @@ export function ResetPasswordPage() {
       description="Définissez le mot de passe qui remplacera l'ancien."
     >
       {erreurToken ? (
-        <div className="mb-4 flex items-start gap-3 rounded-[var(--radius-sm)] border border-[var(--status-attente-bg)] bg-[var(--status-attente-bg)] px-4 py-3.5">
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-attente-fg)]" />
-          <div>
-            <p className="text-[12.5px] font-semibold text-[var(--status-attente-fg)]">
-              Ce lien ne peut plus être utilisé
-            </p>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              {erreurToken}
-            </p>
-          </div>
-        </div>
+        <AlertMessage variant="error" className="mb-4" title="Ce lien ne peut plus être utilisé">
+          {erreurToken}
+        </AlertMessage>
       ) : null}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -169,14 +152,14 @@ export function ResetPasswordPage() {
           />
         </div>
 
-        <button type="submit" disabled={boutonBloque} className={`${CLASSE_BOUTON_PRIMAIRE} mb-4`}>
+        <Button variant="primary" type="submit" disabled={boutonBloque} className="mb-4 w-full">
           {reinitialisation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
           {secondesRestantes > 0
             ? `Réessayez dans ${secondesRestantes}s`
             : reinitialisation.isPending
               ? "Enregistrement en cours…"
               : "Définir le mot de passe"}
-        </button>
+        </Button>
 
         <Link to="/connexion" className={CLASSE_LIEN_RETOUR}>
           Retour à la connexion

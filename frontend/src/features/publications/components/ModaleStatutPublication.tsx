@@ -1,5 +1,7 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/components/ModaleStatutPublication.tsx
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useId, useRef } from "react"
 import { EyeOff, Globe, Loader2 } from "lucide-react"
 
@@ -22,8 +24,6 @@ const CONFIGURATION = {
     texte:
       "La publication ne sera plus visible par le public. Elle reste enregistrée en brouillon et pourra être republiée à tout moment.",
     libelleBouton: "Retirer",
-    classeBouton:
-      "bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-400",
   },
   PUBLIER: {
     icone: Globe,
@@ -32,11 +32,10 @@ const CONFIGURATION = {
     titre: "Publier sur l'espace public ?",
     texte: "La publication deviendra visible par tous les visiteurs de l'espace public.",
     libelleBouton: "Publier",
-    classeBouton:
-      "bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400",
   },
 } as const
 
+// Palette sémantique partagée ; confirmations et callbacks métier conservés.
 export function ModaleStatutPublication({
   action,
   titrePublication,
@@ -92,33 +91,30 @@ export function ModaleStatutPublication({
         </p>
 
         {erreur ? (
-          <p
-            role="alert"
-            className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-400/10 dark:text-red-300"
-          >
+          <AlertMessage variant="error" as="p" className="mt-4">
             {erreur}
-          </p>
+          </AlertMessage>
         ) : null}
 
         <div className="mt-6 flex justify-end gap-2">
-          <button
+          <Button
+            variant="secondary"
             ref={boutonAnnulerRef}
             type="button"
             onClick={onAnnuler}
             disabled={enCours}
-            className="inline-flex h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-black/5 disabled:opacity-60 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
           >
             Annuler
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={action === "RETIRER" ? "danger" : "primary"}
             type="button"
             onClick={onConfirmer}
             disabled={enCours}
-            className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-60 ${config.classeBouton}`}
           >
             {enCours ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             {config.libelleBouton}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

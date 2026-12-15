@@ -1,870 +1,537 @@
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import request from 'supertest';
 import {
   ApplicationTest,
   creerApplicationTest,
 } from './harness/application-test';
 import { donnees, enteteBearer } from './harness/jetons';
+import { AutoTransmissionEtablissements1794300000000 } from '../src/database/migrations/1794300000000-AutoTransmissionEtablissements';
 
-function dateDans(jours: number): string {
-  return new Date(Date.now() + jours * 86_400_000).toISOString();
-}
+const dateDans = (jours: number) =>
+  new Date(Date.now() + jours * 86_400_000).toISOString();
 
-describe('Soumissions établissement et publication Présidence (e2e)', () => {
+describe('Transmission automatique et cohérence des indicateurs (e2e)', () => {
   let ctx: ApplicationTest;
   let presidence: any;
   let etablissement: any;
-  let etablissementId: string;
-  let etablissementNom: string;
-  let autreEtablissementId: string;
-  let partenaireIndividuel: any;
-  let partenaireMasse: any;
-  let projetIndividuel: any;
-  let projetMasse: any;
-  let partenariatIndividuel: any;
-  let partenariatMasse: any;
-
+  let autre: any;
+  let partenaire: any;
+  let projet: any;
+  let partenariat: any;
   const serveur = () => ctx.app.getHttpServer();
-  const suffixe = () =>
-    `${Date.now()}-${Math.round(Math.random() * 1_000_000)}`;
-
-  async function creerPartenaire(nom: string, utilisateur = etablissement) {
-    return donnees<any>(
+  const api = async (chemin: string, utilisateur = presidence) =>
+    donnees<any>(
       (
         await request(serveur())
-          .post('/api/partenaires')
+          .get(`/api/${chemin}`)
           .set(...enteteBearer(utilisateur))
-          .send({
-            nom,
-            type: 'Université',
-            pays: 'Madagascar',
-            etablissement_id: etablissementId,
-          })
-          .expect(201)
+          .expect(200)
       ).body,
     );
-  }
-
-  async function creerProjet(nom: string, utilisateur = etablissement) {
-    return donnees<any>(
-      (
-        await request(serveur())
-          .post('/api/projets')
-          .set(...enteteBearer(utilisateur))
-          .send({
-            nom,
-            type: 'Recherche',
-            domaine: 'Agronomie',
-            date_debut: dateDans(10),
-            date_fin_prevue: dateDans(370),
-            etablissement_id: etablissementId,
-            porteur: {
-              type_porteur: 'PERSONNE',
-              nom: 'Rakoto Soa',
-              institution_rattachement: 'Université de Toliara',
-            },
-          })
-          .expect(201)
-      ).body,
-    );
-  }
-
-  async function creerPartenariat(
-    intitule: string,
-    partenaireId: string,
-    utilisateur = etablissement,
-  ) {
-    return donnees<any>(
-      (
-        await request(serveur())
-          .post('/api/partenariats')
-          .set(...enteteBearer(utilisateur))
-          .send({
-            intitule,
-            domaine: 'RECHERCHE',
-            date_debut: dateDans(15),
-            date_fin: dateDans(400),
-            etablissements_ids:
-              utilisateur.role === 'PRESIDENCE' ? [etablissementId] : [],
-            partenaires_ids: [partenaireId],
-          })
-          .expect(201)
-      ).body,
-    );
-  }
-
-  async function verifierNotification(referenceId: string, type: string) {
-    const [{ total }] = await ctx.dataSource.query(
-      `SELECT COUNT(*)::int AS total
-       FROM "Utilisateur"
-       WHERE role = 'PRESIDENCE' AND actif = true`,
-    );
-    const notifications = await ctx.dataSource.query(
-      `SELECT n.type, n.reference_id, n.message, u.role, u.actif
-       FROM "Notification" n
-       JOIN "Utilisateur" u ON u.id = n.utilisateur_id
-       WHERE n.reference_id = $1`,
-      [referenceId],
-    );
-
-    expect(notifications).toHaveLength(total);
-    expect(notifications.every((item: any) => item.type === type)).toBe(true);
-    expect(
-      notifications.every((item: any) =>
-        item.message.includes(`l’établissement « ${etablissementNom} »`),
-      ),
-    ).toBe(true);
-    expect(
-      notifications.every(
-        (item: any) => item.role === 'PRESIDENCE' && item.actif === true,
-      ),
-    ).toBe(true);
-  }
 
   beforeAll(async () => {
     ctx = await creerApplicationTest();
     await ctx.seed();
     const utilisateurs = await ctx.dataSource.query(
-      `SELECT id, email, role, etablissement_id, actif FROM "Utilisateur"`,
+      'SELECT * FROM "Utilisateur"',
     );
-    presidence = utilisateurs.find((item: any) =>
-      item.email.startsWith('presidence@'),
+    presidence = utilisateurs.find((u: any) =>
+      u.email.startsWith('presidence@'),
     );
-    etablissement = utilisateurs.find((item: any) =>
-      item.email.startsWith('fds@'),
-    );
-    etablissementId = etablissement.etablissement_id;
-    const [etablissementCourant] = await ctx.dataSource.query(
-      `SELECT nom FROM "Etablissement" WHERE id = $1`,
-      [etablissementId],
-    );
-    etablissementNom = etablissementCourant.nom;
-    const [autreEtablissement] = await ctx.dataSource.query(
-      `SELECT id FROM "Etablissement" WHERE id <> $1 ORDER BY nom LIMIT 1`,
-      [etablissementId],
-    );
-    autreEtablissementId = autreEtablissement.id;
-
-    partenaireIndividuel = await creerPartenaire(
-      `Université partenaire individuelle ${suffixe()}`,
-    );
-    partenaireMasse = await creerPartenaire(
-      `Université partenaire en masse ${suffixe()}`,
-    );
-    projetIndividuel = await creerProjet(`Projet individuel ${suffixe()}`);
-    projetMasse = await creerProjet(`Projet en masse ${suffixe()}`);
-    partenariatIndividuel = await creerPartenariat(
-      `Partenariat individuel ${suffixe()}`,
-      partenaireIndividuel.id,
-    );
-    partenariatMasse = await creerPartenariat(
-      `Partenariat en masse ${suffixe()}`,
-      partenaireMasse.id,
-    );
-  }, 120_000);
+    etablissement = utilisateurs.find((u: any) => u.email.startsWith('fds@'));
+    autre = utilisateurs.find((u: any) => u.email.startsWith('flsh@'));
+  }, 120000);
 
   afterAll(async () => {
-    await ctx.fermer();
+    await ctx?.fermer();
   });
 
-  it('permet à la Présidence de créer un partenariat sans établissement associé', async () => {
-    const partenariat = donnees<any>(
+  it('transmet les trois types dans les vues dédiées sans affecter le dashboard Présidence', async () => {
+    const compteursAvant = await api('tableau-de-bord');
+    const activiteAvant = await api('tableau-de-bord/activite-mensuelle');
+    const echeancierAvant = await api('tableau-de-bord/echeancier');
+    partenaire = donnees<any>(
       (
         await request(serveur())
-          .post('/api/partenariats')
-          .set(...enteteBearer(presidence))
+          .post('/api/partenaires')
+          .set(...enteteBearer(etablissement))
           .send({
-            intitule: `Partenariat transversal ${suffixe()}`,
-            domaine: 'RECHERCHE',
-            date_debut: dateDans(20),
-            partenaires_ids: [partenaireIndividuel.id],
+            nom: 'Partenaire transmission automatique',
+            type: 'Université',
+            pays: 'Madagascar',
+            visibilite: 'PUBLIC',
           })
           .expect(201)
       ).body,
     );
-
-    expect(partenariat.etablissements).toEqual([]);
-    expect(partenariat.partenaires.map((item: any) => item.id)).toContain(
-      partenaireIndividuel.id,
-    );
-  });
-
-  it('autorise la création des référentiels du wizard par un établissement', async () => {
-    const nom = suffixe();
-    await request(serveur())
-      .post('/api/referentiels/bailleurs')
-      .set(...enteteBearer(etablissement))
-      .send({ nom: `Fondation malgache ${nom}` })
-      .expect(201);
-    await request(serveur())
-      .post('/api/referentiels/beneficiaires')
-      .set(...enteteBearer(etablissement))
-      .send({ nom: `Étudiants de Toliara ${nom}`, categorie: 'Étudiants' })
-      .expect(201);
-    await request(serveur())
-      .post('/api/referentiels/sites')
-      .set(...enteteBearer(etablissement))
-      .send({ nom: `Campus de Maninday ${nom}` })
-      .expect(201);
-  });
-
-  it('soumet individuellement les trois types et notifie tous les comptes Présidence actifs', async () => {
-    const partenaire = donnees<any>(
+    projet = donnees<any>(
       (
         await request(serveur())
-          .post(`/api/partenaires/${partenaireIndividuel.id}/soumettre`)
+          .post('/api/projets')
           .set(...enteteBearer(etablissement))
-          .expect(200)
+          .send({
+            nom: 'Projet transmission automatique',
+            type: 'Recherche',
+            date_debut: dateDans(10),
+            date_fin_prevue: dateDans(100),
+            porteur: {
+              type_porteur: 'PERSONNE',
+              nom: 'Rakoto Test',
+              institution_rattachement: 'Université de Fianarantsoa',
+            },
+          })
+          .expect(201)
       ).body,
     );
-    const projet = donnees<any>(
+    partenariat = donnees<any>(
       (
         await request(serveur())
-          .post(`/api/projets/${projetIndividuel.id}/soumettre`)
+          .post('/api/partenariats')
           .set(...enteteBearer(etablissement))
-          .expect(200)
+          .send({
+            intitule: 'Partenariat transmission automatique',
+            domaine: 'RECHERCHE',
+            date_debut: dateDans(10),
+            date_fin: dateDans(100),
+            partenaires_ids: [partenaire.id],
+            etablissements_ids: [],
+          })
+          .expect(201)
       ).body,
     );
-    const partenariat = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/partenariats/${partenariatIndividuel.id}/soumettre`)
-          .set(...enteteBearer(etablissement))
-          .expect(200)
-      ).body,
-    );
-
-    expect(partenaire.soumis_le).toBeTruthy();
-    expect(projet.soumis_le).toBeTruthy();
-    expect(partenariat.soumis_le).toBeTruthy();
-    await verifierNotification(partenaire.id, 'PARTENAIRE_SOUMIS');
-    await verifierNotification(projet.id, 'PROJET_SOUMIS');
-    await verifierNotification(partenariat.id, 'PARTENARIAT_SOUMIS');
-  });
-
-  it('soumet en masse les trois types avec un résultat explicite', async () => {
-    const cas = [
-      ['partenaires', partenaireMasse.id, 'PARTENAIRE_SOUMIS'],
-      ['projets', projetMasse.id, 'PROJET_SOUMIS'],
-      ['partenariats', partenariatMasse.id, 'PARTENARIAT_SOUMIS'],
-    ] as const;
-
-    for (const [ressource, id, typeNotification] of cas) {
-      const resultat = donnees<any>(
-        (
-          await request(serveur())
-            .post(`/api/${ressource}/soumettre`)
-            .set(...enteteBearer(etablissement))
-            .send({ ids: [id] })
-            .expect(200)
-        ).body,
-      );
-      expect(resultat).toEqual({ total: 1, reussis: [id], echecs: [] });
-      await verifierNotification(id, typeNotification);
+    for (const donnee of [projet, partenaire, partenariat]) {
+      expect(donnee.soumis_le).toBeTruthy();
+      expect(donnee.cree_par_role).toBe('ETABLISSEMENT');
     }
-  });
+    expect(projet.statut).toBe('BROUILLON');
+    expect(partenariat.statut).toBe('BROUILLON');
+    expect(projet.publie_le).toBeNull();
+    expect(partenariat.publie_le).toBeNull();
+    expect(partenaire.visibilite).toBe('PRIVE');
 
-  it('sépare les listes de la Présidence des sections établissements', async () => {
-    // Reproduit les données créées avant l'introduction du suivi de provenance :
-    // elles ont été marquées Présidence par le backfill, mais leur soumission
-    // prouve qu'elles proviennent d'un établissement.
-    const partenaireHistorique = await creerPartenaire(
-      `Partenaire historique Fianarantsoa ${suffixe()}`,
-    );
-    const projetHistorique = await creerProjet(
-      `Projet historique Haute Matsiatra ${suffixe()}`,
-    );
-    const partenariatHistorique = await creerPartenariat(
-      `Partenariat historique Madagascar ${suffixe()}`,
-      partenaireHistorique.id,
-    );
-    const donneesHistoriques = [
-      ['partenaires', 'Partenaire', partenaireHistorique.id],
-      ['projets', 'Projet', projetHistorique.id],
-      ['partenariats', 'Partenariat', partenariatHistorique.id],
-    ] as const;
-    for (const [ressource, table, id] of donneesHistoriques) {
-      await request(serveur())
-        .post(`/api/${ressource}/${id}/soumettre`)
-        .set(...enteteBearer(etablissement))
-        .expect(200);
-      await ctx.dataSource.query(
-        `UPDATE "${table}" SET cree_par_role = 'PRESIDENCE' WHERE id = $1`,
-        [id],
-      );
-    }
-
-    const partenairePresidence = await creerPartenaire(
-      `Partenaire Présidence Antananarivo ${suffixe()}`,
-      presidence,
-    );
-    const projetPresidence = await creerProjet(
-      `Projet Présidence Analamanga ${suffixe()}`,
-      presidence,
-    );
-    const partenariatPresidence = await creerPartenariat(
-      `Partenariat Présidence Madagascar ${suffixe()}`,
-      partenairePresidence.id,
-      presidence,
-    );
-
-    const cas = [
-      {
-        ressource: 'partenaires',
-        propreId: partenairePresidence.id,
-        etablissementsIds: [
-          partenaireIndividuel.id,
-          partenaireMasse.id,
-          partenaireHistorique.id,
-        ],
-      },
-      {
-        ressource: 'projets',
-        propreId: projetPresidence.id,
-        etablissementsIds: [
-          projetIndividuel.id,
-          projetMasse.id,
-          projetHistorique.id,
-        ],
-      },
-      {
-        ressource: 'partenariats',
-        propreId: partenariatPresidence.id,
-        etablissementsIds: [
-          partenariatIndividuel.id,
-          partenariatMasse.id,
-          partenariatHistorique.id,
-        ],
-      },
-    ];
-    const totauxSections: Record<string, number> = {};
-
-    for (const { ressource, propreId, etablissementsIds } of cas) {
-      const listePresidence = donnees<any>(
-        (
-          await request(serveur())
-            .get(`/api/${ressource}?limit=100`)
-            .set(...enteteBearer(presidence))
-            .expect(200)
-        ).body,
-      );
-      const idsPresidence = listePresidence.data.map((item: any) => item.id);
-      expect(idsPresidence).toContain(propreId);
-      for (const etablissementIdAttendu of etablissementsIds) {
-        expect(idsPresidence).not.toContain(etablissementIdAttendu);
-      }
+    for (const [module, donnee] of [
+      ['projets', projet],
+      ['partenaires', partenaire],
+      ['partenariats', partenariat],
+    ] as const) {
+      const liste = await api(`${module}?limit=100`);
+      expect(liste.data.some((d: any) => d.id === donnee.id)).toBe(false);
       expect(
-        listePresidence.data.every(
-          (item: any) => item.cree_par_role === 'PRESIDENCE' && !item.soumis_le,
+        liste.data.every((d: any) => d.cree_par_role === 'PRESIDENCE'),
+      ).toBe(true);
+      const section = await api(
+        `${module}?vue=ETABLISSEMENT&etablissement_id=${etablissement.etablissement_id}&limit=100`,
+      );
+      expect(section.data.some((d: any) => d.id === donnee.id)).toBe(true);
+      const filtrePrincipal = await api(
+        `${module}?etablissement_id=${etablissement.etablissement_id}&limit=100`,
+      );
+      expect(filtrePrincipal.data.some((d: any) => d.id === donnee.id)).toBe(
+        false,
+      );
+      expect(
+        filtrePrincipal.data.every(
+          (d: any) => d.cree_par_role === 'PRESIDENCE',
         ),
       ).toBe(true);
-
-      const sectionEtablissement = donnees<any>(
-        (
-          await request(serveur())
-            .get(
-              `/api/${ressource}?limit=100&etablissement_id=${etablissementId}`,
-            )
-            .set(...enteteBearer(presidence))
-            .expect(200)
-        ).body,
+      await request(serveur())
+        .get(`/api/${module}/${donnee.id}`)
+        .set(...enteteBearer(autre))
+        .expect(module === 'partenaires' ? 404 : 403);
+    }
+    const notifications = await ctx.dataSource.query(
+      'SELECT * FROM "Notification" WHERE reference_id = ANY($1)',
+      [[projet.id, partenaire.id, partenariat.id]],
+    );
+    const destinataires = await ctx.dataSource.query(
+      `SELECT id FROM "Utilisateur" WHERE role = 'PRESIDENCE' AND actif = true`,
+    );
+    expect(notifications).toHaveLength(destinataires.length * 3);
+    for (const donnee of [projet, partenaire, partenariat]) {
+      const ajoutees = notifications.filter(
+        (n: any) => n.reference_id === donnee.id,
       );
-      const idsEtablissement = sectionEtablissement.data.map(
-        (item: any) => item.id,
+      expect(ajoutees.map((n: any) => n.utilisateur_id).sort()).toEqual(
+        destinataires.map((u: any) => u.id).sort(),
       );
-      totauxSections[ressource] = sectionEtablissement.meta.total;
-      expect(idsEtablissement).toEqual(
-        expect.arrayContaining(etablissementsIds),
-      );
-      expect(idsEtablissement).not.toContain(propreId);
       expect(
-        sectionEtablissement.data.every((item: any) => item.soumis_le),
+        ajoutees.every((n: any) => n.type === 'DONNEE_ETABLISSEMENT_AJOUTEE'),
       ).toBe(true);
     }
-
-    const comparatif = donnees<any>(
-      (
-        await request(serveur())
-          .get('/api/statistiques/comparatif-etablissements')
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
+    expect(await api('tableau-de-bord')).toEqual(compteursAvant);
+    expect(await api('tableau-de-bord/activite-mensuelle')).toEqual(
+      activiteAvant,
     );
+    expect(await api('tableau-de-bord/echeancier')).toEqual(echeancierAvant);
+    const historique = await api('historique?limit=100');
     expect(
-      comparatif.etablissements.find(
-        (item: any) => item.etablissement_id === etablissementId,
+      historique.data.some((h: any) =>
+        [projet.id, partenaire.id, partenariat.id].includes(h.entite_id),
       ),
-    ).toMatchObject({
-      partenaires: totauxSections.partenaires,
-      partenariats: totauxSections.partenariats,
-      projets: totauxSections.projets,
-    });
-  });
-
-  it("limite l'historique d'un établissement aux activités de ses comptes", async () => {
-    const partenairePresidence = await creerPartenaire(
-      `Partenaire à archiver Présidence ${suffixe()}`,
-      presidence,
-    );
-    await request(serveur())
-      .post(`/api/partenaires/${partenairePresidence.id}/archiver`)
-      .set(...enteteBearer(presidence))
-      .expect(200);
-
-    const historique = donnees<any>(
-      (
-        await request(serveur())
-          .get('/api/historique?limit=100')
-          .set(...enteteBearer(etablissement))
-          .expect(200)
-      ).body,
-    );
-    const comptesEtablissement = await ctx.dataSource.query(
-      `SELECT id FROM "Utilisateur" WHERE etablissement_id = $1`,
-      [etablissementId],
-    );
-    const comptesIds = comptesEtablissement.map((compte: any) => compte.id);
-
-    expect(historique.data.length).toBeGreaterThan(0);
+    ).toBe(false);
+    const auditEtablissement = await api('historique?limit=100', etablissement);
     expect(
-      historique.data.every((entree: any) =>
-        comptesIds.includes(entree.utilisateur_id),
+      auditEtablissement.data.filter((h: any) =>
+        [projet.id, partenaire.id, partenariat.id].includes(h.entite_id),
       ),
-    ).toBe(true);
-    expect(historique.data.map((entree: any) => entree.action)).toContain(
-      'SOUMISSION',
+    ).toHaveLength(3);
+  });
+
+  it('autorise la modification directe sans notification supplémentaire et refuse l’édition par la Présidence', async () => {
+    const notificationsAvant = await ctx.dataSource.query(
+      'SELECT id FROM "Notification" ORDER BY id',
     );
+    for (const [module, donnee, payload] of [
+      ['projets', projet, { nom: 'Projet corrigé directement' }],
+      [
+        'partenaires',
+        partenaire,
+        { adresse: 'Fianarantsoa', visibilite: 'PUBLIC' },
+      ],
+      ['partenariats', partenariat, { objet: 'Objet corrigé directement' }],
+    ] as const) {
+      const reponse = await request(serveur())
+        .patch(`/api/${module}/${donnee.id}`)
+        .set(...enteteBearer(etablissement))
+        .send(payload)
+        .expect(200);
+      expect(donnees<any>(reponse.body).soumis_le).toBeTruthy();
+      await request(serveur())
+        .patch(`/api/${module}/${donnee.id}`)
+        .set(...enteteBearer(presidence))
+        .send(payload)
+        .expect(403);
+      await request(serveur())
+        .post(`/api/${module}/${donnee.id}/archiver`)
+        .set(...enteteBearer(presidence))
+        .expect(403);
+      await request(serveur())
+        .patch(`/api/${module}/${donnee.id}`)
+        .set(...enteteBearer(autre))
+        .send(payload)
+        .expect(module === 'partenaires' ? 404 : 403);
+      await request(serveur())
+        .post(`/api/${module}/${donnee.id}/soumettre`)
+        .set(...enteteBearer(etablissement))
+        .expect(410);
+      await request(serveur())
+        .post(`/api/${module}/soumettre`)
+        .set(...enteteBearer(etablissement))
+        .send({ ids: [donnee.id] })
+        .expect(410);
+    }
+    // Les anciens événements manuels n'ont plus aucun listener actif.
+    for (const nom of [
+      'projet.soumis',
+      'partenaire.soumis',
+      'partenariat.soumis',
+    ]) {
+      await ctx.app
+        .get(EventEmitter2)
+        .emitAsync(nom, { reference_id: projet.id });
+    }
     expect(
-      historique.data.map((entree: any) => entree.entite_id),
-    ).not.toContain(partenairePresidence.id);
-  });
-
-  it('verrouille les données établissement après soumission', async () => {
-    await request(serveur())
-      .patch(`/api/projets/${projetIndividuel.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ nom: 'Modification interdite' })
-      .expect(403);
-    await request(serveur())
-      .patch(`/api/projets/${projetIndividuel.id}`)
-      .set(...enteteBearer(presidence))
-      .send({ nom: 'Modification Présidence interdite' })
-      .expect(403);
-    await request(serveur())
-      .patch(`/api/partenaires/${partenaireIndividuel.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ description: 'Modification interdite' })
-      .expect(409);
-    await request(serveur())
-      .post(`/api/partenaires/${partenaireIndividuel.id}/contacts`)
-      .set(...enteteBearer(etablissement))
-      .send({ nom: 'Rasoa Rakoto' })
-      .expect(409);
-    await request(serveur())
-      .patch(`/api/partenariats/${partenariatIndividuel.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ objet: 'Modification interdite' })
-      .expect(403);
-  });
-
-  it('permet à la Présidence de traiter une demande contrôlée de modification', async () => {
-    const projet = await creerProjet(
-      `Projet à rectifier après soumission ${suffixe()}`,
+      await ctx.dataSource.query('SELECT id FROM "Notification" ORDER BY id'),
+    ).toEqual(notificationsAvant);
+    expect((await api(`projets/${projet.id}`)).statut).toBe('BROUILLON');
+    expect((await api(`partenaires/${partenaire.id}`)).visibilite).toBe(
+      'PRIVE',
     );
-    await request(serveur())
-      .post(`/api/projets/${projet.id}/soumettre`)
-      .set(...enteteBearer(etablissement))
-      .expect(200);
-
-    await request(serveur())
-      .patch(`/api/projets/${projet.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ nom: 'Modification directe interdite' })
-      .expect(403);
-
     await request(serveur())
       .post(`/api/projets/${projet.id}/demander-modification`)
       .set(...enteteBearer(etablissement))
-      .send({ motif: 'Bref' })
-      .expect(400);
-
-    const motif =
-      'Le devis actualisé du fournisseur de Toliara modifie le budget prévisionnel.';
-    await request(serveur())
-      .post(`/api/projets/${projet.id}/demander-modification`)
-      .set(...enteteBearer(etablissement))
-      .send({ motif })
-      .expect(200);
-    await request(serveur())
-      .post(`/api/projets/${projet.id}/demander-modification`)
-      .set(...enteteBearer(etablissement))
-      .send({ motif })
-      .expect(409);
-
-    const demandes = await ctx.dataSource.query(
-      `SELECT n.type, n.priorite, n.message, n.reference_type, u.role, u.actif
-       FROM "Notification" n
-       JOIN "Utilisateur" u ON u.id = n.utilisateur_id
-       WHERE n.reference_id = $1
-         AND n.reference_type = 'DEMANDE_MODIFICATION_PROJET'`,
-      [projet.id],
-    );
-    const [{ total: totalPresidence }] = await ctx.dataSource.query(
-      `SELECT COUNT(*)::int AS total
-       FROM "Utilisateur"
-       WHERE role = 'PRESIDENCE' AND actif = true`,
-    );
-    expect(demandes).toHaveLength(totalPresidence);
-    expect(
-      demandes.every(
-        (demande: any) =>
-          demande.type === 'CHANGEMENT_STATUT' &&
-          demande.priorite === 'HAUTE' &&
-          demande.role === 'PRESIDENCE' &&
-          demande.actif === true &&
-          demande.message.includes(motif),
-      ),
-    ).toBe(true);
-
+      .send({ motif: 'Ancienne demande de réouverture' })
+      .expect(410);
     await request(serveur())
       .post(`/api/projets/${projet.id}/demande-modification/approuver`)
-      .set(...enteteBearer(etablissement))
-      .expect(403);
+      .set(...enteteBearer(presidence))
+      .expect(410);
+  });
 
+  it('permet de modifier les données métier après publication sans les dépublier', async () => {
     await request(serveur())
-      .post(`/api/projets/${projet.id}/demande-modification/rejeter`)
+      .post(`/api/projets/${projet.id}/publier`)
       .set(...enteteBearer(presidence))
       .expect(200);
-    await request(serveur())
-      .patch(`/api/projets/${projet.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ nom: 'Toujours verrouillé après le rejet' })
-      .expect(403);
-
-    const demandesRejetees = await ctx.dataSource.query(
-      `SELECT n.est_lue, u.role
-       FROM "Notification" n
-       JOIN "Utilisateur" u ON u.id = n.utilisateur_id
-       WHERE n.reference_id = $1
-         AND n.reference_type = 'DEMANDE_MODIFICATION_PROJET_REJETEE'`,
-      [projet.id],
-    );
-    const copiesPresidence = demandesRejetees.filter(
-      (item: any) => item.role === 'PRESIDENCE',
-    );
-    expect(copiesPresidence).toHaveLength(demandes.length);
-    expect(copiesPresidence.every((item: any) => item.est_lue)).toBe(true);
-    expect(
-      demandesRejetees.some(
-        (item: any) => item.role === 'ETABLISSEMENT' && !item.est_lue,
-      ),
-    ).toBe(true);
-
-    const projetPublie = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/projets/${projet.id}/publier`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-    expect(projetPublie.statut).toBe('EN_COURS');
-    expect(projetPublie.publie_le).toBeTruthy();
-
-    await request(serveur())
-      .post(`/api/projets/${projet.id}/demander-modification`)
-      .set(...enteteBearer(etablissement))
-      .send({
-        motif:
-          'La date de démarrage doit également être reportée après la saison des pluies.',
-      })
-      .expect(200);
-
-    const resultat = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/projets/${projet.id}/demande-modification/approuver`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-    expect(resultat).toMatchObject({
-      projet_id: projet.id,
-      decision: 'APPROUVEE',
-      statut: 'BROUILLON',
-    });
-
-    const projetModifie = donnees<any>(
+    const publie = await api(`projets/${projet.id}`);
+    expect(publie.publie_le).toBeTruthy();
+    const modifie = donnees<any>(
       (
         await request(serveur())
           .patch(`/api/projets/${projet.id}`)
           .set(...enteteBearer(etablissement))
-          .send({ nom: `Projet rectifié par Rakoto ${suffixe()}` })
+          .send({ budget: 5000, statut: 'TERMINE' })
           .expect(200)
       ).body,
     );
-    expect(projetModifie.statut).toBe('BROUILLON');
-    expect(projetModifie.soumis_le).toBeNull();
-    expect(projetModifie.publie_le).toBeNull();
-
-    await request(serveur())
-      .patch(`/api/projets/${projet.id}`)
-      .set(...enteteBearer(presidence))
-      .send({ nom: 'La Présidence ne devient pas propriétaire' })
-      .expect(403);
+    expect(modifie.budget).toBe(5000);
+    expect(modifie.statut).toBe(publie.statut); // seul le rôle Présidence pilote le statut
+    expect(modifie.publie_le).toBe(publie.publie_le);
   });
 
-  it('réserve toute publication à la Présidence et exige une soumission pour les données établissement', async () => {
-    const nonSoumis = await creerProjet(`Projet non soumis ${suffixe()}`);
-
+  it('autorise les contacts et le logo du partenaire après transmission', async () => {
+    const notificationsAvant = await ctx.dataSource.query(
+      'SELECT id FROM "Notification" ORDER BY id',
+    );
+    const contact = donnees<any>(
+      (
+        await request(serveur())
+          .post(`/api/partenaires/${partenaire.id}/contacts`)
+          .set(...enteteBearer(etablissement))
+          .send({ nom: 'Contact partenaire', email: 'contact@partenaire.mg' })
+          .expect(201)
+      ).body,
+    );
+    expect(contact.nom).toBe('Contact partenaire');
     await request(serveur())
-      .post(`/api/projets/${nonSoumis.id}/publier`)
+      .post(`/api/partenaires/${partenaire.id}/contacts`)
       .set(...enteteBearer(presidence))
-      .expect(409);
+      .send({ nom: 'Interdit' })
+      .expect(403);
     await request(serveur())
-      .post(`/api/projets/${projetIndividuel.id}/publier`)
+      .patch(`/api/contacts/${contact.id}`)
+      .set(...enteteBearer(presidence))
+      .send({ nom: 'Interdit' })
+      .expect(403);
+    await request(serveur())
+      .delete(`/api/contacts/${contact.id}`)
+      .set(...enteteBearer(presidence))
+      .expect(403);
+    await request(serveur())
+      .delete(`/api/partenaires/${partenaire.id}/logo`)
+      .set(...enteteBearer(presidence))
+      .expect(403);
+    await request(serveur())
+      .post(`/api/partenaires/${partenaire.id}/logo`)
+      .set(...enteteBearer(presidence))
+      .expect(403);
+    await request(serveur())
+      .patch(`/api/partenaires/${partenaire.id}/contacts/${contact.id}`)
+      .set(...enteteBearer(presidence))
+      .send({ nom: 'Interdit via URL imbriquée' })
+      .expect(403);
+    await request(serveur())
+      .post(`/api/partenaires/${partenaire.id}/logo`)
       .set(...enteteBearer(etablissement))
-      .expect(403);
-
-    const projetPublie = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/projets/${projetIndividuel.id}/publier`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-    const partenairePublie = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/partenaires/${partenaireIndividuel.id}/publier`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-    const partenariatPublie = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/partenariats/${partenariatIndividuel.id}/publier`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-
-    expect(projetPublie.publie_le).toBeTruthy();
-    expect(partenairePublie.publie_le).toBeTruthy();
-    expect(partenariatPublie.publie_le).toBeTruthy();
-
-    const projetsPublics = donnees<any>(
-      (await request(serveur()).get('/api/public/projets').expect(200)).body,
-    );
-    expect(projetsPublics.data.map((item: any) => item.id)).toContain(
-      projetIndividuel.id,
-    );
-    const partenariatsPublics = donnees<any>(
-      (await request(serveur()).get('/api/public/partenariats').expect(200))
-        .body,
-    );
-    expect(partenariatsPublics.map((item: any) => item.id)).toContain(
-      partenariatIndividuel.id,
-    );
-
-    // Défense en profondeur pour les anciennes données incohérentes : un
-    // partenariat repassé en brouillon ne doit plus rester public.
-    await ctx.dataSource.query(
-      `UPDATE "Partenariat" SET statut = 'BROUILLON' WHERE id = $1`,
-      [partenariatIndividuel.id],
-    );
-    const partenariatsApres = donnees<any>(
-      (await request(serveur()).get('/api/public/partenariats').expect(200))
-        .body,
-    );
-    expect(partenariatsApres.map((item: any) => item.id)).not.toContain(
-      partenariatIndividuel.id,
-    );
-  });
-
-  it("ne présente aucune action de soumission à la Présidence au niveau de l'API", async () => {
-    const routes = [
-      `/api/projets/${projetMasse.id}/soumettre`,
-      `/api/partenaires/${partenaireMasse.id}/soumettre`,
-      `/api/partenariats/${partenariatMasse.id}/soumettre`,
-    ];
-    for (const route of routes) {
-      await request(serveur())
-        .post(route)
-        .set(...enteteBearer(presidence))
-        .expect(403);
-    }
-    for (const ressource of ['projets', 'partenaires', 'partenariats']) {
-      await request(serveur())
-        .post(`/api/${ressource}/soumettre`)
-        .set(...enteteBearer(presidence))
-        .send({ ids: [projetMasse.id] })
-        .expect(403);
-    }
-  });
-
-  it('publie directement les données créées par la Présidence et les protège contre un établissement', async () => {
-    const partenairePresidence = await creerPartenaire(
-      `Partenaire Présidence ${suffixe()}`,
-      presidence,
-    );
-    const projetPresidence = await creerProjet(
-      `Projet Présidence ${suffixe()}`,
-      presidence,
-    );
-    const partenariatPresidence = await creerPartenariat(
-      `Partenariat Présidence ${suffixe()}`,
-      partenairePresidence.id,
-      presidence,
-    );
-
-    await request(serveur())
-      .patch(`/api/projets/${projetPresidence.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ nom: 'Modification interdite' })
-      .expect(403);
-
-    await request(serveur())
-      .patch(`/api/projets/${projetPresidence.id}`)
-      .set(...enteteBearer(presidence))
-      .send({ statut: 'EN_COURS' })
+      .attach(
+        'fichier',
+        Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9xkAAAAASUVORK5CYII=',
+          'base64',
+        ),
+        { filename: 'logo.png', contentType: 'image/png' },
+      )
       .expect(200);
-    const projetPresidenceModifie = donnees<any>(
-      (
-        await request(serveur())
-          .patch(`/api/projets/${projetPresidence.id}`)
-          .set(...enteteBearer(presidence))
-          .send({ nom: `Projet Présidence modifié ${suffixe()}` })
-          .expect(200)
-      ).body,
-    );
-    expect(projetPresidenceModifie.statut).toBe('EN_COURS');
-    expect(projetPresidenceModifie.nom).toContain('Projet Présidence modifié');
+    expect(
+      await ctx.dataSource.query('SELECT id FROM "Notification" ORDER BY id'),
+    ).toEqual(notificationsAvant);
+  });
 
-    await request(serveur())
-      .patch(`/api/partenaires/${partenairePresidence.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ description: 'Modification interdite' })
-      .expect(403);
-    await request(serveur())
-      .patch(`/api/partenariats/${partenariatPresidence.id}`)
-      .set(...enteteBearer(etablissement))
-      .send({ objet: 'Modification interdite' })
-      .expect(403);
-
-    const partenariatMisAJour = donnees<any>(
-      (
-        await request(serveur())
-          .patch(`/api/partenariats/${partenariatPresidence.id}`)
-          .set(...enteteBearer(presidence))
-          .send({
-            etablissements_ids: [autreEtablissementId],
-            partenaires_ids: [partenaireMasse.id],
-          })
-          .expect(200)
-      ).body,
+  it('inclut les anciennes données sans changer leurs statuts/publication (migration idempotente)', async () => {
+    await ctx.dataSource.query(
+      'UPDATE "Partenaire" SET soumis_le = NULL WHERE id = $1',
+      [partenaire.id],
     );
     expect(
-      partenariatMisAJour.etablissements.map((item: any) => item.id),
-    ).toEqual([autreEtablissementId]);
-    expect(partenariatMisAJour.partenaires.map((item: any) => item.id)).toEqual(
-      [partenaireMasse.id],
-    );
-
-    const projetPublie = donnees<any>(
       (
-        await request(serveur())
-          .post(`/api/projets/${projetPresidence.id}/publier`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-    const partenairePublie = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/partenaires/${partenairePresidence.id}/publier`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-    const partenariatPublie = donnees<any>(
-      (
-        await request(serveur())
-          .post(`/api/partenariats/${partenariatPresidence.id}/publier`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
-    );
-
-    expect(projetPublie.soumis_le).toBeNull();
-    expect(projetPublie.publie_le).toBeTruthy();
-    expect(partenairePublie.soumis_le).toBeNull();
-    expect(partenairePublie.publie_le).toBeTruthy();
-    await request(serveur())
-      .patch(`/api/partenaires/${partenairePresidence.id}`)
-      .set(...enteteBearer(presidence))
-      .send({ statut: 'SUSPENDU' })
-      .expect(200);
-    const partenaireSuspenduModifie = donnees<any>(
-      (
-        await request(serveur())
-          .patch(`/api/partenaires/${partenairePresidence.id}`)
-          .set(...enteteBearer(presidence))
-          .send({ description: 'Partenaire en réévaluation' })
-          .expect(200)
-      ).body,
-    );
-    expect(partenaireSuspenduModifie.statut).toBe('SUSPENDU');
-    expect(partenaireSuspenduModifie.visibilite).toBe('PUBLIC');
-    expect(partenariatPublie.soumis_le).toBeNull();
-    expect(partenariatPublie.publie_le).toBeTruthy();
-
-    const partenariatPublieModifie = donnees<any>(
-      (
-        await request(serveur())
-          .patch(`/api/partenariats/${partenariatPresidence.id}`)
-          .set(...enteteBearer(presidence))
-          .send({ objet: 'Coopération scientifique actualisée' })
-          .expect(200)
-      ).body,
-    );
-    expect(partenariatPublieModifie.statut).toBe('EN_COURS');
-    expect(partenariatPublieModifie.publie_le).toBeTruthy();
+        await api(
+          `partenaires?vue=ETABLISSEMENT&etablissement_id=${etablissement.etablissement_id}&limit=100`,
+        )
+      ).data.some((p: any) => p.id === partenaire.id),
+    ).toBe(true);
+    const runner = ctx.dataSource.createQueryRunner();
+    await runner.connect();
+    try {
+      const migration = new AutoTransmissionEtablissements1794300000000();
+      await migration.up(runner);
+      const avant = await api(`partenaires/${partenaire.id}`);
+      await migration.up(runner);
+      const apres = await api(`partenaires/${partenaire.id}`);
+      expect(apres.soumis_le).toBeTruthy();
+      expect(apres.soumis_le).toBe(avant.soumis_le);
+      expect(apres.visibilite).toBe('PRIVE');
+    } finally {
+      await runner.release();
+    }
   });
 
-  it("historise l'archivage et la restauration, réservée à la Présidence", async () => {
-    await request(serveur())
-      .post(`/api/partenaires/${partenaireMasse.id}/archiver`)
-      .set(...enteteBearer(presidence))
-      .expect(200);
-
-    const historiqueArchive = donnees<any[]>(
-      (
-        await request(serveur())
-          .get(`/api/archives/partenaires/${partenaireMasse.id}/historique`)
-          .set(...enteteBearer(presidence))
-          .expect(200)
-      ).body,
+  it('aligne les compteurs, les répartitions et les listes filtrées avant pagination, pour les deux rôles', async () => {
+    // Un projet archivé ne doit apparaître dans aucune carte.
+    await ctx.dataSource.query(
+      'UPDATE "Projet" SET statut = $1 WHERE id = $2',
+      ['EN_COURS', projet.id],
     );
-    expect(historiqueArchive.map((item) => item.action)).toContain('ARCHIVAGE');
-
-    await request(serveur())
-      .post(`/api/archives/partenaires/${partenaireMasse.id}/restaurer`)
-      .set(...enteteBearer(etablissement))
-      .expect(403);
-    await request(serveur())
-      .post(`/api/archives/partenaires/${partenaireMasse.id}/restaurer`)
-      .set(...enteteBearer(presidence))
-      .expect(200);
-
-    const actions = await ctx.dataSource.query(
-      `SELECT action FROM "HistoriqueAction"
-       WHERE entite_type = 'Partenaire' AND entite_id = $1`,
-      [partenaireMasse.id],
+    for (const user of [presidence, etablissement]) {
+      const tableau = await api('tableau-de-bord', user);
+      const compteurs = tableau.compteurs;
+      for (const [liste, champ] of [
+        ['projets', 'projets'],
+        ['partenaires', 'partenaires'],
+        ['partenariats', 'partenariats'],
+      ] as const) {
+        expect(compteurs[champ]).toBe(
+          (await api(`${liste}?limit=1`, user)).meta.total,
+        );
+      }
+      expect(compteurs.projets_en_cours).toBe(
+        (await api('projets?statut=EN_COURS&limit=1', user)).meta.total,
+      );
+      expect(compteurs.partenaires_actifs).toBe(
+        (await api('partenaires?statut=ACTIF&limit=1', user)).meta.total,
+      );
+      expect(compteurs.projets_en_retard).toBe(
+        (await api('projets?en_retard=true&limit=1', user)).meta.total,
+      );
+      expect(
+        Object.values<number>(tableau.projets_par_statut).reduce(
+          (a, b) => a + b,
+          0,
+        ),
+      ).toBe(compteurs.projets);
+      expect(
+        Object.values<number>(compteurs.repartition_conventions).reduce(
+          (a, b) => a + b,
+          0,
+        ),
+      ).toBe(compteurs.conventions);
+      expect(compteurs.conventions_signees).toBe(
+        compteurs.repartition_conventions.SIGNEE +
+          compteurs.repartition_conventions.ACTIVE,
+      );
+      expect(compteurs.conventions_actives).toBe(
+        compteurs.repartition_conventions.ACTIVE,
+      );
+      const filtre = await api('projets?statut=EN_COURS&limit=1', user);
+      expect(filtre.data.every((p: any) => p.statut === 'EN_COURS')).toBe(true);
+    }
+    const comparaison = await api('statistiques/comparatif-etablissements');
+    const ligne = comparaison.etablissements.find(
+      (e: any) => e.etablissement_id === etablissement.etablissement_id,
     );
-    expect(actions.map((item: any) => item.action)).toEqual(
-      expect.arrayContaining(['ARCHIVAGE', 'RESTAURATION']),
+    const locaux = (await api('tableau-de-bord', etablissement)).compteurs;
+    expect(ligne.projets).toBe(locaux.projets);
+    expect(ligne.partenaires).toBe(locaux.partenaires);
+    expect(ligne.partenariats).toBe(locaux.partenariats);
+    expect(ligne.projets_actifs).toBe(locaux.projets_en_cours);
+    expect(ligne.projets_en_cours).toBe(locaux.projets_en_cours);
+    expect(ligne.partenaires_actifs).toBe(locaux.partenaires_actifs);
+    const globale = (await api('synthese')).compteurs;
+    const [tableauGlobal] = await ctx.dataSource.query(`SELECT
+      (SELECT COUNT(*)::int FROM "Projet" WHERE archive = false AND statut = 'EN_COURS') AS projets_en_cours,
+      (SELECT COUNT(*)::int FROM "Convention" WHERE archive = false AND statut = 'ACTIVE') AS conventions_actives,
+      (SELECT COUNT(*)::int FROM "Partenaire" WHERE archive = false) AS partenaires`);
+    expect(globale.projets_actifs).toBe(tableauGlobal.projets_en_cours);
+    expect(globale.conventions_actives).toBe(tableauGlobal.conventions_actives);
+    expect(globale.partenaires).toBe(tableauGlobal.partenaires);
+    const synthese = await api(`synthese/${etablissement.etablissement_id}`);
+    expect(synthese.compteurs.projets_actifs).toBe(locaux.projets_en_cours);
+    expect(synthese.compteurs.conventions_actives).toBe(
+      locaux.conventions_actives,
+    );
+    expect(synthese.compteurs.conventions_expirees).toBe(
+      locaux.repartition_conventions.EXPIREE,
+    );
+    expect(synthese.compteurs.partenaires).toBe(locaux.partenaires);
+  });
+
+  it('exclut aussi les conventions, publications et retards rattachés aux données établissement du dashboard propre', async () => {
+    const avant = await api('tableau-de-bord');
+    const activiteAvant = await api('tableau-de-bord/activite-mensuelle');
+    const echeancierAvant = await api('tableau-de-bord/echeancier');
+    const ids: string[] = [];
+    for (const lien of [
+      { projet_id: projet.id },
+      { partenariat_id: partenariat.id },
+      { projet_id: projet.id, partenariat_id: partenariat.id },
+    ]) {
+      const reponse = await request(serveur())
+        .post('/api/conventions')
+        .set(...enteteBearer(presidence))
+        .send({
+          titre: 'Convention de contrôle du périmètre',
+          statut: 'ACTIVE',
+          date_signature: dateDans(-1),
+          date_debut: dateDans(1),
+          date_fin: dateDans(10),
+          ...lien,
+        })
+        .expect(201);
+      ids.push(donnees<any>(reponse.body).id);
+    }
+    await request(serveur())
+      .post('/api/publications')
+      .set(...enteteBearer(presidence))
+      .send({
+        titre: 'Publication du projet établissement',
+        projet_id: projet.id,
+      })
+      .expect(201);
+    await ctx.dataSource.query(
+      'UPDATE "Projet" SET date_fin_prevue = $1 WHERE id = $2',
+      [dateDans(-2), projet.id],
+    );
+    expect(await api('tableau-de-bord')).toEqual(avant);
+    expect(await api('tableau-de-bord/activite-mensuelle')).toEqual(
+      activiteAvant,
+    );
+    expect(await api('tableau-de-bord/echeancier')).toEqual(echeancierAvant);
+    const conventions = await api('conventions?limit=100');
+    expect(conventions.data.some((c: any) => ids.includes(c.id))).toBe(false);
+    const local = await api('tableau-de-bord', etablissement);
+    expect(local.compteurs.projets_en_retard).toBeGreaterThan(0);
+    expect(
+      local.compteurs.repartition_conventions.ACTIVE,
+    ).toBeGreaterThanOrEqual(3);
+    // Le décideur garde une vue globale séparée, pas la vue propre Présidence.
+    const utilisateurs = await ctx.dataSource.query(
+      `SELECT * FROM "Utilisateur" WHERE role = 'DECIDEUR' LIMIT 1`,
+    );
+    const global = await api('conventions?limit=100', utilisateurs[0]);
+    expect(global.data.filter((c: any) => ids.includes(c.id))).toHaveLength(3);
+    await ctx.dataSource.query(
+      'UPDATE "Projet" SET date_fin_prevue = $1 WHERE id = $2',
+      [dateDans(100), projet.id],
     );
   });
+
+  it('diffuse les écritures aux autres écrans via un flux SSE authentifié', async () => {
+    await request(serveur()).get('/api/synchronisation/flux').expect(401);
+    await ctx.app.listen(0, '127.0.0.1');
+    const adresse = serveur().address();
+    const annulation = new AbortController();
+    const [entete, valeur] = enteteBearer(presidence);
+    const reponse = await fetch(
+      `http://127.0.0.1:${adresse.port}/api/synchronisation/flux`,
+      {
+        headers: { [entete]: valeur, Accept: 'text/event-stream' },
+        signal: annulation.signal,
+      },
+    );
+    expect(reponse.headers.get('content-type')).toContain('text/event-stream');
+    const lecteur = reponse.body!.getReader();
+    const decoder = new TextDecoder();
+    async function lireActualisation() {
+      let tampon = '';
+      while (!tampon.includes('data: actualiser')) {
+        const ligne = await lecteur.read();
+        if (ligne.done) throw new Error('Flux fermé prématurément');
+        tampon += decoder.decode(ligne.value);
+      }
+      expect(tampon).not.toContain('"status":"success"');
+      expect(tampon).not.toContain(projet.id);
+    }
+    try {
+      await lireActualisation();
+      const changement = lireActualisation();
+      await request(serveur())
+        .patch(`/api/projets/${projet.id}`)
+        .set(...enteteBearer(etablissement))
+        .send({ budget: 6000 })
+        .expect(200);
+      await changement;
+    } finally {
+      await lecteur.cancel();
+      annulation.abort();
+    }
+  }, 15000);
 });

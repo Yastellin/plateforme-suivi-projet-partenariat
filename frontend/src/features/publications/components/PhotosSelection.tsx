@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/components/PhotosSelection.tsx
 import { useCallback, useEffect, useMemo } from "react";
 import { useDropzone } from "react-dropzone";
@@ -84,13 +85,13 @@ export function PhotosSelection({
       </div>
 
       {fileRejections.length > 0 && (
-        <p className="text-sm text-destructive">
+        <FieldMessage as="p">
           {fileRejections.some((rejet) =>
             rejet.errors.some((erreur) => erreur.code === "too-many-files"),
           )
             ? `Sélectionnez au maximum ${NOMBRE_MAX_IMAGES} images à la fois.`
             : "Certaines images ont été refusées (format ou taille non valide)."}
-        </p>
+        </FieldMessage>
       )}
 
       {fichiers.length > 0 && (
@@ -111,7 +112,7 @@ export function PhotosSelection({
                 <span className="truncate text-xs text-muted-foreground">
                   {fichier.name}
                 </span>
-                <Button
+                <Button title={`Retirer ${fichier.name}`}
                   type="button"
                   variant="ghost"
                   size="icon"

@@ -1,5 +1,6 @@
 // src/components/shared/DestructiveConfirmDialog.tsx
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from 'react';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import {
@@ -10,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
 
 interface DestructiveConfirmDialogProps {
   ouvert: boolean;
@@ -25,6 +25,7 @@ interface DestructiveConfirmDialogProps {
   enCours?: boolean;
 }
 
+// Palette sémantique partagée ; confirmations et callbacks métier conservés.
 export function DestructiveConfirmDialog({
   ouvert,
   onFermer,
@@ -72,28 +73,25 @@ export function DestructiveConfirmDialog({
           />
         </div>
 
+        {/* La nouvelle palette ne change ni la saisie obligatoire ni le blocage en cours. */}
         <DialogFooter>
-          <button
+          <Button
+            variant="secondary"
             type="button"
             onClick={onFermer}
             disabled={enCours}
-            className="rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-chrome-hover)] disabled:opacity-60"
           >
             Annuler
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="danger"
             type="button"
             onClick={onConfirmer}
             disabled={!correspond || enCours}
-            className={cn(
-              'flex items-center gap-2 rounded-[var(--radius-sm)] border px-3.5 py-2 text-[13px] font-semibold text-white',
-              'border-[var(--status-expire-fg)] bg-[var(--status-expire-fg)] hover:opacity-90',
-              (!correspond || enCours) && 'cursor-not-allowed opacity-50 hover:opacity-50',
-            )}
           >
             {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {libelleFinale}
-          </button>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

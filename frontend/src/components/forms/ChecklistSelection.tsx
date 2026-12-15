@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/components/forms/ChecklistSelection.tsx
 
 import type { ReactNode } from 'react';
@@ -27,6 +28,7 @@ interface ChecklistSelectionProps {
   messageVide: string;
   recherche?: RechercheSelection;
   erreur?: string;
+  actionRecherche?: ReactNode;
 }
 
 export function ChecklistSelection({
@@ -38,6 +40,7 @@ export function ChecklistSelection({
   messageVide,
   recherche,
   erreur,
+  actionRecherche,
 }: ChecklistSelectionProps) {
   function basculer(option: OptionSelection) {
     if (selection.includes(option.id)) {
@@ -60,15 +63,19 @@ export function ChecklistSelection({
   return (
     <div>
       {recherche ? (
-        <div className="mb-3 flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-page-bg)] px-2.5">
-          <Search className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-secondary)]" />
-          <input
-            type="search"
-            value={recherche.valeur}
-            onChange={(e) => recherche.onChange(e.target.value)}
-            placeholder={recherche.placeholder}
-            className="w-full bg-transparent text-[13px] outline-none placeholder:text-[var(--color-text-secondary)]"
-          />
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-page-bg)] px-2.5">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-secondary)]" />
+            <input
+              type="search"
+              value={recherche.valeur}
+              onChange={(e) => recherche.onChange(e.target.value)}
+              placeholder={recherche.placeholder}
+              aria-label={recherche.placeholder}
+              className="w-full bg-transparent text-[13px] outline-none placeholder:text-[var(--color-text-secondary)]"
+            />
+          </div>
+          {actionRecherche}
         </div>
       ) : null}
 
@@ -80,7 +87,7 @@ export function ChecklistSelection({
               className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-active-zone)] px-2.5 py-1 text-[12px] font-semibold text-[var(--color-brand-deep)]"
             >
               {libelles[id] ?? id}
-              <button
+              <button title={`Retirer ${libelles[id] ?? id}`}
                 type="button"
                 onClick={() => retirer(id)}
                 aria-label={`Retirer ${libelles[id] ?? id}`}
@@ -134,9 +141,9 @@ export function ChecklistSelection({
       </div>
 
       {erreur ? (
-        <p role="alert" className="mt-1.5 px-0.5 text-[11.5px] font-medium text-[var(--status-expire-fg)]">
+        <FieldMessage as="p" className="mt-1.5">
           {erreur}
-        </p>
+        </FieldMessage>
       ) : null}
     </div>
   );

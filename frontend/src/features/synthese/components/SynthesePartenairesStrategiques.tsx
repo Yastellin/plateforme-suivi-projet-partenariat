@@ -1,4 +1,5 @@
 // src/features/synthese/components/SynthesePartenairesStrategiques.tsx
+import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useState } from 'react';
 import { Handshake, Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -27,10 +28,8 @@ interface SynthesePartenairesStrategiquesProps {
   peutGerer: boolean;
 }
 
-const CLASSE_BOUTON_SECONDAIRE =
-  'inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)] disabled:opacity-60';
-
 /** Désignation des partenaires stratégiques d'un établissement pour une année. */
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function SynthesePartenairesStrategiques({
   etablissementId,
   annee,
@@ -135,7 +134,7 @@ export function SynthesePartenairesStrategiques({
               </span>
 
               {peutGerer ? (
-                <button
+                <button title={`Retirer ${partenaire.partenaire_nom ?? 'ce partenaire'}`}
                   type="button"
                   aria-label={`Retirer ${partenaire.partenaire_nom ?? 'ce partenaire'}`}
                   onClick={() => setPartenaireARetirer(partenaire)}
@@ -241,23 +240,23 @@ export function SynthesePartenairesStrategiques({
           </div>
 
           <DialogFooter>
-            <button
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => setDialogueOuvert(false)}
               disabled={creation.isPending}
-              className={CLASSE_BOUTON_SECONDAIRE}
             >
               Annuler
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
               type="button"
               onClick={designer}
               disabled={!selection || creation.isPending}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-brand)] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
             >
               {creation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Désigner
-            </button>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,3 +1,4 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/components/RenouvellementPartenaireDialog.tsx
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -67,6 +68,7 @@ function initialiser(elements: ElementRenouvelable[]): Record<string, EtatLigne>
 }
 
 /** Formulaire de renouvellement groupé : choix des éléments, date de fin et modifications. */
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props) {
   const { data, isLoading, isError, error } = useRenouvellementPartenaire(partenaireId, true);
   const renouvellement = useRenouvelerPartenaire(partenaireId);
@@ -144,7 +146,7 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
       return;
     }
     if (!payload.projets && !payload.partenariats) {
-      toast.error("Sélectionnez au moins un projet ou un partenariat à renouveler.");
+      toast.warning("Sélectionnez au moins un projet ou un partenariat à renouveler.");
       return;
     }
     try {
@@ -170,7 +172,7 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
 
           {isLoading ? <p className="text-sm text-muted-foreground">Chargement…</p> : null}
           {isError ? (
-            <p className="text-sm text-muted-foreground">{(error as Error)?.message ?? "Impossible de charger les éléments."}</p>
+            <AlertMessage variant="error" as="p">{(error as Error)?.message ?? "Impossible de charger les éléments."}</AlertMessage>
           ) : null}
           {data && elements.length === 0 ? (
             <p className="text-sm text-muted-foreground">Aucun projet ni partenariat rattaché à ce partenaire.</p>
@@ -198,7 +200,7 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
                       {element.date_fin ? ` · fin actuelle : ${element.date_fin.slice(0, 10)}` : ""}
                     </p>
                     {!element.peut_renouveler ? (
-                      <p className="text-xs text-destructive">Non renouvelable : {element.raison}</p>
+                      <AlertMessage variant="info" as="p">Non renouvelable : {element.raison}</AlertMessage>
                     ) : null}
                   </div>
                 </div>
@@ -243,10 +245,10 @@ export function RenouvellementPartenaireDialog({ partenaireId, onFermer }: Props
           })}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onFermer}>
+            <Button type="button" variant="secondary" onClick={onFermer}>
               Annuler
             </Button>
-            <Button type="submit" disabled={renouvellement.isPending || elementsRenouvelables.length === 0}>
+            <Button variant="primary" type="submit" disabled={renouvellement.isPending || elementsRenouvelables.length === 0}>
               {renouvellement.isPending ? "Enregistrement…" : "Renouveler"}
             </Button>
           </DialogFooter>

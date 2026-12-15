@@ -13,6 +13,7 @@ interface OptionsWizardDraft<T> {
 }
 
 export function useWizardDraft<T>({ cle, valeurs, donnees, actif = true, onRestaurer }: OptionsWizardDraft<T>): { effacerBrouillon: () => void; viderBrouillon: () => void } {
+  const abandonneRef = useRef(false);
   const valeursActuelles = valeurs ?? donnees ?? ({} as T);
   const onRestaurerRef = useRef(onRestaurer ?? (() => undefined));
   onRestaurerRef.current = onRestaurer ?? (() => undefined);
@@ -21,6 +22,7 @@ export function useWizardDraft<T>({ cle, valeurs, donnees, actif = true, onResta
   valeursRef.current = valeursActuelles;
 
   useEffect(() => {
+    abandonneRef.current = false;
     const brouillon = window.localStorage.getItem(cle);
     if (brouillon) {
       try {
@@ -39,13 +41,17 @@ export function useWizardDraft<T>({ cle, valeurs, donnees, actif = true, onResta
     }
 
     const intervalle = window.setInterval(() => {
-      window.localStorage.setItem(cle, JSON.stringify(valeursRef.current));
+      if (!abandonneRef.current) {
+        window.localStorage.setItem(cle, JSON.stringify(valeursRef.current));
+      }
     }, INTERVALLE_SAUVEGARDE_MS);
 
     return () => window.clearInterval(intervalle);
   }, [cle, actif]);
 
   function effacerBrouillon() {
+    // Une navigation différée ne doit pas recréer le brouillon au prochain tick.
+    abandonneRef.current = true;
     window.localStorage.removeItem(cle);
   }
 

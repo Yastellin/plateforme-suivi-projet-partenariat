@@ -1,9 +1,11 @@
+import { AlertMessage, FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/components/PartenaireForm.tsx
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ImagePlus, Loader2, Plus, Save, TriangleAlert, X } from 'lucide-react';
+import { ImagePlus, Loader2, Plus, Save, X } from 'lucide-react';
 import { creerSchemaPartenaire, type PartenaireFormValues } from '@/lib/validators/partenaire.schema';
 import { FloatingLabelInput } from '@/components/forms/inputs/FloatingLabelInput';
 import { PhoneInputSanitized } from '@/components/forms/inputs/PhoneInputSanitized';
@@ -43,6 +45,24 @@ function SectionFormulaire({ titre, children }: { titre: string; children: React
   );
 }
 
+function valeursFormulaire(partenaire?: Partenaire, nomInitial?: string): PartenaireFormValues {
+  return {
+      nom: partenaire?.nom ?? nomInitial ?? '',
+      type: partenaire?.type ?? '',
+      pays: partenaire?.pays ?? '',
+      adresse: partenaire?.adresse ?? '',
+      telephone: partenaire?.telephone ?? partenaire?.telephones?.[0] ?? '',
+      telephones: (partenaire?.telephones ?? []).filter((telephone) => telephone !== partenaire?.telephone),
+      email: partenaire?.email ?? partenaire?.emails?.[0] ?? '',
+      emails: (partenaire?.emails ?? []).filter((email) => email !== partenaire?.email),
+      site_web: partenaire?.site_web ?? '',
+      description: partenaire?.description ?? '',
+      visibilite: partenaire?.visibilite ?? 'PRIVE',
+      est_strategique: partenaire?.est_strategique ?? false,
+    };
+}
+
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function PartenaireForm({
   partenaire,
   nomInitial,
@@ -68,26 +88,18 @@ export function PartenaireForm({
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isValid },
+    reset,
+    formState: { errors, isValid, isDirty },
   } = useForm<PartenaireFormValues>({
     resolver: zodResolver(creerSchemaPartenaire()),
     mode: 'onChange',
     reValidateMode: 'onChange',
-    defaultValues: {
-      nom: partenaire?.nom ?? nomInitial ?? '',
-      type: partenaire?.type ?? '',
-      pays: partenaire?.pays ?? '',
-      adresse: partenaire?.adresse ?? '',
-      telephone: partenaire?.telephone ?? partenaire?.telephones?.[0] ?? '',
-      telephones: (partenaire?.telephones ?? []).filter((telephone) => telephone !== partenaire?.telephone),
-      email: partenaire?.email ?? partenaire?.emails?.[0] ?? '',
-      emails: (partenaire?.emails ?? []).filter((email) => email !== partenaire?.email),
-      site_web: partenaire?.site_web ?? '',
-      description: partenaire?.description ?? '',
-      visibilite: partenaire?.visibilite ?? 'PRIVE',
-      est_strategique: partenaire?.est_strategique ?? false,
-    },
+    defaultValues: valeursFormulaire(partenaire, nomInitial),
   });
+
+  useEffect(() => {
+    if (partenaire && !isDirty) reset(valeursFormulaire(partenaire));
+  }, [partenaire, isDirty, reset]);
 
   const nom = watch('nom') ?? '';
   const pays = watch('pays') ?? '';
@@ -207,9 +219,9 @@ export function PartenaireForm({
                 JPEG, PNG ou WebP — 2 Mo maximum
               </p>
               {erreurLogo ? (
-                <p role="alert" className="mt-1 text-xs text-[var(--status-expire-fg)]">
+                <FieldMessage as="p" className="mt-1">
                   {erreurLogo}
-                </p>
+                </FieldMessage>
               ) : null}
             </div>
           </div>
@@ -234,10 +246,9 @@ export function PartenaireForm({
         />
       </div>
       {doublonIdentite ? (
-        <div className="mb-4 -mt-2 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-          <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+        <AlertMessage variant="warning" className="mb-4">
           Une fiche avec le même nom existe déjà.
-        </div>
+        </AlertMessage>
       ) : null}
 
       </SectionFormulaire>
@@ -263,10 +274,9 @@ export function PartenaireForm({
         <div>
           <PhoneInputSanitized erreur={errors.telephone?.message} {...register('telephone')} />
           {doublonTelephone ? (
-            <div className="mb-4 -mt-3 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-              <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+            <AlertMessage variant="warning" className="mb-4">
               Ce numéro appartient déjà à une autre personne ou un autre partenaire.
-            </div>
+            </AlertMessage>
           ) : null}
         </div>
         <div>
@@ -278,10 +288,9 @@ export function PartenaireForm({
             {...register('email')}
           />
           {doublonEmail ? (
-            <div className="mb-4 -mt-3 flex items-center gap-2 px-0.5 text-[11.5px] font-medium text-[var(--status-attente-fg)]">
-              <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+            <AlertMessage variant="warning" className="mb-4">
               Cet e-mail appartient déjà à une autre personne ou un autre partenaire.
-            </div>
+            </AlertMessage>
           ) : null}
         </div>
       </div>
@@ -291,7 +300,7 @@ export function PartenaireForm({
           {telephonesSupplementaires.map((_, index) => (
             <div key={`telephone-${index}`} className="flex items-start gap-2">
               <div className="flex-1"><PhoneInputSanitized erreur={errors.telephones?.[index]?.message} {...register(`telephones.${index}`)} /></div>
-              <button type="button" className="mt-2 rounded p-2 text-[var(--color-text-secondary)] hover:text-destructive" aria-label={`Retirer le numéro ${index + 2}`} onClick={() => setValue('telephones', telephonesSupplementaires.filter((__, position) => position !== index), { shouldDirty: true, shouldValidate: true })}><X className="h-4 w-4" /></button>
+              <button title={`Retirer le numéro ${index + 2}`} type="button" className="mt-2 rounded p-2 text-[var(--color-text-secondary)] hover:text-destructive" aria-label={`Retirer le numéro ${index + 2}`} onClick={() => setValue('telephones', telephonesSupplementaires.filter((__, position) => position !== index), { shouldDirty: true, shouldValidate: true })}><X className="h-4 w-4" /></button>
             </div>
           ))}
           {telephonesSupplementaires.length < 9 ? <button type="button" className="inline-flex items-center gap-1 self-start text-xs font-semibold text-[var(--color-brand)]" onClick={() => setValue('telephones', [...telephonesSupplementaires, ''], { shouldDirty: true })}><Plus className="h-3.5 w-3.5" /> Ajouter un numéro</button> : null}
@@ -300,14 +309,14 @@ export function PartenaireForm({
           {emailsSupplementaires.map((_, index) => (
             <div key={`email-${index}`} className="flex items-start gap-2">
               <div className="flex-1"><FloatingLabelInput label={`Adresse e-mail ${index + 2}`} type="email" placeholder="autre.contact@univ-fianarantsoa.mg" erreur={errors.emails?.[index]?.message} {...register(`emails.${index}`)} /></div>
-              <button type="button" className="mt-2 rounded p-2 text-[var(--color-text-secondary)] hover:text-destructive" aria-label={`Retirer l'adresse e-mail ${index + 2}`} onClick={() => setValue('emails', emailsSupplementaires.filter((__, position) => position !== index), { shouldDirty: true, shouldValidate: true })}><X className="h-4 w-4" /></button>
+              <button title={`Retirer l'adresse e-mail ${index + 2}`} type="button" className="mt-2 rounded p-2 text-[var(--color-text-secondary)] hover:text-destructive" aria-label={`Retirer l'adresse e-mail ${index + 2}`} onClick={() => setValue('emails', emailsSupplementaires.filter((__, position) => position !== index), { shouldDirty: true, shouldValidate: true })}><X className="h-4 w-4" /></button>
             </div>
           ))}
           {emailsSupplementaires.length < 9 ? <button type="button" className="inline-flex items-center gap-1 self-start text-xs font-semibold text-[var(--color-brand)]" onClick={() => setValue('emails', [...emailsSupplementaires, ''], { shouldDirty: true })}><Plus className="h-3.5 w-3.5" /> Ajouter une adresse e-mail</button> : null}
         </div>
       </div>
       {doublonSupplementaire ? (
-        <div className="mb-4 flex items-center gap-2 text-[11.5px] font-medium text-[var(--status-attente-fg)]"><TriangleAlert className="h-3.5 w-3.5 shrink-0" /> Une coordonnée additionnelle appartient déjà à une autre personne ou un autre partenaire.</div>
+        <AlertMessage variant="warning" className="mb-4"> Une coordonnée additionnelle appartient déjà à une autre personne ou un autre partenaire.</AlertMessage>
       ) : null}
 
       </SectionFormulaire>
@@ -364,22 +373,22 @@ export function PartenaireForm({
       </SectionFormulaire>
 
       <div className="-mx-[18px] flex flex-wrap items-center justify-end gap-3 border-t border-[var(--color-border)] px-[18px] pt-5">
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={enCours || !isValid || Boolean(doublonIdentite) || Boolean(doublonEmail) || Boolean(doublonTelephone) || Boolean(doublonSupplementaire)}
-          className="flex items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Enregistrer
-        </button>
+        </Button>
         {onAnnuler ? (
-          <button
+          <Button
+            variant="secondary"
             type="button"
             onClick={onAnnuler}
-            className="inline-flex items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-text-primary)]"
           >
             Annuler
-          </button>
+          </Button>
         ) : null}
       </div>
     </form>

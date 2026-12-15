@@ -1,4 +1,6 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/synthese/components/SyntheseNarratif.tsx
+import { Button } from "@/components/ui/button";
 import { useMemo, useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -36,6 +38,7 @@ const CLASSE_BOUTON_SECONDAIRE =
  * priorité future). Le backend n'accepte qu'un seul item par type et par
  * année : « Modifier » remplace donc l'item existant (DELETE puis POST).
  */
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function SyntheseNarratif({
   etablissementId,
   annee,
@@ -197,21 +200,18 @@ export function SyntheseNarratif({
                   }`}
                 />
                 {erreurSaisie ? (
-                  <p
-                    role="alert"
-                    className="text-[11.5px] font-medium text-[var(--status-expire-fg)]"
-                  >
+                  <FieldMessage as="p">
                     {erreurSaisie}
-                  </p>
+                  </FieldMessage>
                 ) : null}
 
                 <div className="flex flex-wrap gap-2">
-                  <button
+                  <Button
+                    variant="primary"
                     type="submit"
                     disabled={
                       enregistrementEnCours || Boolean(erreurValidationCourante)
                     }
-                    className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-brand)] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
                   >
                     {enregistrementEnCours ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -219,15 +219,15 @@ export function SyntheseNarratif({
                       <CheckCircle2 className="h-3.5 w-3.5" />
                     )}
                     Enregistrer
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="secondary"
                     type="button"
                     onClick={fermerEdition}
                     disabled={enregistrementEnCours}
-                    className={CLASSE_BOUTON_SECONDAIRE}
                   >
                     Annuler
-                  </button>
+                  </Button>
                 </div>
               </form>
             ) : (

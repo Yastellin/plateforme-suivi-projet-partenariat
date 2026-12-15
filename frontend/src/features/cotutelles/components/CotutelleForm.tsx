@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/cotutelles/components/CotutelleForm.tsx
 import { useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -24,6 +25,7 @@ const TYPES = [
   { value: "COENCADREMENT", label: "Co-encadrement" },
 ]
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function CotutelleForm({ cotutelle, onSucces, onAnnuler }: CotutelleFormProps) {
   const creation = useCreateCotutelle()
   const modification = useUpdateCotutelle(cotutelle?.id ?? "")
@@ -96,7 +98,7 @@ export function CotutelleForm({ cotutelle, onSucces, onAnnuler }: CotutelleFormP
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="nom_doctorant" requis>Nom du doctorant</Label>
         <Input id="nom_doctorant" aria-invalid={!!errors.nom_doctorant} {...register("nom_doctorant")} />
-        {errors.nom_doctorant && <p className="text-sm text-destructive">{errors.nom_doctorant.message}</p>}
+        {errors.nom_doctorant && <FieldMessage as="p">{errors.nom_doctorant.message}</FieldMessage>}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -140,12 +142,12 @@ export function CotutelleForm({ cotutelle, onSucces, onAnnuler }: CotutelleFormP
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="date_debut" requis>Date de debut</Label>
           <Input id="date_debut" type="date" aria-invalid={!!errors.date_debut} {...register("date_debut")} />
-          {errors.date_debut && <p className="text-sm text-destructive">{errors.date_debut.message}</p>}
+          {errors.date_debut && <FieldMessage as="p">{errors.date_debut.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="date_prevue_soutenance">Date prevue de soutenance</Label>
           <Input id="date_prevue_soutenance" type="date" min={dateDebut || undefined} aria-invalid={!!errors.date_prevue_soutenance} {...register("date_prevue_soutenance")} />
-          {errors.date_prevue_soutenance && <p className="text-sm text-destructive">{errors.date_prevue_soutenance.message}</p>}
+          {errors.date_prevue_soutenance && <FieldMessage as="p">{errors.date_prevue_soutenance.message}</FieldMessage>}
         </div>
       </div>
 
@@ -158,26 +160,25 @@ export function CotutelleForm({ cotutelle, onSucces, onAnnuler }: CotutelleFormP
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="etablissement_id" requis>Etablissement malgache</Label>
           <Input id="etablissement_id" aria-invalid={!!errors.etablissement_id} {...register("etablissement_id")} />
-          {errors.etablissement_id && <p className="text-sm text-destructive">{errors.etablissement_id.message}</p>}
+          {errors.etablissement_id && <FieldMessage as="p">{errors.etablissement_id.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="partenaire_id" requis>Universite partenaire</Label>
           <Input id="partenaire_id" aria-invalid={!!errors.partenaire_id} {...register("partenaire_id")} />
-          {errors.partenaire_id && <p className="text-sm text-destructive">{errors.partenaire_id.message}</p>}
+          {errors.partenaire_id && <FieldMessage as="p">{errors.partenaire_id.message}</FieldMessage>}
         </div>
       </div>
 
       <div className="flex flex-wrap justify-end gap-2">
-        <Button type="submit" disabled={enCours || !isValid}>
+        <Button variant="primary" type="submit" disabled={enCours || !isValid}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {cotutelle ? "Enregistrer les modifications" : "Creer la cotutelle"}
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={onAnnuler}
           disabled={enCours}
-          className="border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)]"
         >
           Annuler
         </Button>

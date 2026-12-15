@@ -6,6 +6,7 @@ import { FloatingLabelInput } from './FloatingLabelInput';
 
 interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label?: string;
+  libelleRemonte?: boolean;
   aide?: string;
   erreur?: string;
   requis?: boolean;
@@ -26,7 +27,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         icone={<Lock />}
         autoComplete="current-password"
         suffixe={
-          <button
+          <button title={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
             type="button"
             tabIndex={-1}
             onClick={() => setVisible((v) => !v)}

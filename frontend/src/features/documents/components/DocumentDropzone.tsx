@@ -180,8 +180,8 @@ export function DocumentDropzone({
       {documentsSelectionnes.length === 0 ? (
         <div
           {...getRootProps()}
-          className={`flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed p-8 text-center transition-colors ${
-            isDragActive ? "border-primary bg-accent" : "border-border"
+          className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 p-6 text-center transition-colors ${
+            isDragActive ? "ring-2 ring-emerald-500" : ""
           }`}
         >
           <input {...getInputProps()} />
@@ -198,7 +198,7 @@ export function DocumentDropzone({
             </p>
             <div className="flex items-center gap-2">
               <input {...getInputProps({ className: "sr-only" })} />
-              <Button type="button" variant="outline" size="sm" onClick={open} disabled={envoiEnCours}>
+              <Button type="button" variant="secondary" size="sm" onClick={open} disabled={envoiEnCours}>
                 Ajouter des documents
               </Button>
             </div>
@@ -229,7 +229,7 @@ export function DocumentDropzone({
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
+                <Button title={`Retirer ${document.fichier.name}`}
                   type="button"
                   variant="ghost"
                   size="icon-sm"
@@ -257,7 +257,7 @@ export function DocumentDropzone({
               Ces documents seront téléversés après la création de l’entité.
             </p>
           ) : (
-            <Button type="button" onClick={handleEnvoyer} disabled={envoiEnCours}>
+            <Button type="button" variant="primary" onClick={handleEnvoyer} disabled={envoiEnCours}>
               {envoiEnCours
                 ? `Téléversement en cours… ${progression}%`
                 : `Téléverser ${documentsSelectionnes.length === 1 ? "le document" : "les documents"}`}

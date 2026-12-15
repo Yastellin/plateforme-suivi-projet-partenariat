@@ -1,3 +1,4 @@
+import { IsIn } from 'class-validator';
 import {
   IsOptional,
   IsString,
@@ -13,6 +14,15 @@ import { DomainePartenariat } from '../../common/enums/domaine-partenariat.enum'
 import { StatutPartenariat } from '../../common/enums/statut-partenariat.enum';
 
 export class QueryPartenariatDto extends PaginationQueryDto {
+  @ApiPropertyOptional({
+    enum: ['ETABLISSEMENT'],
+    description:
+      'Vue dédiée à un établissement, distincte de la liste principale.',
+  })
+  @IsOptional()
+  @IsIn(['ETABLISSEMENT'])
+  vue?: 'ETABLISSEMENT';
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()

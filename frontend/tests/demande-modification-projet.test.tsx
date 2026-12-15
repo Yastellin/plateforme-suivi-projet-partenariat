@@ -4,7 +4,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotificationItem } from '@/features/notifications/components/NotificationItem';
-import { DemandeModificationProjetDialog } from '@/features/projets/components/DemandeModificationProjetDialog';
 import type { Notification, RoleUtilisateur } from '@/types/api';
 
 const etat = vi.hoisted(() => ({
@@ -22,17 +21,6 @@ vi.mock('@/hooks/useAuth', () => ({
       role: etat.role,
       etablissement_nom: null,
     },
-  }),
-}));
-
-vi.mock('@/features/projets/api/useDemandeModificationProjet', () => ({
-  useDemanderModificationProjet: () => ({
-    isPending: false,
-    mutate: etat.demander,
-  }),
-  useTraiterDemandeModificationProjet: () => ({
-    isPending: false,
-    mutate: etat.traiter,
   }),
 }));
 
@@ -75,58 +63,7 @@ afterEach(async () => {
 });
 
 describe('demande de modification d’un projet', () => {
-  it('exige un motif textuel avant de transmettre la demande', async () => {
-    const onFermer = vi.fn();
-    const onEnvoyee = vi.fn();
-    etat.demander.mockImplementation(
-      (_motif: string, options: { onSuccess: () => void }) =>
-        options.onSuccess(),
-    );
-
-    await act(async () => {
-      racine.render(
-        createElement(DemandeModificationProjetDialog, {
-          ouvert: true,
-          projetId: 'projet-toliara',
-          projetNom: 'Modernisation du campus de Toliara',
-          onFermer,
-          onEnvoyee,
-        }),
-      );
-    });
-
-    await act(async () => bouton('Envoyer la demande')?.click());
-    expect(etat.demander).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain(
-      'Le motif doit contenir au moins 10 caractères.',
-    );
-
-    const zone = document.body.querySelector<HTMLTextAreaElement>(
-      '#motif-demande-modification',
-    );
-    expect(zone).not.toBeNull();
-    await act(async () => {
-      const definirValeur = Object.getOwnPropertyDescriptor(
-        HTMLTextAreaElement.prototype,
-        'value',
-      )?.set;
-      definirValeur?.call(
-        zone,
-        'Le devis reçu à Toliara impose une révision du budget.',
-      );
-      zone?.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await act(async () => bouton('Envoyer la demande')?.click());
-
-    expect(etat.demander).toHaveBeenCalledWith(
-      'Le devis reçu à Toliara impose une révision du budget.',
-      expect.any(Object),
-    );
-    expect(onEnvoyee).toHaveBeenCalledOnce();
-    expect(onFermer).toHaveBeenCalledOnce();
-  });
-
-  it('permet à la Présidence d’approuver une notification de demande', async () => {
+  it('conserve les anciennes notifications sans action de réouverture', async () => {
     const notification: Notification = {
       id: 'notification-1',
       titre: 'Demande de modification : Projet Toliara',
@@ -149,19 +86,9 @@ describe('demande de modification d’un projet', () => {
       racine.render(createElement(NotificationItem, { notification }));
     });
 
-    expect(bouton('Approuver')).toBeDefined();
-    expect(bouton('Rejeter')).toBeDefined();
-
-    await act(async () => bouton('Approuver')?.click());
-    const confirmations = Array.from(
-      document.body.querySelectorAll<HTMLButtonElement>('button'),
-    ).filter((element) => element.textContent?.includes('Approuver'));
-    await act(async () => confirmations.at(-1)?.click());
-
-    expect(etat.traiter).toHaveBeenCalledWith(
-      { projetId: 'projet-toliara', decision: 'approuver' },
-      expect.any(Object),
-    );
+    expect(bouton('Approuver')).toBeUndefined();
+    expect(bouton('Rejeter')).toBeUndefined();
+    expect(etat.traiter).not.toHaveBeenCalled();
   });
 
   it('ne présente pas les décisions à un établissement', async () => {

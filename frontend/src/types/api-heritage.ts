@@ -3,24 +3,27 @@ export type RoleUtilisateur = "PRESIDENCE" | "ETABLISSEMENT" | "DECIDEUR";
 export type TypeCotutelle = "COTUTELLE" | "COENCADREMENT";
 
 export interface CotutelleThese {
+  etablissement?: { id: string; nom: string; sigle: string | null } | null;
+  partenaire?: { id: string; nom: string } | null;
+  convention?: { id: string; titre: string; reference: string } | null;
   id: string;
   nom_doctorant: string;
-  specialite?: string;
-  directeur_these_local?: string;
-  directeur_these_partenaire?: string;
+  specialite?: string | null;
+  directeur_these_local?: string | null;
+  directeur_these_partenaire?: string | null;
   type: TypeCotutelle;
   date_debut: string;
-  date_prevue_soutenance?: string;
-  financement_bourse?: string;
-  mobilite_realisee?: string;
-  publications_produites?: string;
-  etat_avancement?: string;
-  difficultes_rencontrees?: string;
-  perspectives?: string;
+  date_prevue_soutenance?: string | null;
+  financement_bourse?: string | null;
+  mobilite_realisee?: string | null;
+  publications_produites?: string | null;
+  etat_avancement?: string | null;
+  difficultes_rencontrees?: string | null;
+  perspectives?: string | null;
   archive: boolean;
   etablissement_id: string;
   partenaire_id: string;
-  convention_id?: string;
+  convention_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -244,6 +247,7 @@ export interface Publication {
 }
 // à ajouter dans src/types/api.ts
 export type TypeNotification =
+  | "DONNEE_ETABLISSEMENT_AJOUTEE"
   | "PROJET_SOUMIS"
   | "PARTENARIAT_SOUMIS"
   | "EXPIRATION_CONVENTION"

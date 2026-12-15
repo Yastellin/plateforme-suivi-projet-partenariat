@@ -1,22 +1,24 @@
+import { SectionDocumentsEntite } from '@/features/documents/components/SectionDocumentsEntite';
+import { DetailBlock } from '@/components/shared/DetailBlock';
+import { DetailPageLayout } from "@/components/shared/DetailPageLayout";
+import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel"
+import { PublicationBadge } from "@/components/shared/PublicationBadge";
+import { Button } from "@/components/ui/button";
+import { AlertMessage } from "@/components/shared/AlertMessage";
 // src/features/partenariats/pages/PartenariatDetailPage.tsx
 
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Archive, Check, Globe, RefreshCw } from "lucide-react";
+import { Archive, Globe, RefreshCw } from "lucide-react";
 import { usePartenariat } from "../api/usePartenariat";
-import { useUpdatePartenariat } from "../api/useUpdatePartenariat";
 import { useArchiverPartenariat } from "../api/useArchiverPartenariat";
 import {
   useRenouvelerPartenariat,
   peutRenouvelerPartenariat,
 } from "../api/useRenouvelerPartenariat";
-import { PartenariatForm } from "../components/PartenariatForm";
 import { PartenariatInformations } from "../components/PartenariatInformations";
-import { BoutonSoumettre } from "../components/BoutonSoumettre";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Panel, PanelHeader, PanelBody } from "@/components/shared/Panel";
 import { DestructiveConfirmDialog } from "@/components/shared/DestructiveConfirmDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,13 +26,11 @@ import {
   LIBELLES_DOMAINE_PARTENARIAT,
   LIBELLES_STATUT_PARTENARIAT,
 } from "@/lib/status-mappings";
-import type { PartenariatFormValues } from "@/lib/validators/partenariat.schema";
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext";
 import { useActionWorkflow } from "@/features/soumissions/api/useActionWorkflow";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
-import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite";
-import { DocumentDropzone } from "@/features/documents/components/DocumentDropzone";
-import { AppelsCollaborationPanel } from "@/features/appels-collaboration/components/AppelsCollaborationPanel";
+
+import { estLectureSeulePourPresidence } from "@/lib/permissions-donnee";
 
 export function PartenariatDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,17 +43,11 @@ export function PartenariatDetailPage() {
 
   const { data: partenariat, isLoading } = usePartenariat(id ?? "");
   useTitreBreadcrumb(partenariat?.intitule);
-  const { mutate: mettreAJour, isPending: enCoursMiseAJour } =
-    useUpdatePartenariat();
   const { mutate: archiver, isPending: enCoursArchivage } =
     useArchiverPartenariat();
   const { mutate: renouveler, isPending: enCoursRenouvellement } =
     useRenouvelerPartenariat();
-  const miseEnVitrine = useActionWorkflow(
-    "partenariats",
-    id ?? "",
-    "publier",
-  );
+  const miseEnVitrine = useActionWorkflow("partenariats", id ?? "", "publier");
 
   const role = utilisateur?.role;
   const estPresidence = role === "PRESIDENCE";
@@ -62,23 +56,6 @@ export function PartenariatDetailPage() {
     : role === "ETABLISSEMENT"
       ? "/etablissement"
       : "/decideur";
-
-  function onSoumettre(valeurs: PartenariatFormValues, apresSucces: () => void) {
-    if (!id) {
-      return;
-    }
-    mettreAJour(
-      { id, valeurs },
-      {
-        onSuccess: () => {
-          toast.success("Partenariat mis à jour");
-          apresSucces();
-          navigate(`${cheminBase}/partenaires-partenariats/partenariats`);
-        },
-        onError: (erreur) => toast.error(erreur.message),
-      },
-    );
-  }
 
   function onConfirmerArchivage() {
     if (!id) {
@@ -104,153 +81,92 @@ export function PartenariatDetailPage() {
 
   if (!partenariat) {
     return (
-      <p className="text-[13.5px] text-[var(--color-text-secondary)]">
+      <AlertMessage variant="error" as="p">
         Partenariat introuvable.
-      </p>
+      </AlertMessage>
     );
   }
 
   const info = LIBELLES_STATUT_PARTENARIAT[partenariat.statut];
-  const estBrouillon = partenariat.statut === "BROUILLON";
+  const lectureSeule = estLectureSeulePourPresidence(partenariat, role);
+  const peutGererDocuments = estPresidence && !lectureSeule;
   const peutModifier =
-    estPresidence ||
-    (role === "ETABLISSEMENT" &&
-      partenariat.cree_par_role === "ETABLISSEMENT" &&
-      estBrouillon);
-  const peutSoumettre =
-    role === "ETABLISSEMENT" &&
-    partenariat.cree_par_role === "ETABLISSEMENT" &&
-    estBrouillon &&
-    !partenariat.soumis_le &&
+    !lectureSeule &&
+    ((estPresidence && partenariat.cree_par_role === "PRESIDENCE") ||
+      (role === "ETABLISSEMENT" &&
+        partenariat.cree_par_role === "ETABLISSEMENT"));
+
+  const peutPublier =
+    estPresidence &&
+    !lectureSeule &&
+    Boolean(
+      partenariat.soumis_le || partenariat.cree_par_role === "PRESIDENCE",
+    ) &&
     !partenariat.publie_le;
-  const soumisParEtablissement =
-    role === "ETABLISSEMENT" && Boolean(partenariat.soumis_le);
 
+  // Dashboard thématique sans informations système ; droits et workflow inchangés.
   return (
-    <div>
-      <PageHeader
-        titre={partenariat.intitule}
-        description={LIBELLES_DOMAINE_PARTENARIAT[partenariat.domaine]}
-        badge={<StatusBadge libelle={info.libelle} tonalite={info.tonalite} />}
-        actions={
-          <div className="flex gap-2">
-            {peutSoumettre ? (
-              <BoutonSoumettre
-                partenariatId={partenariat.id}
-                intitule={partenariat.intitule}
-              />
-            ) : null}
-            {estPresidence &&
-            (partenariat.soumis_le ||
-              partenariat.cree_par_role === "PRESIDENCE") &&
-            !partenariat.publie_le ? (
-              <button
+    <DetailPageLayout
+      title={partenariat.intitule}
+      description={LIBELLES_DOMAINE_PARTENARIAT[partenariat.domaine]}
+      badge={<PublicationBadge published={Boolean(partenariat.publie_le)} />}
+      information={
+        <PartenariatInformations
+          partenariat={partenariat}
+          cheminBase={cheminBase}
+        />
+      }
+      documents={role === 'PRESIDENCE' || role === 'DECIDEUR' ? <DetailBlock titre="Documents associés"><SectionDocumentsEntite partenariatId={partenariat.id} peutModifier={peutGererDocuments} peutSupprimer={peutGererDocuments} /></DetailBlock> : null}
+      status={
+        <>
+          <StatusBadge libelle={info.libelle} tonalite={info.tonalite} />
+          {partenariat.publie_le ? (
+            <Button asChild variant="secondary" className="w-full">
+              <Link to={`/partenariats/${partenariat.id}`}>
+                <Globe aria-hidden="true" />
+                Voir la page publique
+              </Link>
+            </Button>
+          ) : null}
+          {peutPublier ? (
+            <Button
+              type="button"
+              variant="primary"
+              className="w-full"
+              onClick={() => setDialogueVitrineOuvert(true)}
+            >
+              <Globe aria-hidden="true" />
+              Publier
+            </Button>
+          ) : null}
+        </>
+      }
+      actions={
+        estPresidence && peutModifier ? (
+          <>
+            {peutRenouvelerPartenariat(partenariat) ? (
+              <Button
                 type="button"
-                onClick={() => setDialogueVitrineOuvert(true)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-brand)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-brand)]"
-              >
-                <Globe className="h-3.5 w-3.5" /> Ajouter à la vitrine
-              </button>
-            ) : null}
-            {estPresidence && partenariat.publie_le ? (
-              <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)]">
-                <Check className="h-3.5 w-3.5" /> Présent sur la vitrine
-              </span>
-            ) : null}
-            {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
-              <button
-                type="button"
+                variant="secondary"
                 onClick={() => setDialogueRenouvellementOuvert(true)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw aria-hidden="true" />
                 Renouveler
-              </button>
+              </Button>
             ) : null}
-            {estPresidence ? (
-              <button
-                type="button"
-                onClick={() => setDialogueArchivageOuvert(true)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-chrome-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--status-expire-fg)] hover:text-[var(--status-expire-fg)]"
-              >
-                <Archive className="h-3.5 w-3.5" />
-                Archiver
-              </button>
-            ) : null}
-          </div>
-        }
-      />
-
-      <p className="mb-3 text-xs font-medium text-[var(--color-text-secondary)]">
-        Transmission :{" "}
-        {partenariat.soumis_le
-          ? "soumis à la Présidence"
-          : partenariat.cree_par_role === "PRESIDENCE"
-            ? "donnée de la Présidence"
-            : "non soumis"}
-        {" · "}
-        Présence sur la vitrine :{" "}
-        {partenariat.publie_le ? "visible" : "non visible"}
-      </p>
-
-      {soumisParEtablissement ? (
-        <p className="mb-[22px] rounded-[var(--radius-sm)] bg-[var(--status-attente-bg)] px-4 py-3 text-[13px] font-medium text-[var(--status-attente-fg)]">
-          Ce partenariat a été soumis. Il n'est plus modifiable.
-        </p>
-      ) : null}
-
-      {peutModifier ? (
-        <Panel>
-          <PanelHeader titre="Modifier le partenariat" />
-          <PanelBody>
-            <PartenariatForm
-              partenariat={partenariat}
-              estPresidence={estPresidence}
-              onSoumettre={onSoumettre}
-              onAnnuler={() => navigate(`${cheminBase}/partenaires-partenariats/partenariats`)}
-              enCours={enCoursMiseAJour}
-            />
-          </PanelBody>
-        </Panel>
-      ) : (
-        <Panel>
-          <PanelHeader titre="Informations" sousTitre="Fiche du partenariat" />
-          <PanelBody>
-            <PartenariatInformations
-              partenariat={partenariat}
-              cheminBase={cheminBase}
-            />
-          </PanelBody>
-        </Panel>
-      )}
-
-      {role === "PRESIDENCE" ? (
-        <div className="mt-4">
-          <AppelsCollaborationPanel cible={{ partenariat_id: partenariat.id }} />
-        </div>
-      ) : null}
-
-      {role === "PRESIDENCE" || role === "DECIDEUR" ? (
-        <Panel className="mt-4">
-          <PanelHeader
-            titre="Documents"
-            sousTitre="Pièces rattachées à ce partenariat"
-          />
-          <PanelBody>
-            <ListeDocumentsEntite partenariatId={partenariat.id} />
-            {estPresidence ? (
-              <div className="mt-5 border-t border-[var(--color-border)] pt-5">
-                <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
-                  Ajouter des documents
-                </h3>
-                <DocumentDropzone partenariatId={partenariat.id} />
-              </div>
-            ) : null}
-          </PanelBody>
-        </Panel>
-      ) : null}
-
-      {dialogueVitrineOuvert ? (
+            <Button
+              type="button"
+              variant="danger"
+              onClick={() => setDialogueArchivageOuvert(true)}
+            >
+              <Archive aria-hidden="true" />
+              Archiver
+            </Button>
+          </>
+        ) : null
+      }
+    >
+      {!lectureSeule && dialogueVitrineOuvert ? (
         <ConfirmDialog
           ouvert
           onFermer={() => setDialogueVitrineOuvert(false)}
@@ -270,7 +186,7 @@ export function PartenariatDetailPage() {
         />
       ) : null}
 
-      {estPresidence ? (
+      {estPresidence && peutModifier ? (
         <DestructiveConfirmDialog
           ouvert={dialogueArchivageOuvert}
           onFermer={() => setDialogueArchivageOuvert(false)}
@@ -283,7 +199,9 @@ export function PartenariatDetailPage() {
         />
       ) : null}
 
-      {estPresidence && peutRenouvelerPartenariat(partenariat) ? (
+      {estPresidence &&
+      peutModifier &&
+      peutRenouvelerPartenariat(partenariat) ? (
         <ConfirmDialog
           ouvert={dialogueRenouvellementOuvert}
           onFermer={() => setDialogueRenouvellementOuvert(false)}
@@ -302,6 +220,11 @@ export function PartenariatDetailPage() {
           enCours={enCoursRenouvellement}
         />
       ) : null}
-    </div>
+    {estPresidence && !lectureSeule ? (
+        <div className="mt-4">
+          <AppelsCollaborationPanel cible={{ partenariat_id: partenariat.id }} />
+        </div>
+      ) : null}
+    </DetailPageLayout>
   );
 }

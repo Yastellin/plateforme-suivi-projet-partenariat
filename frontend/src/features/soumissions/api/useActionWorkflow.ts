@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from '@/lib/api-client';
 
 export type TypeEntiteSoumise = 'projets' | 'partenaires' | 'partenariats';
-export type ActionWorkflow = 'soumettre' | 'publier';
+export type ActionWorkflow = 'publier';
 
-/** Command hook commun aux agrégats partageant le workflow soumission/publication. */
+/** Command hook commun aux agrégats partageant le workflow de publication vitrine. */
 export function useActionWorkflow(
   typeEntite: TypeEntiteSoumise,
   id: string,

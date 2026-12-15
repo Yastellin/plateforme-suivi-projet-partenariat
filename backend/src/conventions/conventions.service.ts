@@ -30,12 +30,20 @@ import { CotutelleThese } from '../cotutelles/entities/cotutelle-these.entity';
 import {
   CHARGEMENT_ETABLISSEMENT,
   etablissementDeConvention,
+  perimetreConventions,
 } from './convention-etablissement';
 
-function dateSignatureAtteinte(valeur: string, maintenant = new Date()): boolean {
+function dateSignatureAtteinte(
+  valeur: string,
+  maintenant = new Date(),
+): boolean {
   const dateSeule = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valeur);
   const date = dateSeule
-    ? new Date(Number(dateSeule[1]), Number(dateSeule[2]) - 1, Number(dateSeule[3]))
+    ? new Date(
+        Number(dateSeule[1]),
+        Number(dateSeule[2]) - 1,
+        Number(dateSeule[3]),
+      )
     : new Date(valeur);
   if (Number.isNaN(date.getTime())) return false;
   if (
@@ -43,9 +51,18 @@ function dateSignatureAtteinte(valeur: string, maintenant = new Date()): boolean
     (date.getFullYear() !== Number(dateSeule[1]) ||
       date.getMonth() !== Number(dateSeule[2]) - 1 ||
       date.getDate() !== Number(dateSeule[3]))
-  ) return false;
-  const jourSignature = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const jourActuel = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  )
+    return false;
+  const jourSignature = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+  const jourActuel = new Date(
+    maintenant.getFullYear(),
+    maintenant.getMonth(),
+    maintenant.getDate(),
+  );
   return jourSignature <= jourActuel;
 }
 
@@ -152,7 +169,7 @@ export class ConventionsService {
     return this.findOne(convention.id);
   }
 
-  async findAll(query: QueryConventionDto) {
+  async findAll(query: QueryConventionDto, presidence = false) {
     const {
       page = 1,
       limit = 20,
@@ -186,7 +203,7 @@ export class ConventionsService {
     }
 
     const [data, total] = await this.conventionRepo.findAndCount({
-      where,
+      where: perimetreConventions(where, undefined, presidence),
       relations: CHARGEMENT_ETABLISSEMENT,
       skip: (page - 1) * limit,
       take: limit,

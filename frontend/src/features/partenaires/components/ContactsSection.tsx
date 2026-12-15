@@ -1,3 +1,5 @@
+import { PageDescription } from '@/components/shared/typography';
+import { typographyClasses } from '@/lib/typography';
 // src/features/partenaires/components/ContactsSection.tsx
 
 import { useState } from 'react';
@@ -6,7 +8,7 @@ import { Mail, Pencil, Phone, Plus, Trash2, Users } from 'lucide-react';
 import { ContactDialog } from './ContactDialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { Panel, PanelHeader } from '@/components/shared/Panel';
+import { DetailBlock } from '@/components/shared/DetailBlock';
 import { useCreateContact, useDeleteContact, useUpdateContact } from '../api/useContacts';
 import type { Contact } from '@/types/api';
 import type { ContactFormValues } from '@/lib/validators/contact.schema';
@@ -87,9 +89,9 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
     );
   }
 
+  // Carte neutre partagée ; actions de gestion des contacts inchangées.
   return (
-    <Panel>
-      <PanelHeader
+    <DetailBlock
         titre="Contacts"
         action={
           peutGerer && contacts.length > 0 ? (
@@ -103,7 +105,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
             </button>
           ) : null
         }
-      />
+      >
 
       {contacts.length === 0 ? (
         <EmptyState
@@ -128,9 +130,9 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
           {contacts.map((contact) => (
             <li key={contact.id} className="flex items-start justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold">{contact.nom}</p>
+                <p data-typography="value" className={typographyClasses.value}>{contact.nom}</p>
                 {contact.fonction ? (
-                  <p className="text-xs text-[var(--color-text-secondary)]">{contact.fonction}</p>
+                  <PageDescription>{contact.fonction}</PageDescription>
                 ) : null}
                 <div className="mt-1.5 flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]">
                   {contact.email ? (
@@ -150,7 +152,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
 
               {peutGerer ? (
                 <div className="flex flex-shrink-0 gap-1">
-                  <button
+                  <button title={`Modifier ${contact.nom}`}
                     type="button"
                     onClick={() => ouvrirEdition(contact)}
                     aria-label={`Modifier ${contact.nom}`}
@@ -158,7 +160,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button
+                  <button title={`Supprimer ${contact.nom}`}
                     type="button"
                     onClick={() => setContactASupprimer(contact)}
                     aria-label={`Supprimer ${contact.nom}`}
@@ -181,7 +183,7 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
             onSoumettre={onSoumettre}
             enCours={creationEnCours || modificationEnCours}
             partenaireId={partenaireId}
-            contact={contactEdite}
+            contact={contacts.find((contact) => contact.id === contactEdite?.id) ?? contactEdite}
           />
 
           <ConfirmDialog
@@ -195,6 +197,6 @@ export function ContactsSection({ partenaireId, contacts, peutGerer }: ContactsS
           />
         </>
       ) : null}
-    </Panel>
+    </DetailBlock>
   );
 }

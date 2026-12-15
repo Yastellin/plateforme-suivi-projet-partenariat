@@ -1,13 +1,21 @@
 // backend/src/documents/documents.service.ts
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   BadRequestException,
   Inject,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, ILike, IsNull, Not, Repository } from 'typeorm';
+import {
+  EntityManager,
+  FindOptionsWhere,
+  ILike,
+  IsNull,
+  Not,
+  Repository,
+} from 'typeorm';
 import { basename, extname } from 'path';
 import { UploadDocumentDto } from './dto/upload-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
@@ -23,6 +31,7 @@ import { Partenariat } from '../partenariats/entities/partenariat.entity';
 import { Partenaire } from '../partenaires/entities/partenaire.entity';
 import { HistoriqueService } from '../historique/historique.service';
 import type { ContexteUtilisateur } from '../historique/historique.service';
+import { Role } from '../common/enums/role.enum';
 import { ActionHistorique } from '../common/enums/action-historique.enum';
 
 type ParentDocument = {
@@ -58,7 +67,7 @@ export class DocumentsService {
   async upload(
     fichier: Express.Multer.File,
     dto: UploadDocumentDto,
-    utilisateur?: ContexteUtilisateur | null,
+    utilisateur: ContexteUtilisateur,
   ): Promise<DocumentResponseDto> {
     if (!fichier) throw new BadRequestException('Aucun fichier fourni');
 
@@ -69,7 +78,7 @@ export class DocumentsService {
       );
     }
 
-    await this.verifierParent(parent);
+    await this.verifierParent(parent, utilisateur);
 
     const nomFichier = this.nettoyerNomFichier(
       dto.nom_fichier || fichier.originalname,
@@ -222,12 +231,14 @@ export class DocumentsService {
 
   async remove(
     id: string,
-    utilisateur?: ContexteUtilisateur | null,
+    utilisateur: ContexteUtilisateur,
   ): Promise<{ message: string }> {
     const document = await this.findOne(id);
     if (document.est_archive) {
       throw new BadRequestException('Ce document est déjà archivé');
     }
+
+    await this.verifierGestionDocument(document, utilisateur);
 
     // L'archivage logique conserve le fichier, son nom et toutes ses versions.
     await this.documentRepo.update(id, { est_archive: true });
@@ -242,6 +253,65 @@ export class DocumentsService {
     return { message: 'Document archive' };
   }
 
+  /** Supprime uniquement la version active choisie, sans toucher aux autres versions. */
+  async supprimerDefinitivement(
+    id: string,
+    utilisateur: ContexteUtilisateur,
+  ): Promise<{ id: string; supprime: boolean }> {
+    if (utilisateur?.role !== Role.PRESIDENCE) {
+      throw new ForbiddenException('Suppression réservée à la Présidence');
+    }
+    return this.documentRepo.manager.transaction(async (manager) => {
+      const repo = manager.getRepository(Document);
+      // Sérialise deux suppressions concurrentes de la même version.
+      const document = await repo.findOne({
+        where: { id, est_archive: false },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!document) throw new NotFoundException('Document non trouve');
+      const parent = this.extraireParent(document);
+      if (
+        !parent ||
+        ![
+          'projet_id',
+          'partenariat_id',
+          'convention_id',
+          'partenaire_id',
+        ].includes(parent.cle)
+      ) {
+        throw new BadRequestException(
+          'Suppression disponible pour les documents des projets, partenariats, conventions et partenaires uniquement',
+        );
+      }
+      await this.verifierGestionDocument(document, utilisateur, manager);
+      if (
+        await repo.exists({
+          where: { url_fichier: document.url_fichier, id: Not(id) },
+        })
+      ) {
+        throw new ConflictException(
+          'Ce fichier est partagé par plusieurs documents et ne peut pas être supprimé',
+        );
+      }
+      await repo.delete(id);
+      await this.historique.enregistrer(
+        {
+          action: ActionHistorique.SUPPRESSION,
+          entite_type: 'Document',
+          entite_id: id,
+          entite_nom: document.nom_fichier,
+          utilisateur,
+          details: `Suppression définitive de la version ${document.version} (${parent.cle} : ${parent.valeur}). Les autres versions sont conservées.`,
+        },
+        manager,
+      );
+      // En dernier : une erreur de stockage annule la suppression en base et son audit.
+      // Le stockage fichier et PostgreSQL ne forment pas une transaction distribuée.
+      await this.storage.supprimer(document.url_fichier);
+      return { id, supprime: true };
+    });
+  }
+
   /**
    * Modifie le nom et/ou le type d'un document actif.
    * Le fichier n'est pas modifié : un nouvel upload crée une nouvelle version.
@@ -249,12 +319,16 @@ export class DocumentsService {
   async modifierMetadonnees(
     id: string,
     dto: UpdateDocumentDto,
-    utilisateur?: ContexteUtilisateur | null,
+    utilisateur: ContexteUtilisateur,
   ): Promise<DocumentResponseDto> {
     const document = await this.documentRepo.findOne({
       where: { id, est_archive: false },
     });
     if (!document) throw new NotFoundException('Document non trouve');
+
+    // Vérifier même une requête sans changement : aucun endpoint de mutation
+    // ne doit accepter une donnée en lecture seule.
+    await this.verifierGestionDocument(document, utilisateur);
 
     const nouveauNom =
       dto.nom_fichier !== undefined
@@ -310,7 +384,24 @@ export class DocumentsService {
     return this.findOne(id);
   }
 
-  private extraireParent(dto: UploadDocumentDto): ParentDocument | null {
+  /** Contrôle partagé avec la restauration d'archives, qui peut remplacer une
+   * version active. Toujours vérifier avant de modifier une version ou un fichier.
+   */
+  async verifierGestionDocument(
+    document: Partial<Record<ParentDocument['cle'], string | null>>,
+    utilisateur: ContexteUtilisateur | undefined,
+    manager?: EntityManager,
+  ): Promise<void> {
+    await this.verifierParent(
+      this.extraireParent(document),
+      utilisateur,
+      manager,
+    );
+  }
+
+  private extraireParent(
+    dto: Partial<Record<ParentDocument['cle'], string | null>>,
+  ): ParentDocument | null {
     const candidats: ParentDocument[] = [
       { cle: 'projet_id' as const, valeur: dto.projet_id ?? '' },
       { cle: 'convention_id' as const, valeur: dto.convention_id ?? '' },
@@ -328,37 +419,62 @@ export class DocumentsService {
     return candidats[0];
   }
 
-  private async verifierParent(parent: ParentDocument): Promise<void> {
-    let existant: unknown;
+  private async verifierParent(
+    parent: ParentDocument | null,
+    utilisateur: ContexteUtilisateur | undefined,
+    manager?: EntityManager,
+  ): Promise<void> {
+    // Le contrôleur fournit l'acteur issu du JWT, jamais un rôle fourni dans
+    // le body. Garder aussi le contrôle de rôle au niveau service (défense en profondeur).
+    if (utilisateur?.role !== Role.PRESIDENCE) {
+      throw new ForbiddenException(
+        'Gestion documentaire réservée à la Présidence',
+      );
+    }
+    if (!parent) {
+      throw new BadRequestException('Document sans entité parente');
+    }
+    let existant:
+      Projet | Convention | CotutelleThese | Partenariat | Partenaire | null;
     let intituleManquant = 'Entite liee non trouvee';
 
     switch (parent.cle) {
       case 'projet_id':
-        existant = await this.projetRepo.findOne({
+        existant = await (
+          manager?.getRepository(Projet) ?? this.projetRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Projet non trouve';
         break;
       case 'convention_id':
-        existant = await this.conventionRepo.findOne({
+        existant = await (
+          manager?.getRepository(Convention) ?? this.conventionRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Convention non trouvee';
         break;
       case 'cotutelle_id':
-        existant = await this.cotutelleRepo.findOne({
+        existant = await (
+          manager?.getRepository(CotutelleThese) ?? this.cotutelleRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Cotutelle non trouvee';
         break;
       case 'partenariat_id':
-        existant = await this.partenariatRepo.findOne({
+        existant = await (
+          manager?.getRepository(Partenariat) ?? this.partenariatRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Partenariat non trouve';
         break;
       case 'partenaire_id':
-        existant = await this.partenaireRepo.findOne({
+        existant = await (
+          manager?.getRepository(Partenaire) ?? this.partenaireRepo
+        ).findOne({
           where: { id: parent.valeur, archive: false },
         });
         intituleManquant = 'Partenaire non trouve';
@@ -367,6 +483,23 @@ export class DocumentsService {
 
     if (!existant) {
       throw new NotFoundException(intituleManquant);
+    }
+
+    // L'origine, et non le rattachement à un établissement, définit la propriété.
+    // Les conventions et cotutelles n'ont pas de cree_par_role : leur création
+    // est réservée à la Présidence dans leurs contrôleurs ; ne pas leur inventer
+    // un propriétaire à partir des projets/établissements liés.
+    const porteUneOrigine = [
+      'projet_id',
+      'partenariat_id',
+      'partenaire_id',
+    ].includes(parent.cle);
+    const origine = 'cree_par_role' in existant ? existant.cree_par_role : null;
+    if (porteUneOrigine && origine !== Role.PRESIDENCE) {
+      // Refus par défaut, y compris une origine historique inconnue (null).
+      throw new ForbiddenException(
+        'Action non autorisée : donnée en lecture seule',
+      );
     }
   }
 

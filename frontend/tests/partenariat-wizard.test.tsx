@@ -22,16 +22,18 @@ vi.mock('@/features/partenariats/components/SelectionPartenaires', () => ({
   SelectionPartenaires: ({
     selection,
     libelles,
-    onCreerPartenaire,
+    onChange,
+    autoriserCreation,
   }: {
     selection: string[];
     libelles: Record<string, string>;
-    onCreerPartenaire: (nom: string) => void;
+    onChange: (ids: string[], libelles: Record<string, string>) => void;
+    autoriserCreation?: boolean;
   }) => createElement(
     'div',
     null,
     createElement('p', { 'data-testid': 'partenaires-selectionnes' }, selection.map((id) => libelles[id] ?? id).join(', ')),
-    createElement('button', { type: 'button', onClick: () => onCreerPartenaire('Nouveau partenaire') }, 'Créer partenaire test'),
+    autoriserCreation ? createElement('button', { type: 'button', onClick: () => onChange([...selection, 'nouveau'], { nouveau: 'Nouveau partenaire' }) }, 'Créer partenaire test') : null,
   ),
 }));
 
@@ -105,18 +107,26 @@ describe('wizard de création de partenariat', () => {
     expect(window.sessionStorage.getItem(CLE_BROUILLON_PARTENARIAT_SESSION)).toBeNull();
   });
 
-  it('sauvegarde le nom et navigue vers la création complète du partenaire', async () => {
+  it('intègre le partenaire créé sans quitter le wizard et permet de continuer', async () => {
     await afficherWizard();
     const bouton = Array.from(conteneur.querySelectorAll('button'))
       .find((element) => element.textContent?.includes('Créer partenaire test'));
-    expect(bouton).toBeDefined();
-
     await act(async () => bouton?.click());
 
     expect(conteneur.querySelector('[data-testid="route-courante"]')?.textContent)
-      .toBe('/presidence/partenaires-partenariats/partenaires/nouveau?retour=wizard-partenariat');
-    const brouillon = JSON.parse(window.sessionStorage.getItem(CLE_BROUILLON_PARTENARIAT_SESSION) ?? '{}');
-    expect(brouillon.nomPartenaire).toBe('Nouveau partenaire');
-    expect(brouillon.formulaire.etablissements_ids).toEqual([]);
+      .toBe('/presidence/partenaires-partenariats/partenariats/nouveau');
+    expect(window.sessionStorage.getItem(CLE_BROUILLON_PARTENARIAT_SESSION)).toBeNull();
+    expect(conteneur.querySelector('[data-testid="partenaires-selectionnes"]')?.textContent)
+      .toBe('Nouveau partenaire');
+    const suivant = Array.from(conteneur.querySelectorAll('button'))
+      .find((element) => element.textContent?.includes('Suivant'));
+    expect(suivant?.disabled).toBe(false);
+    await act(async () => suivant?.click());
+    expect(conteneur.textContent).toContain('Intitulé');
+    const precedent = Array.from(conteneur.querySelectorAll('button'))
+      .find((element) => element.textContent?.includes('Précédent'));
+    await act(async () => precedent?.click());
+    expect(conteneur.querySelector('[data-testid="partenaires-selectionnes"]')?.textContent)
+      .toBe('Nouveau partenaire');
   });
 });

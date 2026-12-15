@@ -80,7 +80,11 @@ export class PartenairesController {
   @ApiOperation({ summary: 'Lister tous les partenaires' })
   @ApiResponse({ status: 200 })
   findAll(@CurrentUser() user: any, @Query() query: QueryPartenaireDto) {
-    const perimetre = determinerPerimetreListe(user, query.etablissement_id);
+    const perimetre = determinerPerimetreListe(
+      user,
+      query.etablissement_id,
+      query.vue,
+    );
     return this.partenairesService.findAll(query, perimetre);
   }
 

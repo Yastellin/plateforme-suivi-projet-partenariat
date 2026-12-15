@@ -104,7 +104,7 @@ export function CommandPalette({ ouvert, onFermer }: CommandPaletteProps) {
             resultats.map((action, i) => {
               const Icone = action.icone;
               return (
-                <button
+                <button type="button"
                   key={action.id}
                   onClick={() => selectionner(action)}
                   onMouseEnter={() => setIndexActif(i)}

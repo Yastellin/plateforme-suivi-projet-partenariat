@@ -1,4 +1,6 @@
+import { AlertMessage, FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/comptes/components/FormulaireMotDePasse.tsx
+import { Button } from "@/components/ui/button";
 import { useId, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -49,6 +51,7 @@ const REGLES = [
 const CLASSE_CHAMP =
   "h-10 w-full rounded-xl border bg-white px-3.5 pr-11 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-500 disabled:opacity-60 dark:bg-white/5 dark:text-slate-100"
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function FormulaireMotDePasse() {
   const [secousse, setSecousse] = useState(false)
   const [visibilite, setVisibilite] = useState<
@@ -125,7 +128,9 @@ export function FormulaireMotDePasse() {
     const Icone = visible ? EyeOff : Eye
 
     return (
-      <button
+      <button title={
+          visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
+        }
         type="button"
         aria-label={
           visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
@@ -197,12 +202,9 @@ export function FormulaireMotDePasse() {
           Mot de passe oublié ?
         </Link>
         {errors.mot_de_passe_actuel && (
-          <p
-            id={idErreurActuel}
-            className="text-xs text-red-600 dark:text-red-400"
-          >
+          <FieldMessage as="p" id={idErreurActuel}>
             {errors.mot_de_passe_actuel.message}
-          </p>
+          </FieldMessage>
         )}
       </div>
 
@@ -291,12 +293,9 @@ export function FormulaireMotDePasse() {
           Au moins 8 caractères, une majuscule, une minuscule et un chiffre.
         </p>
         {errors.nouveau_mot_de_passe && (
-          <p
-            id={idErreurNouveau}
-            className="text-xs text-red-600 dark:text-red-400"
-          >
+          <FieldMessage as="p" id={idErreurNouveau}>
             {errors.nouveau_mot_de_passe.message}
-          </p>
+          </FieldMessage>
         )}
       </div>
 
@@ -331,23 +330,13 @@ export function FormulaireMotDePasse() {
           {boutonVisibilite("confirmation")}
         </div>
 
-        <p
-          role="status"
-          className={cn(
-            "text-xs",
-            correspondance === "identiques" &&
-              "text-emerald-700 dark:text-emerald-300",
-            correspondance === "differents" &&
-              "text-red-600 dark:text-red-400",
-            correspondance === "vide" && "text-slate-500 dark:text-slate-400",
-          )}
-        >
+        <AlertMessage as="p" compact variant={correspondance === "identiques" ? "success" : correspondance === "differents" ? "error" : "info"}>
           {correspondance === "identiques"
             ? "Les mots de passe correspondent."
             : correspondance === "differents"
               ? "Les mots de passe ne correspondent pas."
               : "Les deux mots de passe doivent être identiques."}
-        </p>
+        </AlertMessage>
         {/* Message d'erreur du schéma : lu par les lecteurs d'écran, sans doublon visuel */}
         <p id={idAideConfirmation} className="sr-only">
           Les deux mots de passe doivent être identiques.
@@ -360,16 +349,16 @@ export function FormulaireMotDePasse() {
       </div>
 
       <div>
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={changement.isPending || !isValid}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {changement.isPending && (
             <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
           )}
           Modifier le mot de passe
-        </button>
+        </Button>
       </div>
     </motion.form>
   )

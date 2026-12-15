@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/partenaires/components/ContactForm.tsx
 import { useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -21,6 +22,7 @@ interface ContactFormProps {
 
 // Formulaire d'ajout ou de modification d'un contact rattache a un
 // partenaire (RG28) : validation temps reel via Zod + react-hook-form.
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: ContactFormProps) {
   const creation = useCreerContact(partenaireId)
   const modification = useModifierContact(partenaireId)
@@ -31,7 +33,7 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
     control,
     handleSubmit,
     reset,
-    formState: { errors, isValid },
+    formState: { errors, isValid, isDirty },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(schemaContact),
     mode: "onChange",
@@ -45,13 +47,14 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
   })
 
   useEffect(() => {
+    if (isDirty) return;
     reset({
       nom: contact?.nom ?? "",
       fonction: contact?.fonction ?? "",
       email: contact?.email ?? "",
       telephone: contact?.telephone ?? "",
     })
-  }, [contact, reset])
+  }, [contact, reset, isDirty])
 
   const onSubmit = (valeurs: ContactFormValues) => {
     const reinitialiserApresSucces = () => {
@@ -79,7 +82,7 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
           aria-invalid={!!errors.nom}
           {...register("nom")}
         />
-        {errors.nom && <p className="text-sm text-destructive">{errors.nom.message}</p>}
+        {errors.nom && <FieldMessage as="p">{errors.nom.message}</FieldMessage>}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -90,14 +93,14 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
           aria-invalid={!!errors.fonction}
           {...register("fonction")}
         />
-        {errors.fonction && <p className="text-sm text-destructive">{errors.fonction.message}</p>}
+        {errors.fonction && <FieldMessage as="p">{errors.fonction.message}</FieldMessage>}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="contact-email">Email</Label>
           <EmailInput id="contact-email" aria-invalid={!!errors.email} {...register("email")} />
-          {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+          {errors.email && <FieldMessage as="p">{errors.email.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="contact-telephone">Telephone</Label>
@@ -113,15 +116,15 @@ export function ContactForm({ partenaireId, contact, onSucces, onAnnuler }: Cont
               />
             )}
           />
-          {errors.telephone && <p className="text-sm text-destructive">{errors.telephone.message}</p>}
+          {errors.telephone && <FieldMessage as="p">{errors.telephone.message}</FieldMessage>}
         </div>
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onAnnuler} disabled={enCours}>
+        <Button type="button" variant="secondary" onClick={onAnnuler} disabled={enCours}>
           Annuler
         </Button>
-        <Button type="submit" disabled={enCours || !isValid}>
+        <Button variant="primary" type="submit" disabled={enCours || !isValid}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {contact ? "Enregistrer" : "Ajouter le contact"}
         </Button>

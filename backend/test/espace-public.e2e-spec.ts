@@ -70,10 +70,7 @@ describe('Espace public (e2e)', () => {
           .expect(201)
       ).body,
     );
-    await request(url())
-      .post(`/api/projets/${projetPublie.id}/soumettre`)
-      .set(...enteteBearer(etablissementFds))
-      .expect(200);
+    expect(projetPublie.soumis_le).toBeTruthy();
     await request(url())
       .post(`/api/projets/${projetPublie.id}/publier`)
       .set(...enteteBearer(presidence))
@@ -186,10 +183,7 @@ describe('Espace public (e2e)', () => {
     );
 
     for (const partenaire of [partenairePublic, partenaireSuspendu]) {
-      await request(url())
-        .post(`/api/partenaires/${partenaire.id}/soumettre`)
-        .set(...enteteBearer(etablissementFds))
-        .expect(200);
+      expect(partenaire.soumis_le).toBeTruthy();
       await request(url())
         .post(`/api/partenaires/${partenaire.id}/publier`)
         .set(...enteteBearer(presidence))

@@ -40,7 +40,7 @@ export function NotificationsDrawer({ ouvert, onFermer }: NotificationsDrawerPro
             <Bell className="h-4 w-4 text-[var(--color-brand)]" />
             <h3 className="text-[15px] font-bold">Notifications</h3>
           </div>
-          <button
+          <button type="button" title="Fermer le panneau de notifications"
             onClick={onFermer}
             aria-label="Fermer le panneau de notifications"
             className="grid h-8 w-8 place-items-center rounded-[var(--radius-sm)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] hover:text-[var(--color-brand)]"
@@ -58,7 +58,7 @@ export function NotificationsDrawer({ ouvert, onFermer }: NotificationsDrawerPro
             <Inbox className="h-12 w-12 text-[var(--color-text-secondary)]" strokeWidth={1.5} />
             <p className="text-[13.5px] font-semibold text-[var(--color-text-primary)]">Aucune notification pour le moment</p>
             <p className="text-[12.5px] text-[var(--color-text-secondary)]">
-              Vous serez averti ici des nouveaux projets soumis et des échéances importantes.
+              Vous serez averti ici des ajouts de données des établissements et des échéances importantes.
             </p>
           </div>
         ) : (

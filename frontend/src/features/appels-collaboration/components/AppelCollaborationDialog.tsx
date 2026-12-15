@@ -128,7 +128,7 @@ export function AppelCollaborationDialog({ appel, cible, onFermer }: Props) {
             <Button type="button" variant="outline" onClick={onFermer}>
               Annuler
             </Button>
-            <Button type="submit" disabled={enCours}>
+            <Button type="submit" variant="primary" disabled={enCours}>
               {enCours ? "Enregistrement…" : appel ? "Enregistrer les modifications" : "Enregistrer le brouillon"}
             </Button>
           </DialogFooter>

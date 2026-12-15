@@ -1,3 +1,5 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/pages/PublicationsListePage.tsx
 
 import { useEffect, useState } from "react"
@@ -151,11 +153,7 @@ export function PublicationsListePage() {
     <div>
       <PageHeader
         titre="Publications"
-        description={
-          compteurs
-            ? `${totalToutes} ${pluriel(totalToutes, "publication", "publications")} ${pluriel(totalToutes, "enregistrée", "enregistrées")}`
-            : "Chargement…"
-        }
+        description={<CompteurListe donnees={listeQuery.data} entite="publication" chargement={listeQuery.isLoading} />}
       />
 
       <Panel>
@@ -205,7 +203,7 @@ export function PublicationsListePage() {
             ))}
           </div>
         ) : listeQuery.isError ? (
-          <EmptyState titre="Impossible de charger les publications." icone={Newspaper} />
+          <EmptyState variant="error" titre="Impossible de charger les publications." icone={Newspaper} />
         ) : donnees.length === 0 ? (
           <EmptyState
             icone={Newspaper}
@@ -258,7 +256,11 @@ export function PublicationsListePage() {
                     return (
                       <tr key={publication.id} className="hover:bg-[var(--color-page-bg)]">
                         <td className="border-b border-[var(--color-border)] px-[18px] py-[13px]">
-                          <Link
+                          <Link title={
+                              estPubliee
+                                ? `Ouvrir le détail de la publication ${publication.titre}`
+                                : `Ouvrir l'éditeur de la publication ${publication.titre}`
+                            }
                             to={cheminDetail}
                             aria-label={
                               estPubliee
@@ -380,13 +382,9 @@ export function PublicationsListePage() {
       ) : null}
 
       {toast ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:bg-emerald-500 dark:text-emerald-950"
-        >
+        <AlertMessage variant="success" className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 shadow-lg">
           {toast}
-        </div>
+        </AlertMessage>
       ) : null}
     </div>
   )

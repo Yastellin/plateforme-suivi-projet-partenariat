@@ -35,7 +35,7 @@ const ENTETES = [
   'Conventions actives',
   'Conventions expirées',
   'Cotutelles',
-  'Projets actifs',
+  'Projets en cours',
   'Synthèse narrative',
   'Partenaires stratégiques',
   '',
@@ -130,7 +130,7 @@ export function SyntheseTableauEtablissements({
                 {ligne.partenaires_strategiques}
               </td>
               <td className="border-b border-[var(--color-border)] px-[18px] py-[13px] text-right">
-                <Link
+                <Link title={`Consulter la synthèse de ${ligne.etablissement_nom}`}
                   to={`${cheminBase}/synthese/${ligne.etablissement_id}`}
                   aria-label={`Consulter la synthèse de ${ligne.etablissement_nom}`}
                   className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--color-brand)] hover:text-[var(--color-brand-deep)]"

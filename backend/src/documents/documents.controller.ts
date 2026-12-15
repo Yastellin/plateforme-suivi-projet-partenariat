@@ -153,6 +153,23 @@ export class DocumentsController {
     });
   }
 
+  @Delete(':id/definitif')
+  @Roles(Role.PRESIDENCE)
+  @ApiOperation({
+    summary:
+      'Supprimer définitivement un document actif et son fichier (Présidence uniquement)',
+  })
+  supprimerDefinitivement(
+    @CurrentUser() user: any,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ id: string; supprime: boolean }> {
+    return this.documentsService.supprimerDefinitivement(id, {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
+  }
+
   @Delete(':id')
   @Roles(Role.PRESIDENCE)
   @ApiOperation({ summary: 'Archiver un document (Présidence uniquement)' })

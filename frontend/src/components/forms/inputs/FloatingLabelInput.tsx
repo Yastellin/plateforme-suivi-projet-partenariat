@@ -1,3 +1,5 @@
+import { typographyClasses } from '@/lib/typography';
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/components/forms/inputs/FloatingLabelInput.tsx
 
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
@@ -25,7 +27,7 @@ function nettoyer(valeur: string, interdits?: RegExp, maxLength?: number) {
 }
 
 export const FloatingLabelInput = forwardRef<HTMLInputElement, FloatingLabelInputProps>(
-  ({ label, aide, erreur, icone, suffixe, libelleRemonte = false, requis = false, className, id, placeholder, caracteresInterdits, ...props }, ref) => {
+  ({ label, aide, erreur, icone, suffixe, libelleRemonte = true, requis = false, className, id, placeholder, caracteresInterdits, ...props }, ref) => {
     const idGenere = useId();
     const inputId = id ?? idGenere;
 
@@ -41,11 +43,13 @@ export const FloatingLabelInput = forwardRef<HTMLInputElement, FloatingLabelInpu
           <input
             ref={ref}
             id={inputId}
-            placeholder={placeholder ?? ' '}
+            placeholder={placeholder ?? (libelleRemonte ? label : ' ')}
             className={cn(
               'peer w-full rounded-[var(--radius-sm)] border bg-[var(--color-surface)] pb-2 pt-4 text-[13.5px]',
               'text-[var(--color-text-primary)] outline-none transition-[border-color,box-shadow]',
-              'placeholder:text-transparent focus:placeholder:text-[var(--color-text-secondary)]',
+              // UX : un vrai label reste au-dessus ; le placeholder n'est plus un titre en capitales.
+              'normal-case placeholder:normal-case',
+              libelleRemonte ? 'placeholder:text-[var(--color-text-secondary)]' : 'placeholder:text-transparent focus:placeholder:text-[var(--color-text-secondary)]',
               'border-[var(--color-border)] focus:border-[var(--color-brand)]',
               'focus:shadow-[0_0_0_3px_rgba(54,125,86,0.16)]',
               icone ? 'pl-10' : 'pl-[13px]',
@@ -68,13 +72,14 @@ export const FloatingLabelInput = forwardRef<HTMLInputElement, FloatingLabelInpu
 
           <label
             htmlFor={inputId}
+            data-typography="form-label"
             className={cn(
-              'pointer-events-none absolute left-[13px] top-[14px] bg-[var(--color-surface)] px-1',
-              'text-[13.5px] text-[var(--color-text-secondary)] transition-all',
+              'cursor-text absolute left-[13px] top-[14px] bg-[var(--color-surface)] px-1',
+              typographyClasses.formLabel, 'transition-all',
               icone && 'left-10',
-              'peer-focus:left-[11px] peer-focus:top-[-8px] peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-[var(--color-brand)]',
-              'peer-[&:not(:placeholder-shown)]:left-[11px] peer-[&:not(:placeholder-shown)]:top-[-8px] peer-[&:not(:placeholder-shown)]:text-[11px] peer-[&:not(:placeholder-shown)]:font-semibold',
-              libelleRemonte && 'left-[11px] top-[-8px] text-[11px] font-semibold',
+              'peer-focus:left-[11px] peer-focus:top-[-8px]',
+              'peer-[&:not(:placeholder-shown)]:left-[11px] peer-[&:not(:placeholder-shown)]:top-[-8px]',
+              libelleRemonte && 'left-[11px] top-[-8px]',
             )}
           >
             {label}
@@ -89,9 +94,9 @@ export const FloatingLabelInput = forwardRef<HTMLInputElement, FloatingLabelInpu
         </div>
 
         {erreur ? (
-          <p role="alert" id={`${inputId}-aide`} className="mt-1 px-0.5 text-[11.5px] font-medium text-[var(--status-expire-fg)]">
+          <FieldMessage as="p" id={`${inputId}-aide`} className="mt-1">
             {erreur}
-          </p>
+          </FieldMessage>
         ) : aide ? (
           <p id={`${inputId}-aide`} className="mt-1 px-0.5 text-[11.5px] text-[var(--color-text-secondary)]">
             {aide}

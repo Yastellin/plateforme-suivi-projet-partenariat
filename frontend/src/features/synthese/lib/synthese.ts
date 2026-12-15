@@ -187,6 +187,7 @@ export function normaliserSyntheseEtablissement(brut: unknown, anneeDefaut = 0):
 export function normaliserSyntheseGlobale(brut: unknown, anneeDefaut = 0): SyntheseGlobale {
   const source = estObjet(brut) ? brut : {};
   return {
+    ...(source.compteurs ? { compteurs: normaliserCompteurs(source.compteurs) } : {}),
     annee: source.annee === undefined ? anneeDefaut : versNombre(source.annee),
     etablissements: versTableau(source.etablissements).map((etablissement) =>
       normaliserSyntheseEtablissement(etablissement, anneeDefaut),

@@ -9,6 +9,7 @@ interface WizardProps {
   enCours?: boolean
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function Wizard({ etapes, onTermine, enCours }: WizardProps) {
   const [etapeActive, setEtapeActive] = useState(0)
   const derniereEtape = etapeActive === etapes.length - 1
@@ -30,10 +31,11 @@ export function Wizard({ etapes, onTermine, enCours }: WizardProps) {
       <div className="min-h-48">{etapes[etapeActive].contenu}</div>
 
       <div className="flex justify-between">
-        <Button type="button" variant="outline" onClick={precedent} disabled={etapeActive === 0 || enCours}>
+        <Button type="button" variant="secondary" onClick={precedent} disabled={etapeActive === 0 || enCours}>
           Precedent
         </Button>
         <Button
+          variant="primary"
           type="button"
           onClick={suivant}
           disabled={etapes[etapeActive].validerPourContinuer === false || enCours}

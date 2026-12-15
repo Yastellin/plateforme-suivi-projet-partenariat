@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 import { useEffect } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -32,23 +33,8 @@ const STATUTS = [
   { value: "TERMINE", label: "Termine" },
 ]
 
-export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
-  const creation = useCreateProjet()
-  const modification = useUpdateProjet(projet?.id ?? "")
-  const enCours = creation.isPending || modification.isPending
-
-  const {
-    register,
-    control,
-    handleSubmit,
-    watch,
-    trigger,
-    formState: { errors, isValid },
-  } = useForm<ProjetFormValues>({
-    resolver: zodResolver(creerSchemaProjet({ exigerDateDebutFuture: !projet })) as any,
-    mode: "onChange",
-    reValidateMode: "onChange",
-    defaultValues: {
+function valeursFormulaire(projet?: Projet): ProjetFormValues {
+  return {
       nom: projet?.nom ?? "",
       intitule_officiel: projet?.intitule_officiel ?? "",
       type: projet?.type ?? "",
@@ -63,8 +49,33 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
       bailleurs_ids: projet?.bailleurs?.map((b) => b.bailleur_id) ?? [],
       beneficiaires_ids: projet?.beneficiaires?.map((b) => b.beneficiaire_id) ?? [],
       sites_ids: projet?.sites?.map((s) => s.site_id) ?? [],
-    },
+    };
+}
+
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
+export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
+  const creation = useCreateProjet()
+  const modification = useUpdateProjet(projet?.id ?? "")
+  const enCours = creation.isPending || modification.isPending
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    trigger,
+    reset,
+    formState: { errors, isValid, isDirty },
+  } = useForm<ProjetFormValues>({
+    resolver: zodResolver(creerSchemaProjet({ exigerDateDebutFuture: !projet })) as any,
+    mode: "onChange",
+    reValidateMode: "onChange",
+    defaultValues: valeursFormulaire(projet),
   })
+
+  useEffect(() => {
+    if (projet && !isDirty) reset(valeursFormulaire(projet));
+  }, [projet, isDirty, reset]);
 
   const dateDebut = watch("date_debut")
   const dateFin = watch("date_fin_prevue")
@@ -86,7 +97,7 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="nom" requis>Nom du projet</Label>
           <Input id="nom" aria-invalid={!!errors.nom} {...register("nom")} />
-          {errors.nom && <p className="text-sm text-destructive">{errors.nom.message}</p>}
+          {errors.nom && <FieldMessage as="p">{errors.nom.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="intitule_officiel">Intitulé officiel</Label>
@@ -98,7 +109,7 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="type" requis>Type</Label>
           <Input id="type" aria-invalid={!!errors.type} {...register("type")} />
-          {errors.type && <p className="text-sm text-destructive">{errors.type.message}</p>}
+          {errors.type && <FieldMessage as="p">{errors.type.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="domaine">Domaine</Label>
@@ -114,12 +125,12 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="date_debut" requis>Date de début</Label>
           <Input id="date_debut" type="date" aria-invalid={!!errors.date_debut} {...register("date_debut")} />
-          {errors.date_debut && <p className="text-sm text-destructive">{errors.date_debut.message}</p>}
+          {errors.date_debut && <FieldMessage as="p">{errors.date_debut.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="date_fin_prevue" requis>Date de fin prévue</Label>
           <Input id="date_fin_prevue" type="date" min={dateDebut || undefined} aria-invalid={!!errors.date_fin_prevue} {...register("date_fin_prevue")} />
-          {errors.date_fin_prevue && <p className="text-sm text-destructive">{errors.date_fin_prevue.message}</p>}
+          {errors.date_fin_prevue && <FieldMessage as="p">{errors.date_fin_prevue.message}</FieldMessage>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label>Statut</Label>
@@ -152,7 +163,7 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
             />
           )}
         />
-        {errors.porteur ? <p className="text-sm text-destructive">Le porteur du projet est obligatoire.</p> : null}
+        {errors.porteur ? <FieldMessage as="p">Le porteur du projet est obligatoire.</FieldMessage> : null}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -183,8 +194,8 @@ export function ProjetForm({ projet, onSucces, onAnnuler }: ProjetFormProps) {
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onAnnuler} disabled={enCours}>Annuler</Button>
-        <Button type="submit" disabled={enCours || !isValid}>
+        <Button type="button" variant="secondary" onClick={onAnnuler} disabled={enCours}>Annuler</Button>
+        <Button variant="primary" type="submit" disabled={enCours || !isValid}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {projet ? "Enregistrer les modifications" : "Créer le projet"}
         </Button>

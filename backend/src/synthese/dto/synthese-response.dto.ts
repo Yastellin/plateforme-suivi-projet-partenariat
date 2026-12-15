@@ -72,6 +72,9 @@ export class SyntheseEtablissementDto {
 }
 
 export class SyntheseGlobaleDto {
+  @ApiProperty({ type: CompteursSyntheseDto })
+  compteurs: CompteursSyntheseDto;
+
   @ApiProperty()
   annee: number;
 

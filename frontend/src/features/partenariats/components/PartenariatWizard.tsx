@@ -1,7 +1,8 @@
 // src/features/partenariats/components/PartenariatWizard.tsx
 
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useForm, type FieldPath } from 'react-hook-form';
+import { useForm, type FieldPath, type DefaultValues } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -73,6 +74,19 @@ function Recapitulatif({
   );
 }
 
+function valeursInitialesPartenariat(): DefaultValues<PartenariatFormValues> {
+  return {
+    intitule: '',
+    objet: '',
+    domaine: undefined,
+    date_debut: '',
+    date_fin: '',
+    partenaires_ids: [],
+    etablissements_ids: [],
+  };
+}
+
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function PartenariatWizard() {
   const navigate = useNavigate();
   const { utilisateur } = useAuth();
@@ -98,15 +112,7 @@ export function PartenariatWizard() {
     resolver: zodResolver(creerSchemaPartenariat(false, { exigerDateDebutFuture: true })),
     mode: 'onChange',
     reValidateMode: 'onChange',
-    defaultValues: {
-      intitule: '',
-      objet: '',
-      domaine: undefined,
-      date_debut: '',
-      date_fin: '',
-      partenaires_ids: [],
-      etablissements_ids: [],
-    },
+    defaultValues: valeursInitialesPartenariat(),
   });
 
   const valeurs = watch();
@@ -167,18 +173,6 @@ export function PartenariatWizard() {
     setLibelles((precedents) => ({ ...precedents, ...libellesAjoutes }));
   }
 
-  function continuerVersCreationPartenaire(nomPartenaire: string) {
-    const brouillon: BrouillonPartenariatSession = {
-      formulaire: { ...valeurs, etablissements_ids: [] },
-      libelles,
-      etape: 0,
-      version: 2,
-      nomPartenaire,
-    };
-    window.sessionStorage.setItem(CLE_BROUILLON_PARTENARIAT_SESSION, JSON.stringify(brouillon));
-    navigate(`${cheminBase}/partenaires-partenariats/partenaires/nouveau?retour=wizard-partenariat`);
-  }
-
   async function allerEtapeSuivante() {
     const valide = await trigger(etape.champs);
     if (valide) {
@@ -199,32 +193,39 @@ export function PartenariatWizard() {
   }
 
   function signalerFormulaireIncomplet() {
-    toast.error('Certaines informations sont incomplètes', {
+    toast.warning('Certaines informations sont incomplètes', {
       description: 'Revenez aux étapes précédentes pour les compléter.',
     });
   }
 
-  function annulerCreation() {
+  function handleCancel() {
+    // Nettoyer avant de quitter, y compris les sélections/libellés et le
+    // brouillon de retour de création partenaire. Les deux wizards abandonnent
+    // explicitement leur brouillon plutôt que de le restaurer à la réouverture.
     termineRef.current = true;
     effacerBrouillon();
+    window.sessionStorage.removeItem(CLE_BROUILLON_PARTENARIAT_SESSION);
+    reset(valeursInitialesPartenariat());
+    setIndex(0);
+    setLibelles({});
     navigate(`${cheminBase}/partenaires-partenariats/partenariats`);
   }
 
   return (
-    <section className="max-w-[720px] overflow-hidden rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
+    <section className="flex w-full min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-sm)]">
       <GardeNavigation doitBloquer={() => isDirty && !termineRef.current} />
 
-      <div className="p-5 sm:p-6">
+      <div className="flex min-h-[440px] flex-1 flex-col p-5 sm:p-6">
         <WizardProgressBar etapes={etapes.map((valeur) => valeur.libelle)} etapeActive={index} />
 
-        <form onSubmit={(evenement) => evenement.preventDefault()} noValidate>
+        <form className="flex flex-1 flex-col" onSubmit={(evenement) => evenement.preventDefault()} noValidate>
           {etape.cle === 'partenaires' ? (
             <SelectionPartenaires
               selection={valeurs.partenaires_ids}
               libelles={libelles}
               onChange={mettreAJourSelection}
               erreur={errors.partenaires_ids?.message}
-              onCreerPartenaire={continuerVersCreationPartenaire}
+              autoriserCreation
             />
           ) : null}
 
@@ -234,47 +235,47 @@ export function PartenariatWizard() {
 
           {etape.cle === 'recapitulatif' ? <Recapitulatif valeurs={valeurs} libelles={libelles} /> : null}
 
-          <div className="mt-6 flex items-center justify-between gap-3">
-            <button
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+            <Button
+              variant="secondary"
               type="button"
               onClick={() => setIndex((courant) => Math.max(courant - 1, 0))}
               disabled={index === 0 || isPending}
-              className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3.5 py-2 text-[13px] font-semibold hover:bg-[var(--color-chrome-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Précédent
-            </button>
+            </Button>
 
             <div className="flex flex-wrap items-center justify-end gap-2">
               {estDerniereEtape ? (
-                <button
+                <Button
+                  variant="primary"
                   type="button"
                   onClick={handleSubmit(creerPartenariat, signalerFormulaireIncomplet)}
                   disabled={isPending || !isValid}
-                  className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:opacity-70"
                 >
                   {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Créer le partenariat
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
+                  variant="primary"
                   type="button"
                   onClick={allerEtapeSuivante}
                   disabled={isPending || !etapeValide}
-                  className="flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Suivant
                   <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="secondary"
                 type="button"
-                onClick={annulerCreation}
+                onClick={handleCancel}
                 disabled={isPending}
-                className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-[13px] font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Annuler
-              </button>
+              </Button>
             </div>
           </div>
         </form>

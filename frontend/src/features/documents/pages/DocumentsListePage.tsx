@@ -1,8 +1,10 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/documents/pages/DocumentsListePage.tsx
 
 import { useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { FileText, Download, ExternalLink, Plus } from "lucide-react"
+import { FileText, ExternalLink, Plus } from "lucide-react"
 
 import { DataTable, type Colonne } from "@/components/shared/DataTable"
 import { TableToolbar } from "@/components/shared/TableToolbar"
@@ -17,31 +19,19 @@ import { useQuery } from "@tanstack/react-query"
 import apiClient from "@/lib/api-client"
 import { formaterDate } from "@/lib/format"
 import type { DocumentFichier } from "@/types/api"
-import { useTelechargerDocument } from "@/features/documents/api/useTelechargerDocument"
+import { ActionsDocument } from "@/features/documents/components/ActionsDocument"
 import {
   creerLienFicheDocument,
   lireCibleDocuments,
 } from "@/features/documents/lib/cible-documents"
 
-function ActionsDocument({ document, cheminBase }: { document: DocumentFichier; cheminBase: string }) {
-  const telechargement = useTelechargerDocument()
 
-  return (
-    <div className="flex items-center gap-1">
-      <Link to={`${cheminBase}/documents/${document.id}`} className="rounded p-1 text-[var(--color-text-secondary)] hover:bg-[var(--color-active-zone)] hover:text-[var(--color-brand-deep)]" aria-label="Ouvrir le document">
-        <ExternalLink size={14} />
-      </Link>
-      <button
-        type="button"
-        onClick={() => telechargement.mutate({ id: document.id, nomFichier: document.nom_fichier })}
-        disabled={telechargement.isPending}
-        className="rounded p-1 text-[var(--color-text-secondary)] hover:bg-[var(--color-active-zone)] hover:text-[var(--color-brand-deep)] disabled:opacity-50"
-        aria-label={`Télécharger ${document.nom_fichier}`}
-      >
-        <Download size={14} />
-      </button>
-    </div>
-  )
+function ActionsDocumentListe({ document, cheminBase }: { document: DocumentFichier; cheminBase: string }) {
+  const permissions = usePermissions()
+  return <div className="flex flex-wrap items-center gap-2">
+    <Link title="Ouvrir le document" to={`${cheminBase}/documents/${document.id}`} aria-label="Ouvrir le document"><ExternalLink size={16} /></Link>
+    <ActionsDocument document={document} peutModifier={permissions.estPresidence} peutSupprimer={permissions.estPresidence} />
+  </div>
 }
 
 function construireColonnes(cheminBase: string): Colonne<DocumentFichier>[] {
@@ -53,7 +43,7 @@ function construireColonnes(cheminBase: string): Colonne<DocumentFichier>[] {
     {
       id: "action",
       header: "Actions",
-      cell: (document) => <ActionsDocument document={document} cheminBase={cheminBase} />,
+      cell: (document) => <ActionsDocumentListe document={document} cheminBase={cheminBase} />,
     },
   ]
 }
@@ -87,17 +77,12 @@ export function DocumentsListePage() {
     },
   })
 
-  const description = cibleDocuments
-    ? `${data?.meta.total ?? 0} document${(data?.meta.total ?? 0) === 1 ? "" : "s"} lié${(data?.meta.total ?? 0) === 1 ? "" : "s"} ${cibleDocuments.formulation}`
-    : data
-      ? `${data.meta.total} document${data.meta.total > 1 ? "s" : ""} enregistré${data.meta.total > 1 ? "s" : ""}`
-      : "Chargement…"
 
   return (
     <div>
       <PageHeader
         titre="Documents"
-        description={description}
+        description={<CompteurListe donnees={data} entite="document" chargement={isLoading} />}
         actions={
           permissions.peutTeleverser ? (
             <Link
@@ -112,7 +97,7 @@ export function DocumentsListePage() {
       />
 
       {cibleDocuments ? (
-        <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-page-bg)] px-4 py-3 text-[13px]">
+        <AlertMessage variant="info" className="mb-4">
           <span>
             Filtre actif : documents liés {cibleDocuments.formulation}.
           </span>
@@ -130,7 +115,7 @@ export function DocumentsListePage() {
               Afficher tous les documents
             </Link>
           </div>
-        </div>
+        </AlertMessage>
       ) : null}
 
       <Panel>

@@ -1,5 +1,6 @@
 // src/features/auth/components/LoginForm.tsx
 
+import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -13,6 +14,7 @@ import { useLogin } from "../api/useLogin";
 import { useAuth } from "@/hooks/useAuth";
 import { cheminTableauDeBord } from "@/router";
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function LoginForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -48,13 +50,13 @@ export function LoginForm() {
         onError: (erreur) => {
           if (estTropDeRequetes(erreur.message)) {
             bloquer();
-            toast.error('Trop de tentatives', {
+            toast.warning('Trop de tentatives', {
               description: 'Veuillez patienter avant de réessayer.',
             });
             return;
           }
           if (erreur.message.toLocaleLowerCase('fr').includes('désactivé')) {
-            toast.error('Compte désactivé', {
+            toast.info('Compte désactivé', {
               description: erreur.message,
             });
             return;
@@ -71,7 +73,9 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      {/* UX : rétablir l'animation flottante uniquement sur le login. */}
       <FloatingLabelInput
+        libelleRemonte={false}
         label="Adresse e-mail"
         requis
         type="email"
@@ -85,6 +89,8 @@ export function LoginForm() {
       />
 
       <PasswordInput
+        libelleRemonte={false}
+        placeholder="Mot de passe"
         requis
         aide="8 caractères minimum"
         erreur={errors.motDePasse?.message}
@@ -104,10 +110,12 @@ export function LoginForm() {
         </Link>
       </div>
 
-      <button
+      <Button
+
+        variant="primary"
         type="submit"
         disabled={boutonBloque}
-        className="flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-3.5 py-[11px] text-[13.5px] font-semibold text-white transition-colors hover:border-[var(--color-brand-hover)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-70"
+        className="w-full"
       >
         {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
         {secondesRestantes > 0
@@ -115,7 +123,7 @@ export function LoginForm() {
           : isPending
             ? 'Connexion en cours…'
             : 'Se connecter'}
-      </button>
+      </Button>
     </form>
   );
 }

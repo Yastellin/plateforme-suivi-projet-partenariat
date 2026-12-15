@@ -7,19 +7,9 @@ export function peutDemanderModificationProjet(
   projet: Pick<Projet, 'archive' | 'cree_par_role' | 'publie_le' | 'statut'>,
   role: RoleUtilisateur | null | undefined,
 ): boolean {
-  if (
-    role !== 'ETABLISSEMENT' ||
-    projet.archive ||
-    projet.cree_par_role !== 'ETABLISSEMENT'
-  ) {
-    return false;
-  }
-
-  // Le backend représente la publication avec publie_le, et non avec un
-  // statut PUBLIE dans StatutProjet.
-  return (
-    projet.statut === 'EN_ATTENTE' ||
-    projet.statut === 'EN_COURS' ||
-    Boolean(projet.publie_le)
-  );
+  // Conservé pour compatibilité avec les anciens composants/notifications.
+  // La modification est directe : aucune demande n'est plus nécessaire.
+  void projet;
+  void role;
+  return false;
 }

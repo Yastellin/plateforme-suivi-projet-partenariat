@@ -1,5 +1,8 @@
+import { CompteurListe } from '@/components/shared/CompteurListe';
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/comptes/pages/ParametresCompte.tsx
 
+import { Button } from "@/components/ui/button";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Loader2, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -49,18 +52,19 @@ function normaliserNomEtablissement(nom: string): string {
 const DROITS: Record<RoleUtilisateur, string[]> = {
   PRESIDENCE: [
     "Consulter toutes les données",
-    "Créer, modifier, publier et archiver",
+    "Créer, modifier et archiver ses données ; gérer la publication",
     "Administrer les comptes et les logos",
     "Exporter les données",
   ],
   ETABLISSEMENT: [
     "Gérer les données créées par son établissement",
-    "Soumettre projets, partenaires et partenariats",
+    "Transmettre automatiquement projets, partenaires et partenariats",
     "Gérer ses contacts et son logo institutionnel",
   ],
   DECIDEUR: ["Consulter les données et statistiques", "Accès en lecture seule"],
 };
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ParametresCompte() {
   const { utilisateur } = useAuth();
   const { definirTheme } = useTheme();
@@ -516,8 +520,7 @@ export function ParametresCompte() {
                   Utilisateurs et accès
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  Activez ou suspendez les comptes sans supprimer leur
-                  historique.
+                  <CompteurListe donnees={utilisateurs} entite="compte" chargement={utilisateurs === undefined} />
                 </p>
               </div>
               <button
@@ -565,14 +568,11 @@ export function ParametresCompte() {
                     )}
                   />
                   {nouveauCompte.email && !emailNouveauCompteValide ? (
-                    <span
-                      id="erreur-nouvel-email"
-                      className="text-xs font-normal text-red-600 dark:text-red-400"
-                    >
+                    <FieldMessage as="span" id="erreur-nouvel-email">
                       {emailDuplique
                         ? messageEmailDuplique
                         : "Saisissez une adresse e-mail valide."}
-                    </span>
+                    </FieldMessage>
                   ) : null}
                 </label>
                 <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -602,9 +602,9 @@ export function ParametresCompte() {
                   />
                   {nouveauCompte.mot_de_passe &&
                   !motDePasseNouveauCompteValide ? (
-                    <span className="text-xs font-normal text-red-600 dark:text-red-400">
+                    <FieldMessage as="span">
                       Utilisez au moins 8 caractères.
-                    </span>
+                    </FieldMessage>
                   ) : null}
                 </label>
                 <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -686,38 +686,35 @@ export function ParametresCompte() {
                     </span>
                     {nouveauCompte.etablissement_nom &&
                     !etablissementNouveauCompteValide ? (
-                      <span
-                        id="erreur-nouvel-etablissement"
-                        className="text-xs font-normal text-red-600 dark:text-red-400"
-                      >
+                      <FieldMessage as="span" id="erreur-nouvel-etablissement">
                         {nomEtablissementDejaPris
                           ? ERREUR_ETABLISSEMENT_EXISTANT
                           : "Saisissez un nom d’établissement valide."}
-                      </span>
+                      </FieldMessage>
                     ) : null}
                   </label>
                 ) : (
                   <span />
                 )}
                 <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-                  <button
+                  <Button
+                    variant="primary"
                     type="submit"
                     disabled={
                       creerUtilisateur.isPending || !nouveauCompteValide
                     }
-                    className="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {creerUtilisateur.isPending
                       ? "Création…"
                       : "Créer le compte"}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="secondary"
                     type="button"
                     onClick={() => setCreationOuverte(false)}
-                    className="inline-flex h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-black/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
                   >
                     Annuler
-                  </button>
+                  </Button>
                 </div>
               </form>
             ) : null}
@@ -1034,7 +1031,7 @@ function Interrupteur({
   onChange: (valeur: boolean) => void;
 }) {
   return (
-    <button
+    <button title={libelle}
       type="button"
       role="switch"
       aria-checked={coche}

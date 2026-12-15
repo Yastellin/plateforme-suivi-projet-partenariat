@@ -307,7 +307,7 @@ export function ArchiveDetailPage() {
 
   if (!data) {
     return (
-      <EmptyState
+      <EmptyState variant="error"
         icone={Archive}
         titre="Element archive introuvable"
         description="Cet element n'existe pas, a ete restaure, ou ne vous est pas accessible."

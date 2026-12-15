@@ -77,7 +77,7 @@ export function DocumentDetailPage() {
 
   if (!document) {
     return (
-      <EmptyState
+      <EmptyState variant="error"
         icone={FileText}
         titre="Document introuvable"
         description="Ce document n'existe pas ou a été supprimé."

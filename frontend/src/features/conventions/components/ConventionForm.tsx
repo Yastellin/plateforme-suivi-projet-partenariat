@@ -1,3 +1,4 @@
+import { AlertMessage, FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/conventions/components/ConventionForm.tsx
 import { useEffect, useRef, useState } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -57,6 +58,7 @@ function traduireErreurConvention(message: string): string {
   return message
 }
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFormProps) {
   const [documentsEnAttente, setDocumentsEnAttente] = useState<DocumentEnAttente[]>([])
   const creation = useCreateConvention()
@@ -147,7 +149,7 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
     dateSignatureAtteinte &&
     (statut === "BROUILLON" || statut === "EN_ATTENTE_SIGNATURE" || statut === "SIGNEE")
 
-  const onSubmit = (valeurs: ConventionFormValues) => { 
+  const onSubmit = (valeurs: ConventionFormValues) => {
     // Conversion explicite de la sentinelle "Aucun" en "" (puis null via
     // normaliserPayload) : le backend attend un UUID ou une valeur absente.
     const valeursEnvoyees: ConventionFormValues = {
@@ -191,177 +193,182 @@ export function ConventionForm({ convention, onSucces, onAnnuler }: ConventionFo
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="titre" requis>Titre</Label>
-        <Input id="titre" aria-invalid={!!errors.titre} {...register("titre")} />
-        {errors.titre && <p className="text-sm text-destructive">{errors.titre.message}</p>}
-      </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex min-w-0 flex-col gap-6" noValidate>
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:gap-8">
+        <section aria-labelledby="convention-informations" className="flex min-w-0 flex-col gap-4">
+          <h2 id="convention-informations" className="text-base font-semibold">Informations générales</h2>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="titre" requis>Titre</Label>
+            <Input id="titre" aria-invalid={!!errors.titre} {...register("titre")} />
+            {errors.titre && <FieldMessage as="p">{errors.titre.message}</FieldMessage>}
+          </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="description">Description</Label>
-        <Textarea id="description" {...register("description")} />
-      </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="description">Description</Label>
+            <Textarea id="description" {...register("description")} />
+          </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="date_signature">Date de signature</Label>
-          <Input id="date_signature" type="date" {...register("date_signature")} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="date_debut">Date de début</Label>
-          <Input id="date_debut" type="date" aria-invalid={!!errors.date_debut} {...register("date_debut")} />
-          {errors.date_debut && <p className="text-sm text-destructive">{errors.date_debut.message}</p>}
-          {dateSignature && dateDebut && dateSignature > dateDebut ? (
-            <p role="status" className="rounded-[var(--radius-sm)] border border-[var(--status-attente-fg)]/30 bg-[var(--status-attente-bg)] px-3 py-2 text-sm text-[var(--status-attente-fg)]">
-              Attention : la date de début est antérieure à la date de signature. Vérifiez qu’une prise d’effet rétroactive est bien prévue.
-            </p>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="date_fin">Date de fin</Label>
-          <Input id="date_fin" type="date" min={dateDebut || undefined} aria-invalid={!!errors.date_fin} {...register("date_fin")} />
-          {errors.date_fin && <p className="text-sm text-destructive">{errors.date_fin.message}</p>}
-        </div>
-      </div>
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="date_signature">Date de signature</Label>
+              <Input id="date_signature" type="date" {...register("date_signature")} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="date_debut">Date de début</Label>
+              <Input id="date_debut" type="date" aria-invalid={!!errors.date_debut} {...register("date_debut")} />
+              {errors.date_debut && <FieldMessage as="p">{errors.date_debut.message}</FieldMessage>}
+              {dateSignature && dateDebut && dateSignature > dateDebut ? (
+                <AlertMessage variant="warning" as="p">
+                  Attention : la date de début est antérieure à la date de signature. Vérifiez qu’une prise d’effet rétroactive est bien prévue.
+                </AlertMessage>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="date_fin">Date de fin</Label>
+              <Input id="date_fin" type="date" min={dateDebut || undefined} aria-invalid={!!errors.date_fin} {...register("date_fin")} />
+              {errors.date_fin && <FieldMessage as="p">{errors.date_fin.message}</FieldMessage>}
+            </div>
+          </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label>Statut</Label>
-        <Controller
-          control={control}
-          name="statut"
-          render={({ field }) => (
-            <Select
-              value={field.value}
-              onValueChange={(valeur) => {
-                if (!convention) {
-                  statutChoisiManuellement.current = true
-                  statutAvantAutomatisme.current = null
-                }
-                field.onChange(valeur)
-              }}
-            >
-              <SelectTrigger aria-invalid={!!errors.statut}><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {STATUTS.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {afficherMentionStatutAutomatique ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            À la création, le statut passera automatiquement à « Signée », car la date de signature est aujourd’hui ou déjà passée. Vous pouvez choisir un statut manuellement pour conserver votre choix.
-          </p>
-        ) : null}
-      </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="statut">Statut</Label>
+            <Controller
+              control={control}
+              name="statut"
+              render={({ field }) => (
+                <Select
+                  value={field.value}
+                  onValueChange={(valeur) => {
+                    if (!convention) {
+                      statutChoisiManuellement.current = true
+                      statutAvantAutomatisme.current = null
+                    }
+                    field.onChange(valeur)
+                  }}
+                >
+                  <SelectTrigger id="statut" aria-invalid={!!errors.statut}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {STATUTS.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {afficherMentionStatutAutomatique ? (
+              <AlertMessage variant="info" as="p">
+                À la création, le statut passera automatiquement à « Signée », car la date de signature est aujourd’hui ou déjà passée. Vous pouvez choisir un statut manuellement pour conserver votre choix.
+              </AlertMessage>
+            ) : null}
+          </div>
+        </section>
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="convention-rattachements" className="flex min-w-0 flex-col gap-4">
+            <h2 id="convention-rattachements" className="text-base font-semibold">Rattachements</h2>
+            {/* UX : le caractère facultatif est porté par chaque label, sans paragraphe d'aide redondant. */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="partenariat_id">Partenariat lié (Optionnel)</Label>
+              <Controller
+                control={control}
+                name="partenariat_id"
+                render={({ field }) => (
+                  <Select
+                    value={field.value || VALEUR_AUCUN}
+                    onValueChange={field.onChange}
+                    disabled={partenariatsEnChargement}
+                  >
+                    <SelectTrigger id="partenariat_id">
+                      <SelectValue placeholder="Sélectionner un partenariat" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={VALEUR_AUCUN}>Aucun</SelectItem>
+                      {partenariats.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.intitule || p.objet || "Partenariat sans intitulé"}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
 
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">
-          Vous pouvez lier facultativement cette convention à un partenariat, un projet ou une cotutelle, ou la laisser indépendante.
-        </p>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="partenariat_id">Partenariat lié (optionnel)</Label>
-          <Controller
-            control={control}
-            name="partenariat_id"
-            render={({ field }) => (
-              <Select
-                value={field.value || VALEUR_AUCUN}
-                onValueChange={field.onChange}
-                disabled={partenariatsEnChargement}
-              >
-                <SelectTrigger id="partenariat_id">
-                  <SelectValue placeholder="Sélectionner un partenariat" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={VALEUR_AUCUN}>Aucun</SelectItem>
-                  {partenariats.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.intitule || p.objet || "Partenariat sans intitulé"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="projet_id">Projet lié (Optionnel)</Label>
+              <Controller
+                control={control}
+                name="projet_id"
+                render={({ field }) => (
+                  <Select
+                    value={field.value || VALEUR_AUCUN}
+                    onValueChange={field.onChange}
+                    disabled={projetsEnChargement}
+                  >
+                    <SelectTrigger id="projet_id">
+                      <SelectValue placeholder="Sélectionner un projet" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={VALEUR_AUCUN}>Aucun</SelectItem>
+                      {projets.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.nom || p.intitule_officiel || "Projet sans intitulé"}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="projet_id">Projet lié (optionnel)</Label>
-          <Controller
-            control={control}
-            name="projet_id"
-            render={({ field }) => (
-              <Select
-                value={field.value || VALEUR_AUCUN}
-                onValueChange={field.onChange}
-                disabled={projetsEnChargement}
-              >
-                <SelectTrigger id="projet_id">
-                  <SelectValue placeholder="Sélectionner un projet" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={VALEUR_AUCUN}>Aucun</SelectItem>
-                  {projets.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.nom || p.intitule_officiel || "Projet sans intitulé"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="cotutelle_id">Cotutelle liée (Optionnel)</Label>
+              <Controller
+                control={control}
+                name="cotutelle_id"
+                render={({ field }) => (
+                  <Select
+                    value={field.value || VALEUR_AUCUN}
+                    onValueChange={field.onChange}
+                    disabled={cotutellesEnChargement}
+                  >
+                    <SelectTrigger id="cotutelle_id">
+                      <SelectValue placeholder="Sélectionner une cotutelle" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={VALEUR_AUCUN}>Aucune</SelectItem>
+                      {cotutelles.map((cotutelle) => (
+                        <SelectItem key={cotutelle.id} value={cotutelle.id}>
+                          {cotutelle.nom_doctorant}
+                          {cotutelle.specialite ? ` — ${cotutelle.specialite}` : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
+          </section>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="cotutelle_id">Cotutelle liée (optionnel)</Label>
-          <Controller
-            control={control}
-            name="cotutelle_id"
-            render={({ field }) => (
-              <Select
-                value={field.value || VALEUR_AUCUN}
-                onValueChange={field.onChange}
-                disabled={cotutellesEnChargement}
-              >
-                <SelectTrigger id="cotutelle_id">
-                  <SelectValue placeholder="Sélectionner une cotutelle" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={VALEUR_AUCUN}>Aucune</SelectItem>
-                  {cotutelles.map((cotutelle) => (
-                    <SelectItem key={cotutelle.id} value={cotutelle.id}>
-                      {cotutelle.nom_doctorant}
-                      {cotutelle.specialite ? ` — ${cotutelle.specialite}` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
         </div>
       </div>
 
       {!convention ? (
-        <div className="flex flex-col gap-2 rounded-md border border-border p-4">
-          <Label>Documents facultatifs</Label>
+        <section aria-labelledby="convention-documents" className="flex w-full min-w-0 flex-col gap-2 rounded-md border border-border p-4">
+          <h2 id="convention-documents" className="text-base font-semibold">Documents facultatifs</h2>
           <DocumentDropzone modePreparation onDocumentPret={setDocumentsEnAttente} />
-        </div>
+        </section>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button type="submit" disabled={enCours}>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-border)] pt-5">
+        <Button variant="primary" type="submit" disabled={enCours}>
           {enCours && <LoaderCircle className="animate-spin" />}
           {convention ? "Enregistrer les modifications" : "Créer la convention"}
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           onClick={onAnnuler}
           disabled={enCours}
-          className="border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:bg-[var(--color-chrome-hover)]"
         >
           Annuler
         </Button>

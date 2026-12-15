@@ -20,26 +20,9 @@ import { CotutelleForm } from "@/features/cotutelles/components/CotutelleForm";
 import { useCotutelle } from "@/features/cotutelles/api/useCotutelle";
 import { useArchiverCotutelle } from "@/features/cotutelles/api/useArchiverCotutelle";
 import { usePermissions } from "@/hooks/usePermissions";
-import { formaterDate } from "@/lib/format";
+import { CotutelleInformations } from "../components/CotutelleInformations";
 import { useTitreBreadcrumb } from "@/contexts/TitreBreadcrumbContext";
 import { ListeDocumentsEntite } from "@/features/documents/components/ListeDocumentsEntite";
-
-function Champ({
-  libelle,
-  valeur,
-}: {
-  libelle: string;
-  valeur?: string | null;
-}) {
-  return (
-    <div>
-      <dt className="text-[11.5px] font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
-        {libelle}
-      </dt>
-      <dd className="mt-1 text-[13.5px]">{valeur || "—"}</dd>
-    </div>
-  );
-}
 
 export function CotutelleDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -61,7 +44,7 @@ export function CotutelleDetailPage() {
 
   if (!cotutelle) {
     return (
-      <EmptyState
+      <EmptyState variant="error"
         icone={GraduationCap}
         titre="Cotutelle introuvable"
         description="Cette cotutelle n'existe pas ou a été supprimée."
@@ -100,69 +83,10 @@ export function CotutelleDetailPage() {
         }
       />
 
-      <div className="mb-[22px] grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel>
-          <PanelHeader titre="Informations générales" />
-          <PanelBody>
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Champ
-                libelle="Directeur local"
-                valeur={cotutelle.directeur_these_local}
-              />
-              <Champ
-                libelle="Directeur partenaire"
-                valeur={cotutelle.directeur_these_partenaire}
-              />
-              <Champ
-                libelle="Financement"
-                valeur={cotutelle.financement_bourse}
-              />
-              <Champ libelle="Avancement" valeur={cotutelle.etat_avancement} />
-              <Champ
-                libelle="Date de début"
-                valeur={formaterDate(cotutelle.date_debut)}
-              />
-              {cotutelle.date_prevue_soutenance && (
-                <Champ
-                  libelle="Soutenance prévue"
-                  valeur={formaterDate(cotutelle.date_prevue_soutenance)}
-                />
-              )}
-            </dl>
-          </PanelBody>
-        </Panel>
-
-        <div className="flex flex-col gap-4">
-          {cotutelle.publications_produites && (
-            <Panel>
-              <PanelHeader titre="Publications produites" />
-              <PanelBody>
-                <p className="text-[13.5px]">
-                  {cotutelle.publications_produites}
-                </p>
-              </PanelBody>
-            </Panel>
-          )}
-          {cotutelle.difficultes_rencontrees && (
-            <Panel>
-              <PanelHeader titre="Difficultés rencontrées" />
-              <PanelBody>
-                <p className="text-[13.5px]">
-                  {cotutelle.difficultes_rencontrees}
-                </p>
-              </PanelBody>
-            </Panel>
-          )}
-          {cotutelle.perspectives && (
-            <Panel>
-              <PanelHeader titre="Perspectives" />
-              <PanelBody>
-                <p className="text-[13.5px]">{cotutelle.perspectives}</p>
-              </PanelBody>
-            </Panel>
-          )}
-        </div>
-      </div>
+      <Panel className="mb-[22px]">
+        <PanelHeader titre="Informations générales" />
+        <PanelBody><CotutelleInformations cotutelle={cotutelle} /></PanelBody>
+      </Panel>
 
       {!permissions.estEtablissement ? (
         <Panel className="mb-[22px]">
@@ -171,7 +95,8 @@ export function CotutelleDetailPage() {
             sousTitre="Pièces rattachées à cette cotutelle"
           />
           <PanelBody>
-            <ListeDocumentsEntite cotutelleId={cotutelle.id} />
+            {/* Même barre documentaire, avec mutations réservées à la Présidence. */}
+            <ListeDocumentsEntite cotutelleId={cotutelle.id} peutModifier={permissions.estPresidence} peutSupprimer={permissions.estPresidence} />
           </PanelBody>
         </Panel>
       ) : null}

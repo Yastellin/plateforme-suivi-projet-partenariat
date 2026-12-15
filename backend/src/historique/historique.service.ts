@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   Between,
+  EntityManager,
   FindOptionsWhere,
   ILike,
   In,
@@ -48,9 +49,14 @@ export class HistoriqueService {
   ) {}
 
   /** Enregistre une action d'audit avant de confirmer l'opération à l'appelant. */
-  async enregistrer(entree: EntreeHistorique): Promise<void> {
-    await this.historiqueRepo.save(
-      this.historiqueRepo.create({
+  async enregistrer(
+    entree: EntreeHistorique,
+    manager?: EntityManager,
+  ): Promise<void> {
+    const repo =
+      manager?.getRepository(HistoriqueAction) ?? this.historiqueRepo;
+    await repo.save(
+      repo.create({
         action: entree.action,
         entite_type: entree.entite_type,
         entite_id: entree.entite_id ?? null,
@@ -92,6 +98,10 @@ export class HistoriqueService {
       }
       where.utilisateur_id = In(utilisateursIds);
     }
+    // L'audit établissement est conservé, mais n'alimente pas l'activité propre
+    // de la Présidence. Le décideur garde sa consultation transversale.
+    if (consultation?.role === Role.PRESIDENCE)
+      where.utilisateur_role = Role.PRESIDENCE;
     if (action) where.action = action;
     if (entite_type) where.entite_type = entite_type;
     if (entite_id) where.entite_id = entite_id;

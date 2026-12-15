@@ -1,9 +1,12 @@
+import { AlertMessage } from './AlertMessage';
+import type { FeedbackVariant } from '@/lib/feedback';
 // src/components/shared/EmptyState.tsx
 
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface EmptyStateProps {
+  variant?: FeedbackVariant;
   icone?: LucideIcon;
   icon?: LucideIcon;
   titre: string;
@@ -12,9 +15,17 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export function EmptyState({ icone, icon, titre, description, message, action }: EmptyStateProps) {
+export function EmptyState({ variant, icone, icon, titre, description, message, action }: EmptyStateProps) {
   const Icone = icone ?? icon;
   const contenu = description ?? message ?? 'Aucune donnée disponible.';
+
+  // Une absence de résultats reste neutre ; un échec explicite utilise le feedback partagé.
+  if (variant) {
+    return <AlertMessage variant={variant} title={titre}>
+      {(description || message) ? <p>{description ?? message}</p> : null}
+      {action ? <div className="mt-2">{action}</div> : null}
+    </AlertMessage>;
+  }
 
   return (
     <div className="flex flex-col items-center gap-2.5 px-6 py-14 text-center">

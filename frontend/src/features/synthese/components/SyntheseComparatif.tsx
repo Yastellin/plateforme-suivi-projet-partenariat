@@ -59,7 +59,7 @@ export function SyntheseComparatif({ lignes, enChargement = false }: SyntheseCom
         />
         <Bar
           dataKey="projets_actifs"
-          name="Projets actifs"
+          name="Projets en cours"
           fill="var(--color-brand-moment)"
           radius={[3, 3, 0, 0]}
         />

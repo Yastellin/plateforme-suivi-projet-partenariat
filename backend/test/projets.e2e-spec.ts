@@ -141,7 +141,7 @@ describe('Projets (e2e)', () => {
       const tableau = donnees<any>(reponse.body);
       const [{ total }] = await ctx.dataSource.query(
         `SELECT COUNT(*)::int AS total FROM "Projet"
-         WHERE archive = false AND etablissement_id = $1 AND statut = 'EN_COURS'`,
+         WHERE archive = false AND etablissement_id = $1 AND cree_par_role = 'ETABLISSEMENT' AND statut = 'EN_COURS'`,
         [etablissementFdsId],
       );
 
@@ -167,26 +167,19 @@ describe('Projets (e2e)', () => {
   });
 
   describe('POST /api/projets/:id/soumettre', () => {
-    it('fait passer le projet de BROUILLON a EN_ATTENTE puis refuse la resoumission (409)', async () => {
+    it('transmet automatiquement et retire la soumission manuelle sans transition de statut', async () => {
       const creation = await request(ctx.app.getHttpServer())
         .post('/api/projets')
         .set(...enteteBearer(etablissementFds))
-        .send(chargeProjet('Projet a soumettre'))
+        .send(chargeProjet('Projet transmis automatiquement'))
         .expect(201);
-
-      const projetId = donnees<any>(creation.body).id;
-
-      const soumission = await request(ctx.app.getHttpServer())
-        .post(`/api/projets/${projetId}/soumettre`)
-        .set(...enteteBearer(etablissementFds))
-        .expect(200);
-
-      expect(donnees<any>(soumission.body).statut).toBe('EN_ATTENTE');
-
+      const projet = donnees<any>(creation.body);
+      expect(projet.soumis_le).toBeTruthy();
+      expect(projet.statut).toBe('BROUILLON');
       await request(ctx.app.getHttpServer())
-        .post(`/api/projets/${projetId}/soumettre`)
+        .post(`/api/projets/${projet.id}/soumettre`)
         .set(...enteteBearer(etablissementFds))
-        .expect(409);
+        .expect(410);
     });
 
     it('renvoie 404 pour un projet inconnu', async () => {
@@ -201,7 +194,7 @@ describe('Projets (e2e)', () => {
     it('archive un projet sans activite non terminee (PRESIDENCE) et refuse sinon (409)', async () => {
       const creation = await request(ctx.app.getHttpServer())
         .post('/api/projets')
-        .set(...enteteBearer(etablissementFds))
+        .set(...enteteBearer(presidence))
         .send(chargeProjet('Projet archivable'))
         .expect(201);
 

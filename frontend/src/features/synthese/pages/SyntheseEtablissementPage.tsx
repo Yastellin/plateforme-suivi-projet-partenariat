@@ -55,7 +55,7 @@ export function SyntheseEtablissementPage() {
           actions={<SyntheseAnneeSelecteur annee={annee} onAnneeChange={setAnnee} />}
         />
         <Panel>
-          <EmptyState
+          <EmptyState variant="error"
             icone={Building2}
             titre="Synthèse introuvable"
             description="Cet établissement n’existe pas ou sa synthèse n’a pas pu être chargée."
@@ -105,6 +105,7 @@ export function SyntheseEtablissementPage() {
         }
       />
 
+      <p className="mb-3 text-xs text-[var(--color-text-secondary)]">Compteurs : situation actuelle hors archives. L’année sélectionnée concerne les éléments narratifs.</p>
       <SyntheseCompteurs compteurs={data.compteurs} />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

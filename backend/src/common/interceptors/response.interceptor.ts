@@ -1,3 +1,4 @@
+import { SSE_METADATA } from '@nestjs/common/constants';
 import {
   Injectable,
   NestInterceptor,
@@ -10,6 +11,8 @@ import { map } from 'rxjs/operators';
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<T, any> {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    if (Reflect.getMetadata(SSE_METADATA, context.getHandler()))
+      return next.handle();
     return next.handle().pipe(
       map((data) => {
         if (data && data.status === 'success') return data;

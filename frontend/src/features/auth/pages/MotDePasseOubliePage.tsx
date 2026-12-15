@@ -1,10 +1,12 @@
+import { AlertMessage } from '@/components/shared/AlertMessage';
 // src/features/auth/pages/MotDePasseOubliePage.tsx
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "react-router-dom"
-import { ArrowLeft, Loader2, Mail, MailCheck } from "lucide-react"
+import { ArrowLeft, Loader2, Mail } from "lucide-react"
 import { toast } from "sonner"
 
 import { FloatingLabelInput } from "@/components/forms/inputs/FloatingLabelInput"
@@ -22,6 +24,7 @@ const MESSAGE_CONFIRMATION =
 const CLASSE_BOUTON_PRIMAIRE =
   "flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-brand)] bg-[var(--color-brand)] px-3.5 py-[11px] text-[13.5px] font-semibold text-white transition-colors hover:border-[var(--color-brand-hover)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-70"
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function MotDePasseOubliePage() {
   const demande = useMotDePasseOublie()
   const { secondesRestantes, bloque, bloquer, estTropDeRequetes } = useBlocageTemporaire()
@@ -45,7 +48,7 @@ export function MotDePasseOubliePage() {
       onError: (erreur) => {
         if (estTropDeRequetes(erreur.message)) {
           bloquer()
-          toast.error("Trop de demandes", {
+          toast.warning("Trop de demandes", {
             description: "Veuillez patienter avant de demander un nouveau lien.",
           })
           return
@@ -73,15 +76,9 @@ export function MotDePasseOubliePage() {
     >
       {adresseConfirmee ? (
         <div>
-          <div className="flex items-start gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--status-actif-bg)] px-4 py-3.5">
-            <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-actif-fg)]" />
-            <div>
-              <p className="text-[13px] font-semibold text-[var(--status-actif-fg)]">Demande enregistrée</p>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                {MESSAGE_CONFIRMATION}
-              </p>
-            </div>
-          </div>
+          <AlertMessage variant="success" title="Demande enregistrée">
+            {MESSAGE_CONFIRMATION}
+          </AlertMessage>
 
           <p className="mt-4 text-[12.5px] leading-relaxed text-[var(--color-text-secondary)]">
             Adresse utilisée : <span className="font-medium text-[var(--color-text-primary)]">{adresseConfirmee}</span>
@@ -126,14 +123,14 @@ export function MotDePasseOubliePage() {
             {...register("email")}
           />
 
-          <button type="submit" disabled={boutonBloque} className={`${CLASSE_BOUTON_PRIMAIRE} mb-4`}>
+          <Button variant="primary" type="submit" disabled={boutonBloque} className="mb-4 w-full">
             {demande.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
             {secondesRestantes > 0
               ? `Réessayez dans ${secondesRestantes}s`
               : demande.isPending
                 ? "Envoi en cours…"
                 : "Envoyer le lien"}
-          </button>
+          </Button>
 
           <Link
             to="/connexion"

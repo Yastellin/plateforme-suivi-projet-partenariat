@@ -1,3 +1,4 @@
+import { FieldMessage } from '@/components/shared/AlertMessage';
 // src/features/publications/components/PublicationEditeur.tsx
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -28,6 +29,7 @@ import { useUpdatePublication } from "@/features/publications/api/useUpdatePubli
 import { usePublierPublication } from "@/features/publications/api/usePublierPublication";
 import { ajouterPhoto } from "@/features/publications/api/usePhotosPublication";
 
+// Couleurs et états partagés ; les callbacks métier et le reset des formulaires restent inchangés.
 export function PublicationEditeur({ projetId }: { projetId: string }) {
   const [confirmPublierOuvert, setConfirmPublierOuvert] = useState(false);
   const [photosSelectionnees, setPhotosSelectionnees] = useState<File[]>([]);
@@ -116,7 +118,7 @@ export function PublicationEditeur({ projetId }: { projetId: string }) {
             tonalite={obtenirInfoStatut(publication.statut).tonalite}
           />
           {publication.statut === "BROUILLON" && (
-            <Button
+            <Button type="button"
               variant="outline"
               onClick={() => setConfirmPublierOuvert(true)}
               disabled={!isValid || isDirty || enCours}
@@ -147,7 +149,7 @@ export function PublicationEditeur({ projetId }: { projetId: string }) {
             {...register("titre")}
           />
           {errors.titre && (
-            <p className="text-sm text-destructive">{errors.titre.message}</p>
+            <FieldMessage as="p">{errors.titre.message}</FieldMessage>
           )}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -174,6 +176,8 @@ export function PublicationEditeur({ projetId }: { projetId: string }) {
         )}
 
         <Button
+
+          variant="primary"
           type="submit"
           disabled={enCours || !isValid}
           className="self-start"
