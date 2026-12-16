@@ -48,13 +48,13 @@ export class AppelCollaboration {
   @Column({ type: 'timestamp', precision: 3, nullable: true })
   date_publication: Date | null;
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ type: 'text', nullable: true })
   projet_id: string | null;
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ type: 'text', nullable: true })
   partenariat_id: string | null;
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ type: 'text', nullable: true })
   partenaire_id: string | null;
 
   @Column({ type: 'text', nullable: true })
